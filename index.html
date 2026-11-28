@@ -821,15 +821,37 @@
                 <article class="rounded-2xl border border-tactical-border bg-tactical-card p-5">
                     <div class="mb-4 flex items-center justify-between gap-3">
                         <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Aperçu du personnage</h3>
-                        <span class="rounded-md border border-tactical-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-tactical-muted">Bientôt disponible</span>
+                        <span class="rounded-md border border-tactical-border px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-tactical-muted">APERÇU 3D</span>
                     </div>
-                    <div class="flex min-h-[310px] flex-col items-center justify-center rounded-xl border border-dashed border-tactical-border bg-tactical-bg/70 p-6 text-center">
-                        <svg viewBox="0 0 120 160" class="mb-4 h-36 w-28 text-tactical-muted/60" fill="none" aria-hidden="true">
-                            <circle cx="60" cy="30" r="19" stroke="currentColor" stroke-width="5" />
-                            <path d="M31 143l5-54c2-17 11-27 24-27s22 10 24 27l5 54M36 91L15 124M84 91l21 33M47 143v12M73 143v12" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        <p class="text-sm font-bold text-white">Modèle 3D en préparation</p>
-                        <p class="mt-2 max-w-sm text-xs leading-relaxed text-tactical-muted">L'aperçu fidèle au personnage d'AR2 sera intégré lorsque le modèle et les ressources nécessaires auront été vérifiés.</p>
+                    <div class="overflow-hidden rounded-xl border border-tactical-border bg-tactical-bg/70">
+                        <div id="skin-model-viewer" class="h-[420px] min-h-[310px] w-full touch-pan-y"></div>
+                        <div id="skincreator-controls" class="grid gap-3 border-t border-tactical-border p-3 sm:grid-cols-2">
+                            <div>
+                                <p class="mb-2 text-[10px] font-black uppercase tracking-wider text-slate-300">Couleur de peau</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" data-skin-color="#f6d7b8" aria-label="Peau claire" aria-pressed="false" class="h-8 w-8 rounded-full border-2 border-white/50" style="background:#f6d7b8"></button>
+                                    <button type="button" data-skin-color="#d9a078" aria-label="Peau beige" aria-pressed="false" class="h-8 w-8 rounded-full border-2 border-white/50" style="background:#d9a078"></button>
+                                    <button type="button" data-skin-color="#a96f4d" aria-label="Peau mate" aria-pressed="true" class="h-8 w-8 rounded-full border-2 border-white/50" style="background:#a96f4d"></button>
+                                    <button type="button" data-skin-color="#70452f" aria-label="Peau foncée" aria-pressed="false" class="h-8 w-8 rounded-full border-2 border-white/50" style="background:#70452f"></button>
+                                    <button type="button" data-skin-color="#3d2922" aria-label="Peau très foncée" aria-pressed="false" class="h-8 w-8 rounded-full border-2 border-white/50" style="background:#3d2922"></button>
+                                    <label class="flex items-center gap-2 rounded-lg border border-tactical-border px-2 py-1 text-[10px] font-bold text-white">Personnalisée
+                                        <input id="skin-custom-color" type="color" value="#a96f4d" aria-label="Choisir une couleur de peau" class="h-7 w-8 cursor-pointer rounded bg-transparent">
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="mb-2 text-[10px] font-black uppercase tracking-wider text-slate-300">Visage</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" data-face-style="classic" aria-pressed="true" class="rounded-lg border border-tactical-border px-3 py-2 text-[10px] font-bold text-white hover:border-purple-400">Classique</button>
+                                    <button type="button" data-face-style="smile" aria-pressed="false" class="rounded-lg border border-tactical-border px-3 py-2 text-[10px] font-bold text-white hover:border-purple-400">Sourire</button>
+                                    <button type="button" data-face-style="closed" aria-pressed="false" class="rounded-lg border border-tactical-border px-3 py-2 text-[10px] font-bold text-white hover:border-purple-400">Yeux fermés</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-tactical-border px-3 py-2">
+                            <p id="skin-model-status" class="text-[11px] text-emerald-300" aria-live="polite">Initialisation du modèle 3D…</p>
+                            <button id="skin-model-reset" type="button" class="rounded-lg border border-tactical-border px-3 py-1.5 text-[10px] font-bold text-white hover:border-purple-400">Réinitialiser la vue</button>
+                        </div>
                     </div>
                 </article>
                 <article class="rounded-2xl border border-tactical-border bg-tactical-card p-5">
@@ -7047,6 +7069,7 @@
     })();
     </script>
     <script src="site-status.js"></script>
+    <script type="module">import "./project/skincreator-viewer.js";</script>
 
 <script>
 /* Language switcher — French / English */
