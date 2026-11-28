@@ -8,7 +8,9 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
   const status = document.getElementById('skin-model-status');
   const reset = document.getElementById('skin-model-reset');
   if (!host || !status) return;
-  let renderer, scene, camera, controls, model, frame = 0, ready = false;
+  let renderer, scene, camera, controls, model, ready = false;
+  let skinMaterial = null, faceMaterial = null;
+  const faceParts = { eyes: [], mouth: [] };
   const setStatus = (message, error = false) => {
     status.textContent = message;
     status.classList.toggle('text-red-300', error);
@@ -73,6 +75,14 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
           model.position.y += size.y / 2;
           model.traverse(child => {
             if (child.isMesh) {
+              const meshName = (child.name || '').toLowerCase();
+              if (meshName.includes('eye')) faceParts.eyes.push(child);
+              if (meshName.includes('mouth')) faceParts.mouth.push(child);
+              const materials = Array.isArray(child.material) ? child.material : [child.material];
+              for (const material of materials) {
+                if (material?.name === 'skin') skinMaterial = material;
+                if (material?.name === 'face') faceMaterial = material;
+              }
               child.castShadow = true;
               child.receiveShadow = true;
               if (child.material) child.material.side = THREE.DoubleSide;
@@ -105,6 +115,30 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
       console.error('[Skin Creator]', error);
       setStatus('Le navigateur ne peut pas initialiser l’aperçu 3D.', true);
     }
+  }
+  const controlsPanel = document.getElementById('skincreator-controls');
+  if (controlsPanel) {
+    controlsPanel.addEventListener('click', event => {
+      const skinButton = event.target.closest('[data-skin-color]');
+      if (skinButton && skinMaterial) {
+        skinMaterial.color.set(skinButton.dataset.skinColor);
+        skinMaterial.needsUpdate = true;
+        controlsPanel.querySelectorAll('[data-skin-color]').forEach(button => button.setAttribute('aria-pressed', String(button === skinButton)));
+      }
+      const faceButton = event.target.closest('[data-face-style]');
+      if (faceButton) {
+        const style = faceButton.dataset.faceStyle;
+        faceParts.eyes.forEach(eye => {
+          eye.scale.y = style === 'closed' ? 0.18 : 1;
+        });
+        faceParts.mouth.forEach(mouth => {
+          mouth.scale.y = style === 'smile' ? 1.65 : 1;
+          mouth.scale.x = style === 'smile' ? 1.15 : 1;
+        });
+        if (faceMaterial) faceMaterial.color.set(style === 'classic' ? '#17110e' : '#21130f');
+        controlsPanel.querySelectorAll('[data-face-style]').forEach(button => button.setAttribute('aria-pressed', String(button === faceButton)));
+      }
+    });
   }
   const section = document.getElementById('skincreator-section');
   if (!section) return;
