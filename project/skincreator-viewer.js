@@ -127,6 +127,11 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
             });
           }
         });
+        // La texture Face contient les yeux et la bouche, mais son fond est gris.
+        // On applique aussi la teinte de peau au matériau de la tête : la texture
+        // conserve les traits noirs tout en prenant la même couleur que le corps.
+        if (faceMaterial && faceMaterial.color) skinMaterials.add(faceMaterial);
+
         // Fallback si les noms des meshes FBX sont génériques.
         if (skinMaterials.size === 0) {
           model.traverse(child => {
