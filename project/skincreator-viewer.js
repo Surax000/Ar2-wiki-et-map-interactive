@@ -119,13 +119,13 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
       const fbxDirectory = new URL('../roblox-r6/source/roblox-r6-rigged/source/', import.meta.url).href;
       const textureUrl = new URL('../roblox-r6/source/roblox-r6-rigged/textures/Head1_diff.png', import.meta.url).href;
       const fbxManager = new THREE.LoadingManager();
-      fbxManager.setURLModifier(url => /Head1_diff\\.png(?:$|[?#])/i.test(url) ? textureUrl : url);
+      fbxManager.setURLModifier(url => url.toLowerCase().includes('head1_diff.png') ? textureUrl : url);
       const fbxLoader = new FBXLoader(fbxManager);
       fbxLoader.setPath(fbxDirectory);
       fbxLoader.load('r6_rigged.fbx', object => {
         attachModel(object, 'Véritable modèle R6 chargé');
       }, undefined, error => {
-        console.warn('[Skin Creator] Chargement FBX impossible, essai du modèle OBJ.', error);
+        console.error('[Skin Creator] Le FBX R6 n’a pas pu être chargé ; le modèle OBJ de secours va être utilisé.', error);
         loadObjModel('roblox-r6', object => {
           attachModel(object, 'Rig R6 Roblox chargé');
         }, () => {
