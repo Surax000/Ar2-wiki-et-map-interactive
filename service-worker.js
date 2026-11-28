@@ -1,9 +1,10 @@
-const CACHE_NAME = 'ar2-wiki-v23-r6-head-material-alpha';
+const CACHE_NAME = 'ar2-wiki-v24-translator';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
     './',
     './index.html',
+    './translator.html',
     './manifest.webmanifest',
     './pwa-icon.svg',
     './data-version.json',
