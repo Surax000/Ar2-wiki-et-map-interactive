@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v21-r6-head-skin-tone';
+const CACHE_NAME = 'ar2-wiki-v22-r6-face-texture-color';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
