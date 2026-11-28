@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v15-fbx-r6';
+const CACHE_NAME = 'ar2-wiki-v16-fbx-r6-fix';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
