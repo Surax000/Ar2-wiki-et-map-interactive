@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v13-classic-avatar';
+const CACHE_NAME = 'ar2-wiki-v14-r6-import';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
