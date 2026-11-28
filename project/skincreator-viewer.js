@@ -11,6 +11,11 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
   if (!host || !status) return;
   let renderer, scene, camera, controls, model, ready = false, frame = 0;
   let faceMaterial = null;
+  let originalFaceTexture = null;
+  let faceTextureCanvas = null;
+  let faceTextureContext = null;
+  let faceTexturePixels = null;
+  let recoloredFaceTexture = null;
   let selectedSkinColor = '#a96f4d';
   const skinMaterials = new Set();
   const faceParts = { eyes: [], mouth: [] };
@@ -127,11 +132,6 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
             });
           }
         });
-        // La texture Face contient les yeux et la bouche, mais son fond est gris.
-        // On applique aussi la teinte de peau au matériau de la tête : la texture
-        // conserve les traits noirs tout en prenant la même couleur que le corps.
-        if (faceMaterial && faceMaterial.color) skinMaterials.add(faceMaterial);
-
         // Fallback si les noms des meshes FBX sont génériques.
         if (skinMaterials.size === 0) {
           model.traverse(child => {
@@ -196,14 +196,72 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
       setStatus('Le navigateur ne peut pas initialiser l’aperçu 3D.', true);
     }
   }
+  function recolorFaceTexture(color) {
+    if (!faceMaterial || !faceMaterial.map || !faceMaterial.map.image) return;
+    const sourceTexture = faceMaterial.map;
+    const sourceImage = sourceTexture.image;
+    const width = sourceImage.naturalWidth || sourceImage.videoWidth || sourceImage.width;
+    const height = sourceImage.naturalHeight || sourceImage.videoHeight || sourceImage.height;
+    if (!width || !height) return;
+    try {
+      if (!faceTextureCanvas) {
+        faceTextureCanvas = document.createElement('canvas');
+        faceTextureCanvas.width = width;
+        faceTextureCanvas.height = height;
+        faceTextureContext = faceTextureCanvas.getContext('2d', { willReadFrequently: true });
+        faceTextureContext.drawImage(sourceImage, 0, 0, width, height);
+        faceTexturePixels = faceTextureContext.getImageData(0, 0, width, height);
+        originalFaceTexture = sourceTexture;
+        recoloredFaceTexture = new THREE.CanvasTexture(faceTextureCanvas);
+        recoloredFaceTexture.colorSpace = sourceTexture.colorSpace;
+        recoloredFaceTexture.flipY = sourceTexture.flipY;
+        recoloredFaceTexture.wrapS = sourceTexture.wrapS;
+        recoloredFaceTexture.wrapT = sourceTexture.wrapT;
+        recoloredFaceTexture.repeat.copy(sourceTexture.repeat);
+        recoloredFaceTexture.offset.copy(sourceTexture.offset);
+        recoloredFaceTexture.center.copy(sourceTexture.center);
+        recoloredFaceTexture.rotation = sourceTexture.rotation;
+        recoloredFaceTexture.channel = sourceTexture.channel;
+        recoloredFaceTexture.anisotropy = sourceTexture.anisotropy;
+        faceMaterial.map = recoloredFaceTexture;
+      }
+      const pixels = new Uint8ClampedArray(faceTexturePixels.data);
+      const hex = color.replace('#', '');
+      const red = parseInt(hex.slice(0, 2), 16);
+      const green = parseInt(hex.slice(2, 4), 16);
+      const blue = parseInt(hex.slice(4, 6), 16);
+      for (let i = 0; i < pixels.length; i += 4) {
+        const luminance = 0.299 * faceTexturePixels.data[i]
+          + 0.587 * faceTexturePixels.data[i + 1]
+          + 0.114 * faceTexturePixels.data[i + 2];
+        // Conserve les traits très sombres du visage (yeux et bouche).
+        if (luminance < 75) continue;
+        // La texture d'origine est un masque gris : on la teinte comme le corps,
+        // en gardant seulement ses légères variations d'ombrage.
+        const shade = Math.max(0.82, Math.min(1.08, luminance / 160));
+        pixels[i] = Math.round(red * shade);
+        pixels[i + 1] = Math.round(green * shade);
+        pixels[i + 2] = Math.round(blue * shade);
+      }
+      faceTextureContext.putImageData(new ImageData(pixels, width, height), 0, 0);
+      recoloredFaceTexture.needsUpdate = true;
+      faceMaterial.color.set('#ffffff');
+      faceMaterial.needsUpdate = true;
+    } catch (error) {
+      console.warn('[Skin Creator] Impossible de recolorer la texture du visage.', error);
+      faceMaterial.color.set(color);
+    }
+  }
+
   function applySkinColor(color) {
     selectedSkinColor = color;
     skinMaterials.forEach(material => {
-      if (material && material.color) {
+      if (material && material !== faceMaterial && material.color) {
         material.color.set(color);
         material.needsUpdate = true;
       }
     });
+    recolorFaceTexture(color);
   }
   const controlsPanel = document.getElementById('skincreator-controls');
   if (controlsPanel) {
