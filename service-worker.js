@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v16-fbx-r6-fix';
+const CACHE_NAME = 'ar2-wiki-v17-r6-cache-refresh';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
@@ -80,12 +80,28 @@ self.addEventListener('fetch', event => {
 
         if (request.mode === 'navigate') {
             try {
-                const response = await fetch(request);
+                const response = await fetch(request, { cache: 'no-store' });
                 await storeResponse(cache, request, response);
                 return response;
             } catch (error) {
                 const shell = cached || await cache.match('./index.html');
                 if (shell) return shell;
+                throw error;
+            }
+        }
+
+        const forceFresh = sameOrigin && (
+            url.pathname.endsWith('/project/skincreator-viewer.js') ||
+            url.pathname.endsWith('/r6_rigged.fbx') ||
+            url.pathname.endsWith('/Head1_diff.png')
+        );
+        if (forceFresh) {
+            try {
+                const response = await fetch(request, { cache: 'no-store' });
+                await storeResponse(cache, request, response);
+                return response;
+            } catch (error) {
+                if (cached) return cached;
                 throw error;
             }
         }
