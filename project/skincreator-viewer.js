@@ -10,6 +10,7 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
   if (!host || !status) return;
   let renderer, scene, camera, controls, model, ready = false, frame = 0;
   let skinMaterial = null, faceMaterial = null;
+  const skinMaterials = new Set();
   const faceParts = { eyes: [], mouth: [] };
   const setStatus = (message, error = false) => {
     status.textContent = message;
@@ -64,38 +65,64 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
       grid.position.y = -0.015;
       scene.add(grid);
       const base = new URL('./models/', import.meta.url);
-      new MTLLoader().setPath(base.href).load('ar2-player-base.mtl', materials => {
-        materials.preload();
-        new OBJLoader().setMaterials(materials).setPath(base.href).load('ar2-player-base.obj', object => {
-          model = object;
-          const bounds = new THREE.Box3().setFromObject(model);
-          const size = bounds.getSize(new THREE.Vector3());
-          const center = bounds.getCenter(new THREE.Vector3());
-          model.position.sub(center);
-          model.position.y += size.y / 2;
-          model.traverse(child => {
-            if (child.isMesh) {
-              const meshName = (child.name || '').toLowerCase();
-              if (meshName.includes('eye')) faceParts.eyes.push(child);
-              if (meshName.includes('mouth')) faceParts.mouth.push(child);
-              const materials = Array.isArray(child.material) ? child.material : [child.material];
-              for (const material of materials) {
-                if (material?.name === 'skin') skinMaterial = material;
-                if (material?.name === 'face') faceMaterial = material;
-              }
-              child.castShadow = true;
-              child.receiveShadow = true;
-              if (child.material) child.material.side = THREE.DoubleSide;
+      const loadObjModel = (prefix, onLoaded, onError) => {
+        new MTLLoader().setPath(base.href).load(prefix + '.mtl', materials => {
+          materials.preload();
+          new OBJLoader().setMaterials(materials).setPath(base.href).load(prefix + '.obj', onLoaded, undefined, onError);
+        }, undefined, onError);
+      };
+      const attachModel = (object, sourceLabel) => {
+        model = object;
+        skinMaterials.clear();
+        skinMaterial = null;
+        faceMaterial = null;
+        faceParts.eyes.length = 0;
+        faceParts.mouth.length = 0;
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        model.position.sub(center);
+        model.position.y += size.y / 2;
+        model.traverse(child => {
+          if (!child.isMesh) return;
+          const meshName = (child.name || '').toLowerCase();
+          if (meshName.includes('eye')) faceParts.eyes.push(child);
+          if (meshName.includes('mouth')) faceParts.mouth.push(child);
+          const isR6BodyPart = /head|torso|left.?arm|right.?arm|left.?leg|right.?leg|arm|leg/i.test(meshName);
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          for (const material of materials) {
+            if (!material) continue;
+            const materialName = (material.name || '').toLowerCase();
+            if (materialName === 'skin' || (isR6BodyPart && materialName !== 'face')) {
+              skinMaterials.add(material);
+              if (!skinMaterial) skinMaterial = material;
             }
-          });
-          scene.add(model);
-          controls.target.set(0, size.y * 0.49, 0);
-          camera.position.set(0, size.y * 0.54, size.y * 2.05);
-          controls.update();
-          setStatus('Modèle 3D chargé · glisse pour tourner · molette pour zoomer');
-          resize();
-        }, undefined, () => setStatus('Impossible de charger le fichier OBJ.', true));
-      }, undefined, () => setStatus('Impossible de charger les matériaux MTL.', true));
+            if (materialName === 'face') faceMaterial = material;
+          }
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material) {
+            const meshMaterials = Array.isArray(child.material) ? child.material : [child.material];
+            meshMaterials.forEach(material => { if (material) material.side = THREE.DoubleSide; });
+          }
+        });
+        if (skinMaterials.size === 0 && skinMaterial) skinMaterials.add(skinMaterial);
+        scene.add(model);
+        controls.target.set(0, size.y * 0.49, 0);
+        camera.position.set(0, size.y * 0.54, size.y * 2.05);
+        controls.update();
+        setStatus(sourceLabel + ' · glisse pour tourner · molette pour zoomer');
+        resize();
+      };
+      // Priorité au vrai rig R6 exporté depuis Roblox Studio. Si les fichiers
+      // ne sont pas encore présents, on conserve le modèle provisoire actuel.
+      loadObjModel('roblox-r6', object => {
+        attachModel(object, 'Rig R6 Roblox chargé');
+      }, () => {
+        loadObjModel('ar2-player-base', object => {
+          attachModel(object, 'Modèle provisoire chargé');
+        }, () => setStatus('Impossible de charger le modèle R6 ou le modèle provisoire.', true));
+      });
       const observer = new ResizeObserver(resize);
       observer.observe(host);
       window.addEventListener('resize', resize);
@@ -120,16 +147,14 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
   if (controlsPanel) {
     const customColor = document.getElementById('skin-custom-color');
     if (customColor) customColor.addEventListener('input', () => {
-      if (!skinMaterial) return;
-      skinMaterial.color.set(customColor.value);
-      skinMaterial.needsUpdate = true;
+      if (!skinMaterials.size) return;
+      skinMaterials.forEach(material => { material.color.set(customColor.value); material.needsUpdate = true; });
       controlsPanel.querySelectorAll('[data-skin-color]').forEach(button => button.setAttribute('aria-pressed', 'false'));
     });
     controlsPanel.addEventListener('click', event => {
       const skinButton = event.target.closest('[data-skin-color]');
-      if (skinButton && skinMaterial) {
-        skinMaterial.color.set(skinButton.dataset.skinColor);
-        skinMaterial.needsUpdate = true;
+      if (skinButton && skinMaterials.size) {
+        skinMaterials.forEach(material => { material.color.set(skinButton.dataset.skinColor); material.needsUpdate = true; });
         if (customColor) customColor.value = skinButton.dataset.skinColor;
         controlsPanel.querySelectorAll('[data-skin-color]').forEach(button => button.setAttribute('aria-pressed', String(button === skinButton)));
       }
