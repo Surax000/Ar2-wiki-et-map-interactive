@@ -8,7 +8,7 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
   const status = document.getElementById('skin-model-status');
   const reset = document.getElementById('skin-model-reset');
   if (!host || !status) return;
-  let renderer, scene, camera, controls, model, ready = false;
+  let renderer, scene, camera, controls, model, ready = false, frame = 0;
   let skinMaterial = null, faceMaterial = null;
   const faceParts = { eyes: [], mouth: [] };
   const setStatus = (message, error = false) => {
@@ -118,11 +118,19 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
   }
   const controlsPanel = document.getElementById('skincreator-controls');
   if (controlsPanel) {
+    const customColor = document.getElementById('skin-custom-color');
+    if (customColor) customColor.addEventListener('input', () => {
+      if (!skinMaterial) return;
+      skinMaterial.color.set(customColor.value);
+      skinMaterial.needsUpdate = true;
+      controlsPanel.querySelectorAll('[data-skin-color]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    });
     controlsPanel.addEventListener('click', event => {
       const skinButton = event.target.closest('[data-skin-color]');
       if (skinButton && skinMaterial) {
         skinMaterial.color.set(skinButton.dataset.skinColor);
         skinMaterial.needsUpdate = true;
+        if (customColor) customColor.value = skinButton.dataset.skinColor;
         controlsPanel.querySelectorAll('[data-skin-color]').forEach(button => button.setAttribute('aria-pressed', String(button === skinButton)));
       }
       const faceButton = event.target.closest('[data-face-style]');
