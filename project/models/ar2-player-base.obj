@@ -1,7 +1,7 @@
 # AR2 Skin Creator - classic blocky Roblox-style avatar
 mtllib ar2-player-base.mtl
 o Left_Leg
-usemtl pants
+usemtl shorts
 v -0.4800 0.0500 -0.2500
 v -0.0400 0.0500 -0.2500
 v -0.0400 1.2200 -0.2500
@@ -17,7 +17,7 @@ f 2 3 7 6
 f 3 4 8 7
 f 4 1 5 8
 o Right_Leg
-usemtl pants
+usemtl shorts
 v 0.0400 0.0500 -0.2500
 v 0.4800 0.0500 -0.2500
 v 0.4800 1.2200 -0.2500
