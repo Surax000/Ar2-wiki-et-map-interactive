@@ -1,0 +1,116 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/OBJLoader.js';
+import { MTLLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/MTLLoader.js';
+
+(() => {
+  const host = document.getElementById('skin-model-viewer');
+  const status = document.getElementById('skin-model-status');
+  const reset = document.getElementById('skin-model-reset');
+  if (!host || !status) return;
+  let renderer, scene, camera, controls, model, frame = 0, ready = false;
+  const setStatus = (message, error = false) => {
+    status.textContent = message;
+    status.classList.toggle('text-red-300', error);
+    status.classList.toggle('text-emerald-300', !error);
+  };
+  function resize() {
+    if (!renderer || !host.clientWidth || !host.clientHeight) return;
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  function init() {
+    if (ready) { resize(); return; }
+    ready = true;
+    try {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color('#151a20');
+      camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+      camera.position.set(0, 2.1, 7.5);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      host.replaceChildren(renderer.domElement);
+      renderer.domElement.setAttribute('aria-label', 'Aperçu 3D du personnage AR2');
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.target.set(0, 1.9, 0);
+      controls.minDistance = 3.5;
+      controls.maxDistance = 12;
+      controls.maxPolarAngle = Math.PI * 0.88;
+      scene.add(new THREE.HemisphereLight(0xdce8ff, 0x43382f, 2.0));
+      const key = new THREE.DirectionalLight(0xffffff, 2.4);
+      key.position.set(-4, 7, 5);
+      key.castShadow = true;
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0x9db8df, 0.8);
+      fill.position.set(4, 3, -4);
+      scene.add(fill);
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(3, 64),
+        new THREE.MeshStandardMaterial({ color: '#202832', roughness: 0.95 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -0.025;
+      floor.receiveShadow = true;
+      scene.add(floor);
+      const grid = new THREE.GridHelper(6, 24, 0x43505f, 0x303b48);
+      grid.position.y = -0.015;
+      scene.add(grid);
+      const base = new URL('./models/', import.meta.url);
+      new MTLLoader().setPath(base.href).load('ar2-player-base.mtl', materials => {
+        materials.preload();
+        new OBJLoader().setMaterials(materials).setPath(base.href).load('ar2-player-base.obj', object => {
+          model = object;
+          const bounds = new THREE.Box3().setFromObject(model);
+          const size = bounds.getSize(new THREE.Vector3());
+          const center = bounds.getCenter(new THREE.Vector3());
+          model.position.sub(center);
+          model.position.y += size.y / 2;
+          model.traverse(child => {
+            if (child.isMesh) {
+              child.castShadow = true;
+              child.receiveShadow = true;
+              if (child.material) child.material.side = THREE.DoubleSide;
+            }
+          });
+          scene.add(model);
+          controls.target.set(0, size.y * 0.49, 0);
+          camera.position.set(0, size.y * 0.54, size.y * 2.05);
+          controls.update();
+          setStatus('Modèle 3D chargé · glisse pour tourner · molette pour zoomer');
+          resize();
+        }, undefined, () => setStatus('Impossible de charger le fichier OBJ.', true));
+      }, undefined, () => setStatus('Impossible de charger les matériaux MTL.', true));
+      const observer = new ResizeObserver(resize);
+      observer.observe(host);
+      window.addEventListener('resize', resize);
+      const animate = () => {
+        frame = requestAnimationFrame(animate);
+        controls?.update();
+        renderer?.render(scene, camera);
+      };
+      animate();
+      if (reset) reset.addEventListener('click', () => {
+        if (!camera || !controls) return;
+        camera.position.set(0, 2.1, 7.5);
+        controls.target.set(0, 1.9, 0);
+        controls.update();
+      });
+    } catch (error) {
+      console.error('[Skin Creator]', error);
+      setStatus('Le navigateur ne peut pas initialiser l’aperçu 3D.', true);
+    }
+  }
+  const section = document.getElementById('skincreator-section');
+  if (!section) return;
+  const visibility = new MutationObserver(() => {
+    if (!section.classList.contains('hidden')) init();
+  });
+  visibility.observe(section, { attributes: true, attributeFilter: ['class'] });
+  if (!section.classList.contains('hidden')) init();
+})();
