@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v14-r6-import';
+const CACHE_NAME = 'ar2-wiki-v15-fbx-r6';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
@@ -12,6 +12,8 @@ const PRECACHE_URLS = [
     './project/skincreator-viewer.js',
     './project/models/ar2-player-base.obj',
     './project/models/ar2-player-base.mtl',
+    './roblox-r6/source/roblox-r6-rigged/source/r6_rigged.fbx',
+    './roblox-r6/source/roblox-r6-rigged/textures/Head1_diff.png',
     './events.js',
     './accessories.js',
     './cosmetics.js',
