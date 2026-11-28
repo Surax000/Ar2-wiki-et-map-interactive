@@ -106,14 +106,19 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
           const meshName = (child.name || '').toLowerCase();
           if (meshName.includes('eye')) faceParts.eyes.push(child);
           if (meshName.includes('mouth')) faceParts.mouth.push(child);
+          const isHeadMesh = /head/i.test(meshName);
           const isR6BodyPart = /head|torso|left.?arm|right.?arm|left.?leg|right.?leg|arm|leg|body/i.test(meshName);
           const materials = Array.isArray(child.material) ? child.material : [child.material];
           for (const material of materials) {
             if (!material) continue;
             const materialName = (material.name || '').toLowerCase();
-            if (materialName === 'face') faceMaterial = material;
-            if (isR6BodyPart && materialName !== 'face') skinMaterials.add(material);
-            if (materialName === 'face') faceMaterial = material;
+            // Dans le FBX fourni, le matériau de la tête s'appelle « Head »,
+            // pas « Face ». Il porte la texture du visage et son masque alpha.
+            if (isHeadMesh || materialName === 'head' || materialName === 'face') {
+              faceMaterial = material;
+            } else if (isR6BodyPart) {
+              skinMaterials.add(material);
+            }
           }
           child.castShadow = true;
           child.receiveShadow = true;
@@ -126,6 +131,11 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
               material.transparent = false;
               material.opacity = 1;
               material.alphaTest = 0;
+              // Le FBX référence Head1_diff.png aussi comme alpha_texture.
+              // Ce masque provoque une transparence erronée sur la tête.
+              if (/head/i.test((child.name || '').toLowerCase()) && material.alphaMap) {
+                material.alphaMap = null;
+              }
               material.depthWrite = true;
               material.side = THREE.DoubleSide;
               material.needsUpdate = true;
