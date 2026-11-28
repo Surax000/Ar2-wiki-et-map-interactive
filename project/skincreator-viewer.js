@@ -122,17 +122,13 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
       fbxManager.setURLModifier(url => url.toLowerCase().includes('head1_diff.png') ? textureUrl : url);
       const fbxLoader = new FBXLoader(fbxManager);
       fbxLoader.setPath(fbxDirectory);
+      setStatus('Chargement du véritable modèle R6…');
       fbxLoader.load('r6_rigged.fbx', object => {
         attachModel(object, 'Véritable modèle R6 chargé');
       }, undefined, error => {
-        console.error('[Skin Creator] Le FBX R6 n’a pas pu être chargé ; le modèle OBJ de secours va être utilisé.', error);
-        loadObjModel('roblox-r6', object => {
-          attachModel(object, 'Rig R6 Roblox chargé');
-        }, () => {
-          loadObjModel('ar2-player-base', object => {
-            attachModel(object, 'Modèle provisoire chargé');
-          }, () => setStatus('Impossible de charger le modèle R6 ou le modèle provisoire.', true));
-        });
+        console.error('[Skin Creator] Échec du chargement du FBX R6.', error);
+        const reason = error && error.message ? error.message : 'erreur inconnue (voir la console du navigateur)';
+        setStatus('Échec du modèle R6 : ' + reason, true);
       });
       const observer = new ResizeObserver(resize);
       observer.observe(host);
