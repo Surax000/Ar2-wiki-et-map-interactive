@@ -1,0 +1,15 @@
+newmtl skin
+Kd 0.34 0.19 0.12
+Ka 0.08 0.05 0.03
+
+newmtl shirt
+Kd 0.88 0.83 0.77
+Ka 0.12 0.11 0.10
+
+newmtl shorts
+Kd 0.24 0.27 0.34
+Ka 0.04 0.04 0.05
+
+newmtl face
+Kd 0.035 0.025 0.02
+Ka 0.01 0.01 0.01
