@@ -53,6 +53,10 @@
                             <button type="button" data-skin-color="#a96f4d" aria-label="Peau mate" aria-pressed="false" class="h-8 w-8 rounded-full border-2 border-white/50" style="background:#a96f4d"></button>
                             <button type="button" data-skin-color="#70452f" aria-label="Peau foncée" aria-pressed="false" class="h-8 w-8 rounded-full border-2 border-white/50" style="background:#70452f"></button>
                             <button type="button" data-skin-color="#3d2922" aria-label="Peau très foncée" aria-pressed="false" class="h-8 w-8 rounded-full border-2 border-white/50" style="background:#3d2922"></button>
+                            <label class="flex items-center gap-2 rounded-lg border border-tactical-border px-2 py-1 text-[10px] font-bold text-white">
+                                Personnalisée
+                                <input id="skin-custom-color" type="color" value="#a96f4d" aria-label="Choisir une couleur de peau" class="h-7 w-8 cursor-pointer rounded bg-transparent">
+                            </label>
                         </div>
                     </div>
                     <div>
