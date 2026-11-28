@@ -114,7 +114,17 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
           child.receiveShadow = true;
           if (child.material) {
             const meshMaterials = Array.isArray(child.material) ? child.material : [child.material];
-            meshMaterials.forEach(material => { if (material) material.side = THREE.DoubleSide; });
+            meshMaterials.forEach(material => {
+              if (!material) return;
+              // Le FBX exporté peut marquer le matériau de la tête comme transparent.
+              // On conserve sa texture faciale, mais on force un rendu opaque.
+              material.transparent = false;
+              material.opacity = 1;
+              material.alphaTest = 0;
+              material.depthWrite = true;
+              material.side = THREE.DoubleSide;
+              material.needsUpdate = true;
+            });
           }
         });
         // Fallback si les noms des meshes FBX sont génériques.
