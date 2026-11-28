@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v25-site-language';
+const CACHE_NAME = 'ar2-wiki-v26-bilingual-site';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
@@ -9,6 +9,7 @@ const PRECACHE_URLS = [
     './data-version.json',
     './site-data.js',
     './site-status.js',
+    './site-i18n.js',
     './project/skincreator-viewer.js',
     './project/models/ar2-player-base.obj',
     './project/models/ar2-player-base.mtl',
