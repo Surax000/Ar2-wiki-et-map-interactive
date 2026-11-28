@@ -79,11 +79,23 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
         faceMaterial = null;
         faceParts.eyes.length = 0;
         faceParts.mouth.length = 0;
+        // Recentrage et mise à l'échelle à partir des vrais volumes du FBX.
+        model.updateMatrixWorld(true);
+        const initialBounds = new THREE.Box3().setFromObject(model);
+        const initialSize = initialBounds.getSize(new THREE.Vector3());
+        const sourceHeight = initialSize.y > 0.001
+          ? initialSize.y
+          : Math.max(initialSize.x, initialSize.y, initialSize.z, 1);
+        model.scale.setScalar(3.5 / sourceHeight);
+        model.updateMatrixWorld(true);
+        const normalizedBounds = new THREE.Box3().setFromObject(model);
+        const normalizedCenter = normalizedBounds.getCenter(new THREE.Vector3());
+        model.position.x -= normalizedCenter.x;
+        model.position.z -= normalizedCenter.z;
+        model.position.y -= normalizedBounds.min.y;
+        model.updateMatrixWorld(true);
         const bounds = new THREE.Box3().setFromObject(model);
         const size = bounds.getSize(new THREE.Vector3());
-        const center = bounds.getCenter(new THREE.Vector3());
-        model.position.sub(center);
-        model.position.y += size.y / 2;
         model.traverse(child => {
           if (!child.isMesh) return;
           const meshName = (child.name || '').toLowerCase();
@@ -109,11 +121,22 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
         });
         if (skinMaterials.size === 0 && skinMaterial) skinMaterials.add(skinMaterial);
         scene.add(model);
-        controls.target.set(0, size.y * 0.49, 0);
-        camera.position.set(0, size.y * 0.54, size.y * 2.05);
-        controls.update();
-        setStatus(sourceLabel + ' · glisse pour tourner · molette pour zoomer');
         resize();
+        const target = new THREE.Vector3(0, size.y * 0.5, 0);
+        controls.target.copy(target);
+        const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+        const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+        const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
+        const limitingFov = Math.max(0.1, Math.min(verticalFov, horizontalFov));
+        const cameraDistance = Math.max(4.5, sphere.radius / Math.sin(limitingFov / 2) * 1.2);
+        camera.near = 0.01;
+        camera.far = Math.max(100, cameraDistance * 10);
+        camera.position.set(0, target.y + size.y * 0.06, cameraDistance);
+        camera.updateProjectionMatrix();
+        controls.minDistance = 2.5;
+        controls.maxDistance = 30;
+        controls.update();
+        setStatus(sourceLabel + ' · cadrage automatique · glisse pour tourner · molette pour zoomer');
       };
       // Charge le véritable rig R6 FBX ajouté dans le dépôt.
       const fbxDirectory = new URL('../roblox-r6/source/roblox-r6-rigged/source/', import.meta.url).href;
