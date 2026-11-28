@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v9-skincreator';
+const CACHE_NAME = 'ar2-wiki-v10-skincreator-customization';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
