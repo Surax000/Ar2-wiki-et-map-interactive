@@ -10,7 +10,8 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
   const reset = document.getElementById('skin-model-reset');
   if (!host || !status) return;
   let renderer, scene, camera, controls, model, ready = false, frame = 0;
-  let skinMaterial = null, faceMaterial = null;
+  let faceMaterial = null;
+  let selectedSkinColor = '#a96f4d';
   const skinMaterials = new Set();
   const faceParts = { eyes: [], mouth: [] };
   const setStatus = (message, error = false) => {
@@ -75,7 +76,6 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
       const attachModel = (object, sourceLabel) => {
         model = object;
         skinMaterials.clear();
-        skinMaterial = null;
         faceMaterial = null;
         faceParts.eyes.length = 0;
         faceParts.mouth.length = 0;
@@ -101,15 +101,13 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
           const meshName = (child.name || '').toLowerCase();
           if (meshName.includes('eye')) faceParts.eyes.push(child);
           if (meshName.includes('mouth')) faceParts.mouth.push(child);
-          const isR6BodyPart = /head|torso|left.?arm|right.?arm|left.?leg|right.?leg|arm|leg/i.test(meshName);
+          const isR6BodyPart = /head|torso|left.?arm|right.?arm|left.?leg|right.?leg|arm|leg|body/i.test(meshName);
           const materials = Array.isArray(child.material) ? child.material : [child.material];
           for (const material of materials) {
             if (!material) continue;
             const materialName = (material.name || '').toLowerCase();
-            if (materialName === 'skin' || (isR6BodyPart && materialName !== 'face')) {
-              skinMaterials.add(material);
-              if (!skinMaterial) skinMaterial = material;
-            }
+            if (materialName === 'face') faceMaterial = material;
+            if (isR6BodyPart && materialName !== 'face') skinMaterials.add(material);
             if (materialName === 'face') faceMaterial = material;
           }
           child.castShadow = true;
@@ -119,7 +117,17 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
             meshMaterials.forEach(material => { if (material) material.side = THREE.DoubleSide; });
           }
         });
-        if (skinMaterials.size === 0 && skinMaterial) skinMaterials.add(skinMaterial);
+        // Fallback si les noms des meshes FBX sont génériques.
+        if (skinMaterials.size === 0) {
+          model.traverse(child => {
+            if (!child.isMesh || /eye|mouth|brow|lash/i.test((child.name || '').toLowerCase())) return;
+            const materials = Array.isArray(child.material) ? child.material : [child.material];
+            materials.forEach(material => {
+              if (material && (material.name || '').toLowerCase() !== 'face' && material.color) skinMaterials.add(material);
+            });
+          });
+        }
+        applySkinColor(selectedSkinColor);
         scene.add(model);
         resize();
         const target = new THREE.Vector3(0, size.y * 0.5, 0);
@@ -173,18 +181,26 @@ import { FBXLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/FBX
       setStatus('Le navigateur ne peut pas initialiser l’aperçu 3D.', true);
     }
   }
+  function applySkinColor(color) {
+    selectedSkinColor = color;
+    skinMaterials.forEach(material => {
+      if (material && material.color) {
+        material.color.set(color);
+        material.needsUpdate = true;
+      }
+    });
+  }
   const controlsPanel = document.getElementById('skincreator-controls');
   if (controlsPanel) {
     const customColor = document.getElementById('skin-custom-color');
     if (customColor) customColor.addEventListener('input', () => {
-      if (!skinMaterials.size) return;
-      skinMaterials.forEach(material => { material.color.set(customColor.value); material.needsUpdate = true; });
+      applySkinColor(customColor.value);
       controlsPanel.querySelectorAll('[data-skin-color]').forEach(button => button.setAttribute('aria-pressed', 'false'));
     });
     controlsPanel.addEventListener('click', event => {
       const skinButton = event.target.closest('[data-skin-color]');
-      if (skinButton && skinMaterials.size) {
-        skinMaterials.forEach(material => { material.color.set(skinButton.dataset.skinColor); material.needsUpdate = true; });
+      if (skinButton) {
+        applySkinColor(skinButton.dataset.skinColor);
         if (customColor) customColor.value = skinButton.dataset.skinColor;
         controlsPanel.querySelectorAll('[data-skin-color]').forEach(button => button.setAttribute('aria-pressed', String(button === skinButton)));
       }
