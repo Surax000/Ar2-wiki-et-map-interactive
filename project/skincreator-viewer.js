@@ -136,12 +136,19 @@ import { MTLLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/MTL
       const faceButton = event.target.closest('[data-face-style]');
       if (faceButton) {
         const style = faceButton.dataset.faceStyle;
+        const scaleFacePart = (mesh, scaleX, scaleY) => {
+          // OBJ vertices are stored in model coordinates, so compensate the
+          // mesh position to scale facial details around their own center.
+          if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+          const center = mesh.geometry.boundingBox.getCenter(new THREE.Vector3());
+          mesh.scale.set(scaleX, scaleY, 1);
+          mesh.position.set(center.x * (1 - scaleX), center.y * (1 - scaleY), 0);
+        };
         faceParts.eyes.forEach(eye => {
-          eye.scale.y = style === 'closed' ? 0.18 : 1;
+          scaleFacePart(eye, 1, style === 'closed' ? 0.18 : 1);
         });
         faceParts.mouth.forEach(mouth => {
-          mouth.scale.y = style === 'smile' ? 1.65 : 1;
-          mouth.scale.x = style === 'smile' ? 1.15 : 1;
+          scaleFacePart(mouth, style === 'smile' ? 1.15 : 1, style === 'smile' ? 1.65 : 1);
         });
         if (faceMaterial) faceMaterial.color.set(style === 'classic' ? '#17110e' : '#21130f');
         controlsPanel.querySelectorAll('[data-face-style]').forEach(button => button.setAttribute('aria-pressed', String(button === faceButton)));
