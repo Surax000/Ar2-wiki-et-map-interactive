@@ -172,7 +172,7 @@ function renderUpdate() {
     b.classList.toggle('hidden', !show);
     if (show) { $('#upd-text').textContent = u.state === 'ready' ? txt : txt + (u.mode === 'manual' ? ' (version portable : télécharge la nouvelle version)' : ''); $('#upd-btn').textContent = u.state === 'ready' ? 'Redémarrer et installer' : 'Télécharger'; }
 }
-function renderAll() { renderHUD(); renderProfiles(); renderStyles(); renderCustomEditor(); renderControls(); renderHotkeys(); renderAuto(); renderUpdate(); renderPreview(); renderAC(); renderSound(); renderWL(); renderCK(); renderTM(); renderBK(); }
+function renderAll() { renderRemap(); renderHUD(); renderProfiles(); renderStyles(); renderCustomEditor(); renderControls(); renderHotkeys(); renderAuto(); renderUpdate(); renderPreview(); renderAC(); renderSound(); renderWL(); renderCK(); renderTM(); renderBK(); }
 
 async function upd(partial) {
     Object.assign(cur(), partial);
@@ -279,6 +279,70 @@ document.addEventListener('keydown', async e => {
     $('#hk-msg').textContent = fails.length ? `Raccourci déjà utilisé par Windows ou une autre appli : ${fails.join(', ')}` : `Raccourci enregistré : ${acc.replace(/Control/g, 'Ctrl')}`;
     $('#hk-msg').className = 'small ' + (fails.length ? 'err' : 'ok');
     el.blur();
+});
+
+// ---------- Remappage global : édition et sauvegarde par profil ----------
+const REMAP_KEYS = [
+    ...Array.from({length:26},(_,i)=>({code:65+i,label:String.fromCharCode(65+i)})),
+    ...Array.from({length:10},(_,i)=>({code:48+i,label:String(i)})),
+    ...Array.from({length:12},(_,i)=>({code:112+i,label:'F'+(i+1)})),
+    {code:8,label:'Retour arrière'},{code:9,label:'Tab'},{code:13,label:'Entrée'},
+    {code:16,label:'Maj'},{code:17,label:'Ctrl'},{code:18,label:'Alt'},
+    {code:20,label:'Verr. Maj'},{code:27,label:'Échap'},{code:32,label:'Espace'},
+    {code:33,label:'Page précédente'},{code:34,label:'Page suivante'},
+    {code:35,label:'Fin'},{code:36,label:'Début'},{code:37,label:'Flèche gauche'},
+    {code:38,label:'Flèche haut'},{code:39,label:'Flèche droite'},{code:40,label:'Flèche bas'},
+    {code:45,label:'Inser'},{code:46,label:'Suppr'}
+];
+const REMAP_MOUSE = [{code:1,label:'Clic gauche'},{code:2,label:'Clic droit'},{code:3,label:'Clic molette'},{code:4,label:'Bouton latéral 1'},{code:5,label:'Bouton latéral 2'}];
+function remapList(){ const s=cur(); if(!Array.isArray(s.remapMappings))s.remapMappings=[]; return s.remapMappings; }
+function remapOptions(type,selected){
+    const items=type==='mouse'?REMAP_MOUSE:REMAP_KEYS;
+    return items.map(x=>'<option value="'+x.code+'" '+(x.code===Number(selected)?'selected':'')+'>'+x.label+'</option>').join('');
+}
+function renderRemap(){
+    const rows=remapList();
+    $('#remap-enabled').checked=!!cur().remapEnabled;
+    $('#remap-rows').innerHTML=rows.map((r,i)=>{
+        const sourceType=r.source&&r.source.type==='mouse'?'mouse':'key';
+        const targetType=r.target&&r.target.type==='mouse'?'mouse':'key';
+        return '<div class="field remap-row" data-remap-row="'+i+'">'+
+          '<div class="row gap wrap"><label class="grow">Entrée physique<select data-remap="sourceType"><option value="key" '+(sourceType==='key'?'selected':'')+'>Clavier</option><option value="mouse" '+(sourceType==='mouse'?'selected':'')+'>Souris</option></select></label>'+
+          '<label class="grow">Touche / bouton<select data-remap="sourceCode">'+remapOptions(sourceType,r.source&&r.source.code)+'</select></label></div>'+
+          '<div class="row gap wrap"><label class="grow">Entrée envoyée<select data-remap="targetType"><option value="key" '+(targetType==='key'?'selected':'')+'>Clavier</option><option value="mouse" '+(targetType==='mouse'?'selected':'')+'>Souris</option></select></label>'+
+          '<label class="grow">Touche / bouton<select data-remap="targetCode">'+remapOptions(targetType,r.target&&r.target.code)+'</select></label>'+
+          '<button type="button" class="btn sm danger" data-remap-remove="'+i+'" aria-label="Supprimer cette association">Supprimer</button></div></div>';
+    }).join('') || '<p class="muted small">Aucune association. Clique sur « Ajouter une association ».</p>';
+}
+async function saveRemap(){
+    const rows=remapList();
+    S=await xh.update({remapMappings:rows,remapEnabled:$('#remap-enabled').checked});
+    $('#remap-status').textContent='Associations enregistrées dans le profil actif.';
+    $('#remap-status').className='small ok';
+}
+$('#remap-add').onclick=async()=>{
+    const rows=remapList();
+    if(rows.length>=128){$('#remap-status').textContent='Maximum : 128 associations.';return;}
+    rows.push({id:'map-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),source:{type:'key',code:65},target:{type:'key',code:71}});
+    await saveRemap();renderRemap();
+};
+$('#remap-enabled').onchange=saveRemap;
+$('#remap-rows').addEventListener('change',async e=>{
+    const row=e.target.closest('[data-remap-row]'); if(!row)return;
+    const index=Number(row.dataset.remapRow), item=remapList()[index]; if(!item)return;
+    const field=e.target.dataset.remap; if(!field)return;
+    if(field==='sourceType'||field==='targetType'){
+        const side=field==='sourceType'?'source':'target';item[side]={type:e.target.value,code:e.target.value==='mouse'?1:65};
+        await saveRemap();renderRemap();return;
+    }
+    if(field==='sourceCode'||field==='targetCode'){
+        const side=field==='sourceCode'?'source':'target';item[side].code=Number(e.target.value);
+        await saveRemap();renderRemap();
+    }
+});
+$('#remap-rows').addEventListener('click',async e=>{
+    const btn=e.target.closest('[data-remap-remove]');if(!btn)return;
+    remapList().splice(Number(btn.dataset.remapRemove),1);await saveRemap();renderRemap();
 });
 
 xh.onState(s => { S = s; renderAll(); });
