@@ -28,6 +28,11 @@ static void sendTarget(const InputSpec& t,bool down){
  else return;
  SendInput(1,&i,sizeof(INPUT));
 }
+static void releasePressed(){
+ std::map<SourceKey,InputSpec> held;
+ {std::lock_guard<std::mutex> lock(g_mutex);held.swap(g_pressed);}
+ for(const auto& e:held)sendTarget(e.second,false);
+}
 static bool remap(const SourceKey& s,bool down){
  if(!g_enabled.load())return false;
  InputSpec t{};
@@ -60,8 +65,8 @@ static void commandLoop(){std::string line;while(std::getline(std::cin,line)){st
    ((st=='K'&&sc>0&&sc<=255)||(st=='M'&&sc>=1&&sc<=5))&&
    ((tt=='K'&&tc>0&&tc<=255)||(tt=='M'&&tc>=1&&tc<=5))){
    std::lock_guard<std::mutex> lock(g_mutex);g_mappings[{st,static_cast<DWORD>(sc)}]={tt,static_cast<DWORD>(tc)};}}
- else if(cmd=="CLEAR"){std::lock_guard<std::mutex> lock(g_mutex);g_mappings.clear();g_pressed.clear();}
- else if(cmd=="ENABLE"){int v=0;if(in>>v)g_enabled.store(v!=0);}
+ else if(cmd=="CLEAR"){releasePressed();std::lock_guard<std::mutex> lock(g_mutex);g_mappings.clear();}
+ else if(cmd=="ENABLE"){int v=0;if(in>>v){g_enabled.store(v!=0);if(v==0)releasePressed();}}
  else if(cmd=="QUIT"){PostThreadMessageW(g_hookThread,WM_QUIT,0,0);return;}}
  PostThreadMessageW(g_hookThread,WM_QUIT,0,0);
 }
@@ -69,8 +74,8 @@ int main(){g_hookThread=GetCurrentThreadId();
  g_keyboard=SetWindowsHookExW(WH_KEYBOARD_LL,keyboardProc,GetModuleHandleW(nullptr),0);
  g_mouse=SetWindowsHookExW(WH_MOUSE_LL,mouseProc,GetModuleHandleW(nullptr),0);
  if(!g_keyboard||!g_mouse){std::cerr<<"HOOK_INSTALL_FAILED "<<GetLastError()<<std::endl;if(g_keyboard)UnhookWindowsHookEx(g_keyboard);if(g_mouse)UnhookWindowsHookEx(g_mouse);return 2;}
- std::cout<<"READY"<<std::endl;std::thread reader(commandLoop);MSG msg{};
+ std::cout<<"READY"<<std::endl;MSG msg{};PeekMessageW(&msg,nullptr,WM_USER,WM_USER,PM_NOREMOVE);std::thread reader(commandLoop);
  while(GetMessageW(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageW(&msg);}
- g_enabled.store(false);{std::lock_guard<std::mutex> lock(g_mutex);for(const auto& e:g_pressed)sendTarget(e.second,false);g_pressed.clear();}
+ g_enabled.store(false);releasePressed();
  if(g_keyboard)UnhookWindowsHookEx(g_keyboard);if(g_mouse)UnhookWindowsHookEx(g_mouse);if(reader.joinable())reader.join();return 0;
 }
