@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/global-input-remapping
     paths:
       - 'crosshair-app/**'
       - '.github/workflows/build-crosshair.yml'
