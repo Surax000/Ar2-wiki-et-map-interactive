@@ -26,6 +26,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compiler le moteur de remappage Windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path src/native | Out-Null
+          cl.exe /nologo /std:c++17 /EHsc /O2 src/native/remap-engine.cpp /Fe:src/native/remap-engine.exe /link User32.lib
+          if ($LASTEXITCODE -ne 0) { throw "Échec de compilation du moteur de remappage" }
+          if (-not (Test-Path src/native/remap-engine.exe)) { throw "Le moteur compilé est introuvable" }
       - run: npm ci
       - name: Tests de non-régression des profils
         run: npm test
