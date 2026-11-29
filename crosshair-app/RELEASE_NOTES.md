@@ -1,5 +1,12 @@
 # Notes de version
 
+## v1.9.4
+- Ajout du remappage global clavier/souris : clavier vers clavier, souris vers clavier, clavier vers souris et souris vers souris.
+- Les associations sont enregistrées séparément dans chaque profil et conservées lors de l'export/import des profils.
+- Le moteur Windows libère proprement les entrées maintenues et gère plusieurs entrées qui partagent la même touche de sortie.
+- Tests : compilation MSVC, tests de normalisation et de sauvegarde des profils, installation Windows et auto-test du moteur (démarrage et acceptation des quatre types d'associations).
+
+
 ## v1.9.3
 - Ajout de quatre palettes HUD : Océan, Violet, Rouge et Arctique.
 - Ajout d'un thème personnalisé avec un sélecteur de couleur et application de la couleur choisie aux fenêtres de l'appli et au wiki intégré.
