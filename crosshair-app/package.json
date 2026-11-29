@@ -1,7 +1,7 @@
 {
   "name": "ar2-crosshair",
   "productName": "AR2 Crosshair",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "description": "Crosshair personnalisable affiché par-dessus tes jeux (Roblox, Apocalypse Rising 2...). Overlay transparent, aucune injection.",
   "main": "src/main.js",
   "author": "Surax000",
@@ -68,7 +68,13 @@
       "artifactName": "AR2-Crosshair-Linux.${ext}",
       "category": "Utility"
     },
-    "npmRebuild": false
+    "npmRebuild": false,
+    "extraResources": [
+      {
+        "from": "src/native/remap-engine.exe",
+        "to": "native/remap-engine.exe"
+      }
+    ]
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
