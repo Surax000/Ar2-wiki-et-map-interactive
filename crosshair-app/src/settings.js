@@ -3,7 +3,7 @@ const C = window.AR2Crosshair;
 const DEFAULT_THEME_COLOR = '#a78bfa';
 // Mode démo (ouverture dans un navigateur, sans Electron)
 if (!window.xh) {
-    const st = { cfg: { active: 0, profiles: C.PRESETS.map((p, i) => ({ id: 'p' + i, name: p.name, settings: C.withDefaults(p.s) })), display: 0, autoUpdate: true, autoSwitch: { enabled: true, onlyRoblox: true, holsterHide: true, adsHide: false, adsMode: 'hold', slots: {}, labels: {} }, hotkeys: { toggle: 'Control+Alt+X', settings: 'Control+Alt+S', nextProfile: 'Control+Alt+P', center: 'Control+Alt+C', autoColor: 'Control+Alt+A', checklist: 'Control+Alt+O', checkNext: 'Control+Alt+N', timer: 'Control+Alt+T', timer1: 'Control+Alt+F1', timer2: 'Control+Alt+F2', timer3: 'Control+Alt+F3', timerStop: 'Control+Alt+R', spotlight: 'Control+Alt+W', wiki: 'Control+Alt+Shift+W', range: 'Control+Alt+D', rangeZoom: 'Control+Alt+Shift+D', compass: 'Control+Alt+K', compassNext: 'Control+Alt+J', compassPrev: 'Control+Alt+Shift+J', map: 'Control+Alt+M', mapWorld: 'Control+Alt+Shift+M', themeNext: '', up: 'Control+Alt+Up', down: 'Control+Alt+Down', left: 'Control+Alt+Left', right: 'Control+Alt+Right' }, theme: 'classic', themeColor: DEFAULT_THEME_COLOR, range: { show: false, weapon: 'm4a1', followSlot: true, zoomBy: {}, fov: 70, calib: 1, side: 'right', gap: 70, onlyAds: false, targetSpeed: 'stationary', targetDirection: 'right', opacity: 0.9, scale: 1 }, compass: { show: false, route: null, leg: 0, opacity: 0.92, scale: 1, speed: 'sprint', top: 10 }, spotlight: { opacity: 0.9, hideOnBlur: true }, tmap: { world: 'auto', last: 'halsey', opacity: 0.85, size: 0.72, bld: true, hidden: true, custom: true, route: true, events: false, labels: true }, startHidden: false, launchAtStartup: false, moveStep: 1, autoColor: JSON.parse(JSON.stringify(window.AR2AutoColor.DEFAULTS)), whitelist: { enabled: false, apps: [{ id: 'roblox', name: 'Roblox', match: 'Roblox', on: true }, { id: 'minecraft', name: 'Minecraft', match: 'Minecraft', on: false }] }, checklist: { title: 'Objectifs', overlay: false, corner: 'tr', scale: 1, opacity: 0.85, hideDone: false, items: [{ id: 'a', text: 'Trouver un sac à dos', done: true }, { id: 'b', text: 'Une arme à feu + 2 chargeurs', done: false }] }, timer: { overlay: true, corner: 'tl', scale: 1, opacity: 0.9, sound: true, volume: 0.5, warn: 30, warnBeep: false, keepDone: 45, presets: [{ id: 'caisses', name: 'Caisses militaires', min: 15 }, { id: 'helico', name: 'Hélico crashé', min: 10 }, { id: 'boost', name: 'Boost', min: 5 }] } }, autoColor: { samples: 0 }, fgTitle: null, presets: { debut: 'Début de partie', militaire: 'Run militaire', boss: 'Chasse au boss' }, visible: true, displays: [{ i: 0, label: 'Écran 1 – 1920×1080 (principal)' }], version: '1.8.4', update: { state: 'none', mode: 'auto', version: '1.8.4' }, hook: { started: true }, installed: true };
+    const st = { cfg: { active: 0, profiles: C.PRESETS.map((p, i) => ({ id: 'p' + i, name: p.name, settings: C.withDefaults(p.s) })), display: 0, autoUpdate: true, autoSwitch: { enabled: true, onlyRoblox: true, holsterHide: true, adsHide: false, adsMode: 'hold', slots: {}, labels: {} }, hotkeys: { toggle: 'Control+Alt+X', settings: 'Control+Alt+S', nextProfile: 'Control+Alt+P', center: 'Control+Alt+C', autoColor: 'Control+Alt+A', checklist: 'Control+Alt+O', checkNext: 'Control+Alt+N', timer: 'Control+Alt+T', timer1: 'Control+Alt+F1', timer2: 'Control+Alt+F2', timer3: 'Control+Alt+F3', timerStop: 'Control+Alt+R', spotlight: 'Control+Alt+W', wiki: 'Control+Alt+Shift+W', range: 'Control+Alt+D', rangeZoom: 'Control+Alt+Shift+D', compass: 'Control+Alt+K', compassNext: 'Control+Alt+J', compassPrev: 'Control+Alt+Shift+J', map: 'Control+Alt+M', mapWorld: 'Control+Alt+Shift+M', themeNext: '', up: 'Control+Alt+Up', down: 'Control+Alt+Down', left: 'Control+Alt+Left', right: 'Control+Alt+Right' }, theme: 'classic', themeColor: DEFAULT_THEME_COLOR, range: { show: false, weapon: 'm4a1', followSlot: true, zoomBy: {}, fov: 70, calib: 1, side: 'right', gap: 70, onlyAds: false, targetSpeed: 'stationary', targetDirection: 'right', opacity: 0.9, scale: 1 }, compass: { show: false, route: null, leg: 0, opacity: 0.92, scale: 1, speed: 'sprint', top: 10 }, spotlight: { opacity: 0.9, hideOnBlur: true }, tmap: { world: 'auto', last: 'halsey', opacity: 0.85, size: 0.72, bld: true, hidden: true, custom: true, route: true, events: false, labels: true }, startHidden: false, launchAtStartup: false, moveStep: 1, autoColor: JSON.parse(JSON.stringify(window.AR2AutoColor.DEFAULTS)), whitelist: { enabled: false, apps: [{ id: 'roblox', name: 'Roblox', match: 'Roblox', on: true }, { id: 'minecraft', name: 'Minecraft', match: 'Minecraft', on: false }] }, checklist: { title: 'Objectifs', overlay: false, corner: 'tr', scale: 1, opacity: 0.85, hideDone: false, items: [{ id: 'a', text: 'Trouver un sac à dos', done: true }, { id: 'b', text: 'Une arme à feu + 2 chargeurs', done: false }] }, timer: { overlay: true, corner: 'tl', scale: 1, opacity: 0.9, sound: true, volume: 0.5, warn: 30, warnBeep: false, keepDone: 45, presets: [{ id: 'caisses', name: 'Caisses militaires', min: 15 }, { id: 'helico', name: 'Hélico crashé', min: 10 }, { id: 'boost', name: 'Boost', min: 5 }] } }, autoColor: { samples: 0 }, fgTitle: null, presets: { debut: 'Début de partie', militaire: 'Run militaire', boss: 'Chasse au boss' }, visible: true, displays: [{ i: 0, label: 'Écran 1 – 1920×1080 (principal)' }], version: '1.9.5', update: { state: 'none', mode: 'auto', version: '1.9.5' }, hook: { started: true }, installed: true };
     const cur = () => st.cfg.profiles[st.cfg.active].settings;
     window.xh = {
         getState: async () => st, update: async p => { Object.assign(cur(), p); return st; },
@@ -79,8 +79,18 @@ function mini(cv, s, size) {
     ctx.translate(size / 2, size / 2); ctx.scale(k, k); C.draw(ctx, 0, 0, s);
 }
 function renderProfiles() {
-    $('#profile-list').innerHTML = S.cfg.profiles.map((p, i) => `<div class="pitem ${i === S.cfg.active ? 'active' : ''}" data-p="${i}"><canvas width="28" height="28"></canvas><span></span></div>`).join('');
-    document.querySelectorAll('.pitem').forEach((el, i) => { el.querySelector('span').textContent = S.cfg.profiles[i].name; mini(el.querySelector('canvas'), S.cfg.profiles[i].settings, 28); });
+    const root = $('#profile-list');
+    root.innerHTML = S.cfg.profiles.map((p, i) => `<div class="pitem ${i === S.cfg.active ? 'active' : ''}" data-p="${i}">
+        <canvas width="28" height="28"></canvas><span data-profile-name></span>
+        <div class="pitem-actions">
+            <button type="button" class="ib p-action" data-profile-rename="${i}" title="Renommer ce profil" aria-label="Renommer ce profil">✎</button>
+            <button type="button" class="ib p-action" data-profile-delete="${i}" title="Supprimer ce profil" aria-label="Supprimer ce profil">×</button>
+        </div>
+    </div>`).join('');
+    root.querySelectorAll('.pitem').forEach((el, i) => {
+        el.querySelector('[data-profile-name]').textContent = S.cfg.profiles[i].name;
+        mini(el.querySelector('canvas'), S.cfg.profiles[i].settings, 28);
+    });
 }
 function profileMessage(text, ok = false) {
     const el = $('#profile-msg');
@@ -224,32 +234,79 @@ document.addEventListener('click', async e => {
     else if (t.dataset.zoom) { zoom = +t.dataset.zoom; renderControls(); renderPreview(); }
 });
 $('#vis-btn').onclick = async () => { S = await xh.setVisible(!S.visible); renderControls(); };
-$('#p-add').onclick = async () => {
-    try { S = await xh.profile({ action: 'add', name: `Mon profil ${S.cfg.profiles.length + 1}` }); renderAll(); profileMessage('Profil créé avec une copie indépendante des réglages.', true); }
-    catch (err) { profileMessage(err.message || String(err)); }
-};
-$('#p-rename').onclick = async () => {
-    const i = S.cfg.active, el = document.querySelector(`.pitem[data-p="${i}"] span`);
-    const inp = document.createElement('input'); inp.value = S.cfg.profiles[i].name; inp.style.width = '100%';
-    el.replaceWith(inp); inp.focus(); inp.select();
-    let cancelled = false;
-    const done = async () => {
-        if (cancelled) { renderProfiles(); return; }
-        try { S = await xh.profile({ action: 'rename', index: i, name: inp.value }); renderProfiles(); profileMessage('Profil renommé.', true); }
-        catch (err) { renderProfiles(); profileMessage(err.message || String(err)); }
+async function renameProfile(index) {
+    const profile = S.cfg.profiles[index];
+    if (!profile) return profileMessage('Profil introuvable.');
+    const row = document.querySelector(`.pitem[data-p="${index}"]`);
+    const label = row && row.querySelector('[data-profile-name]');
+    if (!label) return profileMessage('Impossible d’ouvrir le renommage de ce profil.');
+    const input = document.createElement('input');
+    input.value = profile.name;
+    input.maxLength = 40;
+    input.setAttribute('aria-label','Nouveau nom du profil');
+    input.style.width = '100%';
+    label.replaceWith(input);
+    let settled = false, cancelled = false;
+    const finish = async () => {
+        if (settled) return;
+        settled = true;
+        if (cancelled || input.value.trim() === profile.name) { renderProfiles(); return; }
+        try {
+            const currentIndex = S.cfg.profiles.findIndex(p => p.id === profile.id);
+            if (currentIndex < 0) throw new Error('Ce profil n’existe plus.');
+            S = await xh.profile({ action: 'rename', index: currentIndex, name: input.value });
+            renderAll();
+            profileMessage('Profil renommé et enregistré.', true);
+        } catch(err) {
+            renderAll();
+            profileMessage(err.message || String(err));
+        }
     };
-    inp.addEventListener('keydown', ev => {
-        if (ev.key === 'Enter') inp.blur();
-        if (ev.key === 'Escape') { cancelled = true; inp.blur(); }
+    input.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
+        if (ev.key === 'Escape') { cancelled = true; input.blur(); }
     });
-    inp.addEventListener('blur', done, { once: true });
+    input.addEventListener('blur', finish, { once: true });
+    input.focus();
+    input.select();
+}
+async function deleteProfile(index) {
+    const profile = S.cfg.profiles[index];
+    if (!profile) return profileMessage('Profil introuvable.');
+    if (S.cfg.profiles.length <= 1) return profileMessage('Tu dois conserver au moins un profil.');
+    if (!confirm(`Supprimer le profil « ${profile.name} » ?`)) return;
+    try {
+        const currentIndex = S.cfg.profiles.findIndex(p => p.id === profile.id);
+        if (currentIndex < 0) throw new Error('Ce profil n’existe plus.');
+        S = await xh.profile({ action: 'delete', index: currentIndex });
+        renderAll();
+        profileMessage('Profil supprimé et changements enregistrés.', true);
+    } catch(err) {
+        renderAll();
+        profileMessage(err.message || String(err));
+    }
+}
+$('#profile-list').addEventListener('click', async e => {
+    const rename = e.target.closest('[data-profile-rename]');
+    const remove = e.target.closest('[data-profile-delete]');
+    if (!rename && !remove) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (rename) await renameProfile(Number(rename.dataset.profileRename));
+    else await deleteProfile(Number(remove.dataset.profileDelete));
+});
+$('#p-add').onclick = async () => {
+    try {
+        const used = new Set(S.cfg.profiles.map(p => String(p.name).trim().toLowerCase()));
+        let n = 1;
+        while (used.has(`mon profil ${n}`.toLowerCase())) n++;
+        S = await xh.profile({ action: 'add', name: `Mon profil ${n}` });
+        renderAll();
+        profileMessage('Profil créé avec une copie indépendante des réglages.', true);
+    } catch (err) { profileMessage(err.message || String(err)); }
 };
-$('#p-del').onclick = async () => {
-    if (S.cfg.profiles.length <= 1) return profileMessage('Le dernier profil ne peut pas être supprimé.');
-    if (!confirm(`Supprimer le profil « ${S.cfg.profiles[S.cfg.active].name} » ?`)) return;
-    try { S = await xh.profile({ action: 'delete', index: S.cfg.active }); renderAll(); profileMessage('Profil supprimé.', true); }
-    catch (err) { profileMessage(err.message || String(err)); }
-};
+$('#p-rename').onclick = () => renameProfile(S.cfg.active);
+$('#p-del').onclick = () => deleteProfile(S.cfg.active);
 $('#p-reset').onclick = async () => { if (!confirm("Remettre les profils d'origine ? Tes profils perso seront effacés.")) return; S = await xh.profile({ action: 'reset' }); renderAll(); };
 $('#code-copy').onclick = () => { const i = $('#code-out'); i.select(); navigator.clipboard.writeText(i.value).catch(() => document.execCommand('copy')); $('#code-msg').textContent = 'Code copié.'; $('#code-msg').className = 'small ok'; };
 $('#code-import').onclick = async () => {
@@ -282,23 +339,80 @@ document.addEventListener('keydown', async e => {
 });
 
 // ---------- Remappage global : édition et sauvegarde par profil ----------
-const REMAP_KEYS = [
-    ...Array.from({length:26},(_,i)=>({code:65+i,label:String.fromCharCode(65+i)})),
-    ...Array.from({length:10},(_,i)=>({code:48+i,label:String(i)})),
-    ...Array.from({length:12},(_,i)=>({code:112+i,label:'F'+(i+1)})),
-    {code:8,label:'Retour arrière'},{code:9,label:'Tab'},{code:13,label:'Entrée'},
-    {code:16,label:'Maj'},{code:17,label:'Ctrl'},{code:18,label:'Alt'},
-    {code:20,label:'Verr. Maj'},{code:27,label:'Échap'},{code:32,label:'Espace'},
-    {code:33,label:'Page précédente'},{code:34,label:'Page suivante'},
-    {code:35,label:'Fin'},{code:36,label:'Début'},{code:37,label:'Flèche gauche'},
-    {code:38,label:'Flèche haut'},{code:39,label:'Flèche droite'},{code:40,label:'Flèche bas'},
-    {code:45,label:'Inser'},{code:46,label:'Suppr'}
+const keyRange = (start, count, label) => Array.from({ length: count }, (_, i) => ({ code: start + i, label: label(i) }));
+// Codes VK Windows : la liste couvre les touches standard, le pavé numérique,
+// les touches F1–F24, les modificateurs gauche/droite et les touches OEM/multimédia.
+const REMAP_KEY_GROUPS = [
+    ['Lettres', keyRange(65, 26, i => String.fromCharCode(65 + i))],
+    ['Chiffres', keyRange(48, 10, i => String(i))],
+    ['Pavé numérique', [
+        ...keyRange(96, 10, i => 'Pavé ' + i),
+        { code: 106, label: 'Pavé ×' }, { code: 107, label: 'Pavé +' },
+        { code: 108, label: 'Pavé Entrée / séparateur' }, { code: 109, label: 'Pavé −' },
+        { code: 110, label: 'Pavé .' }, { code: 111, label: 'Pavé ÷' }
+    ]],
+    ['Touches de fonction', keyRange(112, 24, i => 'F' + (i + 1))],
+    ['Touches principales', [
+        { code: 8, label: 'Retour arrière' }, { code: 9, label: 'Tab' }, { code: 12, label: 'Clear' },
+        { code: 13, label: 'Entrée' }, { code: 16, label: 'Maj' }, { code: 17, label: 'Ctrl' },
+        { code: 18, label: 'Alt' }, { code: 19, label: 'Pause' }, { code: 20, label: 'Verr. Maj' },
+        { code: 21, label: 'Kana' }, { code: 23, label: 'Junja' }, { code: 24, label: 'Final' },
+        { code: 25, label: 'Hanja' }, { code: 27, label: 'Échap' }, { code: 28, label: 'Convertir' },
+        { code: 29, label: 'Ne pas convertir' }, { code: 30, label: 'Accepter' },
+        { code: 31, label: 'Changement de mode' }, { code: 32, label: 'Espace' },
+        { code: 41, label: 'Select' }, { code: 42, label: 'Imprimer' }, { code: 43, label: 'Exécuter' },
+        { code: 44, label: 'Impr. écran' }, { code: 47, label: 'Aide' }
+    ]],
+    ['Navigation', [
+        { code: 33, label: 'Page précédente' }, { code: 34, label: 'Page suivante' },
+        { code: 35, label: 'Fin' }, { code: 36, label: 'Début' },
+        { code: 37, label: 'Flèche gauche' }, { code: 38, label: 'Flèche haut' },
+        { code: 39, label: 'Flèche droite' }, { code: 40, label: 'Flèche bas' },
+        { code: 45, label: 'Inser' }, { code: 46, label: 'Suppr' }
+    ]],
+    ['Windows et modificateurs gauche/droite', [
+        { code: 91, label: 'Touche Windows gauche' }, { code: 92, label: 'Touche Windows droite' },
+        { code: 93, label: 'Menu / Applications' }, { code: 95, label: 'Veille' },
+        { code: 144, label: 'Verr. Num' }, { code: 145, label: 'Arrêt défil' },
+        { code: 160, label: 'Maj gauche' }, { code: 161, label: 'Maj droite' },
+        { code: 162, label: 'Ctrl gauche' }, { code: 163, label: 'Ctrl droite' },
+        { code: 164, label: 'Alt gauche' }, { code: 165, label: 'Alt droite' }
+    ]],
+    ['Ponctuation et touches OEM (selon la disposition du clavier)', [
+        { code: 186, label: '; : (OEM)' }, { code: 187, label: '= + (OEM)' },
+        { code: 188, label: ', < (OEM)' }, { code: 189, label: '- _ (OEM)' },
+        { code: 190, label: '. > (OEM)' }, { code: 191, label: '/ ? (OEM)' },
+        { code: 192, label: '` ~ (OEM)' }, { code: 219, label: '[ { (OEM)' },
+        { code: 220, label: '\\ | (OEM)' }, { code: 221, label: '] } (OEM)' },
+        { code: 222, label: "' \" (OEM)" }, { code: 223, label: 'OEM 8' },
+        { code: 225, label: 'OEM AX' }, { code: 226, label: '< > (OEM 102)' }
+    ]],
+    ['Navigateur et multimédia', [
+        { code: 166, label: 'Navigateur : précédent' }, { code: 167, label: 'Navigateur : suivant' },
+        { code: 168, label: 'Navigateur : actualiser' }, { code: 169, label: 'Navigateur : arrêter' },
+        { code: 170, label: 'Navigateur : recherche' }, { code: 171, label: 'Navigateur : favoris' },
+        { code: 172, label: 'Navigateur : accueil' }, { code: 173, label: 'Volume muet' },
+        { code: 174, label: 'Volume −' }, { code: 175, label: 'Volume +' },
+        { code: 176, label: 'Piste suivante' }, { code: 177, label: 'Piste précédente' },
+        { code: 178, label: 'Arrêter le média' }, { code: 179, label: 'Lecture / pause' },
+        { code: 180, label: 'Courrier' }, { code: 181, label: 'Sélecteur média' },
+        { code: 182, label: 'Lancer application 1' }, { code: 183, label: 'Lancer application 2' }
+    ]],
+    ['Touches Windows rares', [
+        { code: 229, label: 'Touche IME / processus' }, { code: 246, label: 'Attn' },
+        { code: 247, label: 'CrSel' }, { code: 248, label: 'ExSel' },
+        { code: 249, label: 'Effacer fin de fichier' }, { code: 250, label: 'Play' },
+        { code: 251, label: 'Zoom' }, { code: 252, label: 'Sans nom' },
+        { code: 253, label: 'PA1' }, { code: 254, label: 'OEM Clear' }
+    ]]
 ];
+const REMAP_KEYS = REMAP_KEY_GROUPS.flatMap(([, items]) => items);
 const REMAP_MOUSE = [{code:1,label:'Clic gauche'},{code:2,label:'Clic droit'},{code:3,label:'Clic molette'},{code:4,label:'Bouton latéral 1'},{code:5,label:'Bouton latéral 2'}];
 function remapList(){ const s=cur(); if(!Array.isArray(s.remapMappings))s.remapMappings=[]; return s.remapMappings; }
 function remapOptions(type,selected){
-    const items=type==='mouse'?REMAP_MOUSE:REMAP_KEYS;
-    return items.map(x=>'<option value="'+x.code+'" '+(x.code===Number(selected)?'selected':'')+'>'+x.label+'</option>').join('');
+    const option = x => '<option value="'+x.code+'" '+(x.code===Number(selected)?'selected':'')+'>'+x.label+'</option>';
+    if(type==='mouse') return REMAP_MOUSE.map(option).join('');
+    return REMAP_KEY_GROUPS.map(([group,items])=>'<optgroup label="'+group+'">'+items.map(option).join('')+'</optgroup>').join('');
 }
 function renderRemap(){
     const rows=remapList();
@@ -316,9 +430,14 @@ function renderRemap(){
 }
 async function saveRemap(){
     const rows=remapList();
-    S=await xh.update({remapMappings:rows,remapEnabled:$('#remap-enabled').checked});
-    $('#remap-status').textContent='Associations enregistrées dans le profil actif.';
-    $('#remap-status').className='small ok';
+    try {
+        S=await xh.update({remapMappings:rows,remapEnabled:$('#remap-enabled').checked});
+        $('#remap-status').textContent='Associations enregistrées dans le profil actif.';
+        $('#remap-status').className='small ok';
+    } catch(err) {
+        $('#remap-status').textContent='Impossible d’enregistrer : '+(err.message||String(err));
+        $('#remap-status').className='small err';
+    }
 }
 $('#remap-add').onclick=async()=>{
     const rows=remapList();
@@ -332,12 +451,18 @@ $('#remap-rows').addEventListener('change',async e=>{
     const index=Number(row.dataset.remapRow), item=remapList()[index]; if(!item)return;
     const field=e.target.dataset.remap; if(!field)return;
     if(field==='sourceType'||field==='targetType'){
-        const side=field==='sourceType'?'source':'target';item[side]={type:e.target.value,code:e.target.value==='mouse'?1:65};
-        await saveRemap();renderRemap();return;
+        const side=field==='sourceType'?'source':'target';
+        item[side]={type:e.target.value,code:e.target.value==='mouse'?1:65};
+        const codeField=side==='source'?'sourceCode':'targetCode';
+        const codeSelect=row.querySelector('[data-remap="'+codeField+'"]');
+        codeSelect.innerHTML=remapOptions(item[side].type,item[side].code);
+        await saveRemap();
+        return;
     }
     if(field==='sourceCode'||field==='targetCode'){
-        const side=field==='sourceCode'?'source':'target';item[side].code=Number(e.target.value);
-        await saveRemap();renderRemap();
+        const side=field==='sourceCode'?'source':'target';
+        item[side].code=Number(e.target.value);
+        await saveRemap();
     }
 });
 $('#remap-rows').addEventListener('click',async e=>{
