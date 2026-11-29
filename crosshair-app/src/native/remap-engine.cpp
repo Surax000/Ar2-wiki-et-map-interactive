@@ -13,6 +13,7 @@ using SourceKey = std::pair<char, DWORD>;
 static HHOOK g_keyboard=nullptr, g_mouse=nullptr;
 static std::mutex g_mutex;
 static std::map<SourceKey,InputSpec> g_mappings, g_pressed;
+static std::map<SourceKey,unsigned> g_targetCounts;
 static std::atomic<bool> g_enabled{true};
 static DWORD g_hookThread=0;
 static bool sameInput(const SourceKey& s,const InputSpec& t){return s.first==t.type&&s.second==t.code;}
@@ -29,17 +30,27 @@ static void sendTarget(const InputSpec& t,bool down){
  SendInput(1,&i,sizeof(INPUT));
 }
 static void releasePressed(){
- std::map<SourceKey,InputSpec> held;
- {std::lock_guard<std::mutex> lock(g_mutex);held.swap(g_pressed);}
- for(const auto& e:held)sendTarget(e.second,false);
+ std::map<SourceKey,unsigned> held;
+ {std::lock_guard<std::mutex> lock(g_mutex);held.swap(g_targetCounts);g_pressed.clear();}
+ for(const auto& e:held)if(e.second)sendTarget({e.first.first,e.first.second},false);
 }
 static bool remap(const SourceKey& s,bool down){
  if(!g_enabled.load())return false;
- InputSpec t{};
+ InputSpec t{};bool emit=false;
  {std::lock_guard<std::mutex> lock(g_mutex);
-  if(down){auto it=g_mappings.find(s);if(it==g_mappings.end()||sameInput(s,it->second))return false;t=it->second;g_pressed[s]=t;}
-  else{auto it=g_pressed.find(s);if(it==g_pressed.end())return false;t=it->second;g_pressed.erase(it);}}
- sendTarget(t,down);return true;
+  if(down){
+   auto it=g_mappings.find(s);if(it==g_mappings.end()||sameInput(s,it->second))return false;
+   if(g_pressed.find(s)!=g_pressed.end())return true;
+   t=it->second;g_pressed[s]=t;
+   SourceKey target{t.type,t.code};auto& count=g_targetCounts[target];emit=(count==0);++count;
+  }else{
+   auto it=g_pressed.find(s);if(it==g_pressed.end())return false;
+   t=it->second;g_pressed.erase(it);
+   SourceKey target{t.type,t.code};auto count=g_targetCounts.find(target);
+   if(count!=g_targetCounts.end()){if(--count->second==0){g_targetCounts.erase(count);emit=true;}}
+  }
+ }
+ if(emit)sendTarget(t,down);return true;
 }
 static LRESULT CALLBACK keyboardProc(int code,WPARAM msg,LPARAM data){
  if(code==HC_ACTION&&data){const auto* e=reinterpret_cast<KBDLLHOOKSTRUCT*>(data);
