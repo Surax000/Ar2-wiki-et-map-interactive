@@ -11,6 +11,26 @@ const updater = require('./updater.js');
 const ws = require('./weaponswitch.js');
 const ac = require('./autocolor.js');
 const hud = require('./hud.js');
+const { RemapEngine, normalizeMappings } = require('./remap-engine.js');
+
+let remapEngine;
+function syncRemapping() {
+    const settings = current();
+    const mappings = normalizeMappings(settings.remapMappings);
+    if (!settings.remapEnabled || mappings.length === 0) {
+        if (remapEngine) remapEngine.apply([], false);
+        return;
+    }
+    if (!remapEngine) remapEngine = new RemapEngine({ onStatus: status => {
+        if (status.ready && cfg && cfg.profiles) {
+            const active = current();
+            remapEngine.apply(active.remapMappings, !!active.remapEnabled);
+        }
+        if (status.error) console.warn('[AR2 Remap]', status.error);
+    }});
+    if (remapEngine.status.ready) remapEngine.apply(mappings, true);
+    else remapEngine.start();
+}
 
 const ARGS = process.argv.slice(1);
 const SELFTEST = (ARGS.find(a => a.startsWith('--selftest=')) || '').split('=').slice(1).join('=') || null;
@@ -275,6 +295,7 @@ function setVisible(v) {
 }
 function setActive(i) {
     cfg.active = profileManager.select(cfg.profiles, i);
+    syncRemapping();
     placeOverlay(); saveConfig(); refreshTray(); broadcast();
 }
 
@@ -398,7 +419,7 @@ function refreshTray() {
 
 // ---------- IPC (fenêtre de réglages) ----------
 ipcMain.handle('get-state', () => state());
-ipcMain.handle('update-settings', (e, partial) => { Object.assign(current(), partial || {}); placeOverlay(); saveConfig(); return state(); });
+ipcMain.handle('update-settings', (e, partial) => { Object.assign(current(), partial || {}); syncRemapping(); placeOverlay(); saveConfig(); return state(); });
 ipcMain.handle('set-config', (e, partial) => {
     const p = partial || {};
     if (typeof p.active === 'number') cfg.active = profileManager.select(cfg.profiles, p.active);
@@ -446,6 +467,7 @@ ipcMain.handle('profile', (e, { action, name, index, code }) => {
         cfg.profiles = result.profiles;
         cfg.active = result.active;
     }
+    syncRemapping();
     placeOverlay(); saveConfig(); refreshTray();
     return state();
 });
@@ -973,6 +995,7 @@ else {
             callback(permission === 'media' && !!soundOverlay && webContents === soundOverlay.webContents);
         });
         loadConfig();
+        syncRemapping();
         hud.normalize(cfg, cfg);
         visible = !cfg.startHidden;
         createOverlay();
@@ -998,6 +1021,7 @@ else {
         clearTimeout(saveTimer);
         saveTimer = null;
         persistConfig();
+        if (remapEngine) remapEngine.stop();
     });
     app.on('window-all-closed', e => { /* reste dans la barre des tâches (zone de notification) */ });
     app.on('will-quit', () => { globalShortcut.unregisterAll(); ws.stop(); stopThumb(); clearInterval(wlTimer); clearInterval(timerTick); });
