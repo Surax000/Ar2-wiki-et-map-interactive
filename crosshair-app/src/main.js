@@ -1034,6 +1034,26 @@ async function runSelftest() {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     try {
         await wait(1500);
+        if (process.platform === 'win32') {
+            const engine = new RemapEngine();
+            let engineStatus = engine.status;
+            engine.onStatus = status => { engineStatus = status; };
+            const started = engine.start();
+            const engineDeadline = Date.now() + 10000;
+            while (started && !engineStatus.ready && !engineStatus.error && Date.now() < engineDeadline) await wait(100);
+            out.remapEngine = { started, status: engineStatus };
+            if (!started || !engineStatus.ready) throw new Error('moteur de remappage Windows indisponible : ' + (engineStatus.error || 'délai dépassé'));
+            const accepted = engine.apply([
+                { source: { type: 'key', code: 65 }, target: { type: 'key', code: 66 } },
+                { source: { type: 'mouse', code: 1 }, target: { type: 'key', code: 67 } },
+                { source: { type: 'key', code: 68 }, target: { type: 'mouse', code: 2 } },
+                { source: { type: 'mouse', code: 3 }, target: { type: 'mouse', code: 4 } }
+            ], true);
+            out.remapEngine.commandsAccepted = accepted;
+            engine.apply([], false);
+            engine.stop();
+            if (!accepted) throw new Error('le moteur n’accepte pas les quatre familles de remappage');
+        }
         out.overlay = { created: !!overlay, visible: overlay ? overlay.isVisible() : false, bounds: overlay ? overlay.getBounds() : null, alwaysOnTop: overlay ? overlay.isAlwaysOnTop() : false };
         toggleSound(true); await wait(300);
         out.soundOverlay = { created: !!soundOverlay, separate: !!soundOverlay && soundOverlay !== overlay, visible: soundOverlay ? soundOverlay.isVisible() : false, mainOverlayVisible: overlay ? overlay.isVisible() : false };
