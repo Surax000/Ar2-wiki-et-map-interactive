@@ -49,3 +49,12 @@ test('les profils conservent les associations et les exports', () => {
     const imported = profiles.importProfiles(exported, [], { idFactory: () => 'p2' });
     assert.deepEqual(imported.profiles[0].settings.remapMappings, settings.remapMappings);
 });
+
+test('accepte les touches Windows étendues : pavé numérique, F13–F24, modificateurs, OEM et multimédia', () => {
+    const codes = [96, 105, 106, 107, 108, 109, 110, 111, 135, 144, 145, 160, 161, 162, 163, 164, 165, 166, 173, 179, 186, 192, 219, 223, 225, 226, 229, 254];
+    const mappings = normalizeMappings(codes.map(code => ({
+        source: { type: 'key', code },
+        target: { type: 'key', code: 65 }
+    })));
+    assert.deepEqual(mappings.map(item => item.source.code), codes);
+});

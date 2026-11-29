@@ -1,5 +1,12 @@
 # Notes de version
 
+## v1.9.5
+- Correction du menu de remappage : les listes ne sont plus reconstruites après chaque sélection, ce qui évite leur fermeture/repositionnement intempestifs.
+- Extension de la liste des touches Windows : pavé numérique, F1 à F24, modificateurs gauche/droite, touches OEM, navigateur et multimédia.
+- Gestion des profils simplifiée : actions Renommer et Supprimer directement sur chaque profil, renommage plus robuste, création de noms uniques et suppression par identifiant stable.
+- Tests supplémentaires sur les codes de touches étendus et la conservation du profil actif après suppression.
+
+
 ## v1.9.4
 - Ajout du remappage global clavier/souris : clavier vers clavier, souris vers clavier, clavier vers souris et souris vers souris.
 - Les associations sont enregistrées séparément dans chaque profil et conservées lors de l'export/import des profils.

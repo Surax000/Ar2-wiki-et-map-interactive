@@ -125,3 +125,17 @@ test('profile export survives an atomic save and reload of a legacy-format confi
     assert.deepEqual(restored.profiles[0].settings, reloaded.profiles[0].settings);
     assert.equal(restored.profiles[0].id, reloaded.profiles[0].id);
 });
+
+test('rename et suppression conservent le bon profil actif sans altérer les réglages', () => {
+    const makeId = idFactory();
+    const first = profiles.create([], 'Premier', { color: '#112233' }, makeId);
+    const second = profiles.create(first.profiles, 'Deuxième', { color: '#445566' }, makeId);
+    const third = profiles.create(second.profiles, 'Troisième', { color: '#778899' }, makeId);
+    const renamed = profiles.rename(third.profiles, 1, 'Profil modifié');
+    assert.equal(renamed[1].name, 'Profil modifié');
+    assert.equal(renamed[1].settings.color, '#445566');
+    const selectedId = renamed[2].id;
+    const removed = profiles.remove(renamed, 2, 0);
+    assert.equal(removed.profiles[removed.active].id, selectedId);
+    assert.equal(removed.active, 1);
+});
