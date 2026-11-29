@@ -287,6 +287,13 @@
                 <button id="bk-import" class="btn sm primary">Importer</button></div>
             <div id="bk-msg" class="small muted mt-s"></div>
         </details>
+        <details open id="remap-box"><summary>Remappage global des touches</summary>
+            <p class="muted small">Configure les correspondances clavier et souris. Chaque profil conserve ses propres associations et elles seront incluses dans les sauvegardes.</p>
+            <div class="field"><label class="tog"><input type="checkbox" id="remap-enabled"> Activer le remappage global</label></div>
+            <div id="remap-rows"></div>
+            <div class="row gap wrap mt-s"><button id="remap-add" class="btn sm">+ Ajouter une association</button><span id="remap-status" class="small muted" role="status" aria-live="polite">Configuration enregistrée dans le profil. Moteur à connecter avant activation réelle.</span></div>
+            <p class="muted small">Le moteur Windows n'est pas encore relié à ces commandes : cette interface prépare et sauvegarde les associations, mais ne remplace pas encore les entrées du PC. Garde le remappage désactivé jusqu'à l'intégration et aux tests.</p>
+        </details>
         <details open id="hk-box"><summary>Raccourcis clavier</summary>
             <p class="muted small">Clique dans une case puis appuie sur ta combinaison (ex : Ctrl+Alt+X). Échap pour annuler.</p>
             <div id="hotkeys"></div>
