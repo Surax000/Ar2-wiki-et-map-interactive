@@ -307,7 +307,7 @@ function onSlot(n) {
     const id = a.slots[String(n)];
     if (id === '__hide') { autoHidden.holster = true; applyVisibility(); broadcast(); return; }
     const idx = id ? cfg.profiles.findIndex(p => p.id === id) : -1;
-    if (idx >= 0 && idx !== cfg.active) { cfg.active = idx; placeOverlay(); saveConfig(); refreshTray(); }
+    if (idx >= 0 && idx !== cfg.active) { cfg.active = idx; syncRemapping(); placeOverlay(); saveConfig(); refreshTray(); }
     applyVisibility(); broadcast(); hud.onSlot(n);
 }
 function onHolster() {
@@ -422,7 +422,7 @@ ipcMain.handle('get-state', () => state());
 ipcMain.handle('update-settings', (e, partial) => { Object.assign(current(), partial || {}); syncRemapping(); placeOverlay(); saveConfig(); return state(); });
 ipcMain.handle('set-config', (e, partial) => {
     const p = partial || {};
-    if (typeof p.active === 'number') cfg.active = profileManager.select(cfg.profiles, p.active);
+    if (typeof p.active === 'number') { cfg.active = profileManager.select(cfg.profiles, p.active); syncRemapping(); }
     if (typeof p.display === 'number') cfg.display = p.display;
     if (typeof p.startHidden === 'boolean') cfg.startHidden = p.startHidden;
     if (typeof p.moveStep === 'number') cfg.moveStep = Math.max(1, Math.min(50, p.moveStep));
