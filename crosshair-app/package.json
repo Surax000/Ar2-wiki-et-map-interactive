@@ -68,7 +68,13 @@
       "artifactName": "AR2-Crosshair-Linux.${ext}",
       "category": "Utility"
     },
-    "npmRebuild": false
+    "npmRebuild": false,
+    "extraResources": [
+      {
+        "from": "src/native/remap-engine.exe",
+        "to": "native/remap-engine.exe"
+      }
+    ]
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
