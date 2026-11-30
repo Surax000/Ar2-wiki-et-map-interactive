@@ -81,7 +81,7 @@ const DEFAULT_TIMER = () => ({ overlay: true, corner: 'tl', scale: 1, opacity: 0
     presets: [{ id: 'caisses', name: 'Caisses militaires', min: 15 }, { id: 'helico', name: 'Hélico crashé', min: 10 }, { id: 'boost', name: 'Boost', min: 5 }], running: [] });
 
 async function startInstantReplay() {
-    const executable = instantReplay.resolveFfmpegPath({ appPath: app.getAppPath(), resourcesPath: process.resourcesPath, platform: process.platform });
+    const executable = (cfg.instantReplay.ffmpegPath && fs.existsSync(cfg.instantReplay.ffmpegPath) ? cfg.instantReplay.ffmpegPath : null) || instantReplay.resolveFfmpegPath({ appPath: app.getAppPath(), resourcesPath: process.resourcesPath, platform: process.platform });
     const compatibility = await instantReplay.probeFfmpeg(executable);
     if (!compatibility.available) throw new Error(compatibility.reason || 'Moteur FFmpeg incompatible');
     if (!instantReplayController) {
@@ -169,10 +169,11 @@ function loadConfig() {
 }
 function normalizeExtras(c) {
     c = c || {};
-    cfg.instantReplay = Object.assign({ enabled: false, outputDir: path.join(app.getPath('videos'), 'AR2 Crosshair'), fps: 30 }, c.instantReplay || cfg.instantReplay || {});
+    cfg.instantReplay = Object.assign({ enabled: false, outputDir: path.join(app.getPath('videos'), 'AR2 Crosshair'), fps: 30, ffmpegPath: '' }, c.instantReplay || cfg.instantReplay || {});
     cfg.instantReplay.enabled = !!cfg.instantReplay.enabled;
     cfg.instantReplay.outputDir = typeof cfg.instantReplay.outputDir === 'string' && path.isAbsolute(cfg.instantReplay.outputDir) ? cfg.instantReplay.outputDir : path.join(app.getPath('videos'), 'AR2 Crosshair');
     cfg.instantReplay.fps = [30, 60].includes(+cfg.instantReplay.fps) ? +cfg.instantReplay.fps : 30;
+    cfg.instantReplay.ffmpegPath = typeof cfg.instantReplay.ffmpegPath === 'string' && path.isAbsolute(cfg.instantReplay.ffmpegPath) && fs.existsSync(cfg.instantReplay.ffmpegPath) ? cfg.instantReplay.ffmpegPath : '';
     cfg.sound = Object.assign({ enabled: false, sensitivity: 1.2 }, c.sound || cfg.sound || {});
     cfg.sound.enabled = !!cfg.sound.enabled;
     cfg.sound.sensitivity = Math.max(0.4, Math.min(3, +cfg.sound.sensitivity || 1.2));
@@ -462,7 +463,7 @@ function refreshTray() {
 // ---------- IPC (fenêtre de réglages) ----------
 ipcMain.handle('get-state', () => state());
 ipcMain.handle('instant-replay-probe', async () => {
-    const executable = instantReplay.resolveFfmpegPath({
+    const executable = (cfg.instantReplay.ffmpegPath && fs.existsSync(cfg.instantReplay.ffmpegPath) ? cfg.instantReplay.ffmpegPath : null) || instantReplay.resolveFfmpegPath({
         appPath: app.getAppPath(),
         resourcesPath: process.resourcesPath,
         platform: process.platform
@@ -490,6 +491,15 @@ ipcMain.handle('instant-replay-set-enabled', async (_e, enabled) => {
 ipcMain.handle('instant-replay-save', async () => {
     try { return await saveInstantReplay(); }
     catch (error) { instantReplayStatus = 'Erreur : ' + String(error.message || error); broadcast(); throw error; }
+});
+ipcMain.handle('instant-replay-select-ffmpeg', async () => {
+    const result = await dialog.showOpenDialog(settingsWin, { title: 'Sélectionner ffmpeg.exe', properties: ['openFile'], filters: [{ name: 'FFmpeg Windows', extensions: ['exe'] }] });
+    if (result.canceled || !result.filePaths[0]) return null;
+    cfg.instantReplay.ffmpegPath = result.filePaths[0];
+    if (instantReplayController && instantReplayController.running) await stopInstantReplay();
+    instantReplayController = null;
+    saveConfig(); broadcast();
+    return cfg.instantReplay.ffmpegPath;
 });
 ipcMain.handle('instant-replay-select-folder', async () => {
     const result = await dialog.showOpenDialog(settingsWin, { title: 'Dossier des clips Instant Replay', properties: ['openDirectory', 'createDirectory'] });
