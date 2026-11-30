@@ -473,6 +473,19 @@ $('#remap-rows').addEventListener('click',async e=>{
 xh.onState(s => { S = s; renderAll(); });
 window.addEventListener('resize', renderPreview);
 xh.getState().then(s => { S = s; renderAll(); });
+$('#ir-probe').onclick = async () => {
+    const status = $('#ir-status'), button = $('#ir-probe');
+    button.disabled = true; status.textContent = 'Vérification de FFmpeg…';
+    try {
+        const r = await xh.instantReplayProbe();
+        if (r.available) status.textContent = 'Compatible : capture écran + encodeur AMD détectés. Aucun enregistrement lancé.';
+        else if (r.reason === 'missing-binary') status.textContent = 'FFmpeg absent : le moteur vidéo n’est pas encore installé avec l’application.';
+        else if (r.reason === 'missing-ddagrab') status.textContent = 'FFmpeg trouvé, mais la capture écran Windows (ddagrab) manque.';
+        else if (r.reason === 'missing-h264-amf') status.textContent = 'FFmpeg trouvé, mais l’encodeur AMD AMF H.264 manque.';
+        else status.textContent = 'Vérification impossible : ' + (r.message || r.reason || 'erreur inconnue');
+    } catch (e) { status.textContent = 'Erreur : ' + String(e.message || e); }
+    finally { button.disabled = false; }
+};
 
 // Changement d'arme : événements
 const setAuto = async a => { S = await xh.setConfig({ autoSwitch: a }); renderAuto(); };
