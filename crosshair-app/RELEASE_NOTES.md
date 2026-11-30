@@ -1,3 +1,9 @@
+# AR2 Crosshair v1.9.8
+
+- Correctif de récupération de la version via un canal IPC dédié, indépendant du chargement de l'état complet des réglages.
+- Affichage explicite d'une erreur si la version ne peut pas être récupérée, au lieu de laisser le marqueur `v—`.
+- Aucun changement fonctionnel au télémètre, au viseur ou à Instant Replay.
+
 # Notes de version
 
 ## v1.9.7
