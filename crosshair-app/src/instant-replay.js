@@ -22,12 +22,14 @@ async function probeFfmpeg(executable, { run = execFileAsync, timeout = 8000 } =
     if (!executable) return { available: false, reason: 'missing-binary' };
     const options = { timeout, windowsHide: true, maxBuffer: 2 * 1024 * 1024 };
     try {
-        const [filterResult, encoderResult] = await Promise.all([
+        const [filterResult, encoderResult, deviceResult] = await Promise.all([
             run(executable, ['-hide_banner', '-filters'], options),
-            run(executable, ['-hide_banner', '-encoders'], options)
+            run(executable, ['-hide_banner', '-encoders'], options),
+            run(executable, ['-hide_banner', '-devices'], options)
         ]);
         const filters = String(filterResult.stdout || '');
         const encoders = String(encoderResult.stdout || '');
+        const devices = String(deviceResult.stdout || '');
         const hasDesktopDuplication = /\bddagrab\b/i.test(filters);
         const hasAmdAmf = /\bh264_amf\b/i.test(encoders);
         const hasSoftwareH264 = /\blibx264\b/i.test(encoders);
@@ -46,10 +48,14 @@ function buildCaptureArgs({ displayIndex = 0, fps = 30, segmentSeconds = 2, outp
     if (typeof outputPattern !== 'string' || !path.isAbsolute(outputPattern)) throw new TypeError('outputPattern doit être un chemin absolu');
     return [
         '-hide_banner', '-loglevel', 'warning',
+        '-thread_queue_size', '512',
         '-f', 'lavfi', '-i', `ddagrab=output_idx=${displayIndex}:framerate=${fps}`,
-        '-an',
+        '-thread_queue_size', '512',
+        '-f', 'wasapi', '-loopback', '1', '-i', 'default',
+        '-map', '0:v:0', '-map', '1:a:0',
         '-c:v', 'h264_amf', '-quality', 'speed', '-rc', 'cbr',
         '-b:v', '8M', '-maxrate', '8M', '-bufsize', '16M',
+        '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2',
         '-g', String(fps * segmentSeconds),
         '-f', 'segment', '-segment_time', String(segmentSeconds),
         '-reset_timestamps', '1', '-segment_format', 'mp4',
