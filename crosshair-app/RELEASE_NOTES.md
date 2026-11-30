@@ -1,5 +1,9 @@
 # Notes de version
 
+## v1.9.7
+- Correction de l’étiquette de version dans les réglages : elle n’affiche plus une ancienne version codée en dur pendant le chargement.
+- La version affichée est alimentée par la version réelle du programme ; le mode aperçu utilise la version de cette release.
+
 ## v1.9.6
 - Nouvelle compilation de publication pour déclencher correctement la détection des mises à jour automatiques après la bêta Instant Replay.
 - Aucun changement fonctionnel supplémentaire par rapport au contenu fusionné de la v1.9.5.
