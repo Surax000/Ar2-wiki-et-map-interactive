@@ -137,7 +137,7 @@ class InstantReplayController {
         this.stopping = false;
         this.lastError = null;
         child.once('error', error => { this.lastError = error; if (this.child === child) this.child = null; });
-        child.once('close', code => { if (this.child === child) this.child = null; if (code && code !== 0) this.lastError = new Error(\`FFmpeg s'est arrêté avec le code \${code}\`); });
+        child.once('close', code => { if (this.child === child) this.child = null; if (code && code !== 0) this.lastError = new Error(`FFmpeg s'est arrêté avec le code ${code}`); });
         this.cleanupTimer = setInterval(() => { this.prune().catch(error => { this.lastError = error; }); }, 5000);
         if (this.cleanupTimer.unref) this.cleanupTimer.unref();
         return { started: true };
@@ -173,8 +173,8 @@ class InstantReplayController {
         const selected = selectRecentSegments(segments, { now, retentionMs: 62_000 });
         if (!selected.length) throw new Error('Pas encore assez de segments terminés. Réessaie dans quelques secondes.');
         const stamp = new Date(now).toISOString().replace(/[:.]/g, '-');
-        const outputPath = path.join(this.outputDir, \`AR2-Replay-\${stamp}.mp4\`);
-        const manifestPath = path.join(this.workDir, \`export-\${stamp}.txt\`);
+        const outputPath = path.join(this.outputDir, `AR2-Replay-${stamp}.mp4`);
+        const manifestPath = path.join(this.workDir, `export-${stamp}.txt`);
         await this.fs.writeFile(manifestPath, buildConcatManifest(selected.map(segment => segment.path)), 'utf8');
         try {
             await runProcess(this.ffmpegPath, buildExportArgs({ manifestPath, outputPath }), { spawnProcess: this.spawnProcess });
