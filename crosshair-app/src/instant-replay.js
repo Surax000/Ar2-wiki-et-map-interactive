@@ -38,4 +38,29 @@ async function probeFfmpeg(executable, { run = execFileAsync, timeout = 8000 } =
     }
 }
 
-module.exports = { resolveFfmpegPath, probeFfmpeg };
+
+function buildCaptureArgs({ displayIndex = 0, fps = 30, segmentSeconds = 2, outputPattern } = {}) {
+    if (!Number.isInteger(displayIndex) || displayIndex < 0 || displayIndex > 15) throw new RangeError('displayIndex invalide');
+    if (!Number.isInteger(fps) || fps < 15 || fps > 60) throw new RangeError('fps doit être compris entre 15 et 60');
+    if (!Number.isInteger(segmentSeconds) || segmentSeconds < 2 || segmentSeconds > 10) throw new RangeError('segmentSeconds doit être compris entre 2 et 10');
+    if (typeof outputPattern !== 'string' || !path.isAbsolute(outputPattern)) throw new TypeError('outputPattern doit être un chemin absolu');
+    return [
+        '-hide_banner', '-loglevel', 'warning',
+        '-f', 'lavfi', '-i', `ddagrab=output_idx=${displayIndex}:framerate=${fps}`,
+        '-an',
+        '-c:v', 'h264_amf', '-quality', 'speed', '-rc', 'cbr',
+        '-b:v', '8M', '-maxrate', '8M', '-bufsize', '16M',
+        '-g', String(fps * segmentSeconds),
+        '-f', 'segment', '-segment_time', String(segmentSeconds),
+        '-reset_timestamps', '1', '-segment_format', 'mp4',
+        '-strftime', '1', outputPattern
+    ];
+}
+
+function buildExportArgs({ manifestPath, outputPath } = {}) {
+    if (typeof manifestPath !== 'string' || !path.isAbsolute(manifestPath)) throw new TypeError('manifestPath doit être absolu');
+    if (typeof outputPath !== 'string' || !path.isAbsolute(outputPath)) throw new TypeError('outputPath doit être absolu');
+    return ['-hide_banner', '-loglevel', 'warning', '-f', 'concat', '-safe', '0', '-i', manifestPath, '-c', 'copy', '-movflags', '+faststart', outputPath];
+}
+
+module.exports = { resolveFfmpegPath, probeFfmpeg, buildCaptureArgs, buildExportArgs };
