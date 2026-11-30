@@ -18,13 +18,13 @@ Ajouter un replay vidéo local à AR2 Crosshair : conserver les 60 dernières se
 - Le crosshair, les profils et les mises à jour automatiques doivent rester indépendants du module.
 
 ## Piste technique retenue pour le prototype Windows
-Évaluer FFmpeg avec Desktop Duplication (ddagrab) et l'encodeur matériel H.264 AMD AMF (h264_amf). Les segments courts permettent de conserver une fenêtre glissante et de ne concaténer que les segments demandés lors de la sauvegarde. Vérifier la disponibilité réelle de ddagrab et h264_amf dans le binaire FFmpeg livré ; prévoir un repli explicite si AMF n'est pas disponible.
+Évaluer FFmpeg avec Desktop Duplication (ddagrab), l'encodeur matériel H.264 AMD AMF (h264_amf) et une entrée WASAPI en loopback pour capturer le son réellement diffusé par Windows (pas le micro). Les segments courts doivent contenir vidéo et audio AAC synchronisés ; l'export concatène les segments sans réencodage. Le binaire livré doit explicitement fournir ddagrab, h264_amf et wasapi avec l'option -loopback. La prise en charge WASAPI varie selon les builds FFmpeg : ne pas considérer la compatibilité comme acquise avant test sur Windows.
 
 Cette piste est préférée à un enregistrement permanent dans le renderer Electron : elle évite de faire dépendre le buffer vidéo de la mémoire JavaScript de l'interface. Elle doit toutefois être mesurée sur une machine réelle avant d'être présentée comme « légère ».
 
 ## Questions à valider avant intégration
-1. Distribution de FFmpeg : binaire Windows compatible, taille, licence et notices.
-2. Capture de l'écran principal ou choix d'un écran.
+1. Distribution de FFmpeg : binaire Windows compatible ddagrab + h264_amf + WASAPI loopback, taille, licence et notices.
+2. Capture de l'écran principal ou choix d'un écran ; confirmer que le son du périphérique de sortie Windows est bien capturé.
 3. Débit, résolution et fréquence d'images par défaut.
 4. Comportement si le disque manque d'espace ou si l'encodeur plante.
 5. Tests de charge sur une RX 6500 XT pendant AR2.
