@@ -15,6 +15,9 @@ const { RemapEngine, normalizeMappings } = require('./remap-engine.js');
 const instantReplay = require('./instant-replay.js');
 
 let remapEngine;
+let instantReplayController = null;
+let instantReplayStatus = 'Désactivé.';
+let allowInstantReplayQuit = false;
 function syncRemapping() {
     const settings = current();
     const mappings = normalizeMappings(settings.remapMappings);
@@ -51,7 +54,8 @@ const DEFAULT_HOTKEYS = {
     range: 'Control+Alt+D', rangeZoom: 'Control+Alt+Shift+D',
     compass: 'Control+Alt+K', compassNext: 'Control+Alt+J', compassPrev: 'Control+Alt+Shift+J',
     map: 'Control+Alt+M', mapWorld: 'Control+Alt+Shift+M',
-    themeNext: ''
+    themeNext: '',
+    instantReplay: 'Control+Alt+V'
 };
 
 let cfgPath, cfg, configLoadError = null, configSaveErrorShown = false, overlay = null, soundOverlay = null, settingsWin = null, tray = null, visible = true, soundStatus = 'Désactivé.';
@@ -76,6 +80,37 @@ const DEFAULT_CHECK = () => ({ title: 'Objectifs', overlay: false, corner: 'tr',
 const DEFAULT_TIMER = () => ({ overlay: true, corner: 'tl', scale: 1, opacity: 0.9, sound: true, volume: 0.5, warn: 30, warnBeep: false, keepDone: 45,
     presets: [{ id: 'caisses', name: 'Caisses militaires', min: 15 }, { id: 'helico', name: 'Hélico crashé', min: 10 }, { id: 'boost', name: 'Boost', min: 5 }], running: [] });
 
+async function startInstantReplay() {
+    const executable = instantReplay.resolveFfmpegPath({ appPath: app.getAppPath(), resourcesPath: process.resourcesPath, platform: process.platform });
+    const compatibility = await instantReplay.probeFfmpeg(executable);
+    if (!compatibility.available) throw new Error(compatibility.reason || 'Moteur FFmpeg incompatible');
+    if (!instantReplayController) {
+        instantReplayController = new instantReplay.InstantReplayController({
+            ffmpegPath: executable,
+            workDir: path.join(app.getPath('temp'), 'AR2 Crosshair', 'InstantReplayBuffer'),
+            outputDir: cfg.instantReplay.outputDir,
+            fps: cfg.instantReplay.fps,
+            displayIndex: 0
+        });
+    }
+    const result = await instantReplayController.start();
+    instantReplayStatus = result.started ? 'Actif : vidéo + son du PC (micro non utilisé).' : 'Déjà actif.';
+    broadcast();
+    return result;
+}
+async function stopInstantReplay() {
+    if (instantReplayController) await instantReplayController.stop();
+    instantReplayStatus = 'Arrêté.';
+    broadcast();
+}
+async function saveInstantReplay() {
+    if (!instantReplayController || !instantReplayController.running) throw new Error('Active Instant Replay dans les réglages avant de sauvegarder un clip.');
+    const result = await instantReplayController.save();
+    instantReplayStatus = 'Clip sauvegardé : ' + result.path;
+    broadcast();
+    return result;
+}
+
 function defaultConfig() {
     return {
         version: 1,
@@ -88,6 +123,7 @@ function defaultConfig() {
         whitelist: DEFAULT_WL(),
         checklist: DEFAULT_CHECK(),
         timer: DEFAULT_TIMER(),
+        instantReplay: { enabled: false, outputDir: path.join(app.getPath('videos'), 'AR2 Crosshair'), fps: 30 },
         theme: 'classic',
         themeColor: '#a78bfa',
         display: 0,
@@ -133,6 +169,10 @@ function loadConfig() {
 }
 function normalizeExtras(c) {
     c = c || {};
+    cfg.instantReplay = Object.assign({ enabled: false, outputDir: path.join(app.getPath('videos'), 'AR2 Crosshair'), fps: 30 }, c.instantReplay || cfg.instantReplay || {});
+    cfg.instantReplay.enabled = !!cfg.instantReplay.enabled;
+    cfg.instantReplay.outputDir = typeof cfg.instantReplay.outputDir === 'string' && path.isAbsolute(cfg.instantReplay.outputDir) ? cfg.instantReplay.outputDir : path.join(app.getPath('videos'), 'AR2 Crosshair');
+    cfg.instantReplay.fps = [30, 60].includes(+cfg.instantReplay.fps) ? +cfg.instantReplay.fps : 30;
     cfg.sound = Object.assign({ enabled: false, sensitivity: 1.2 }, c.sound || cfg.sound || {});
     cfg.sound.enabled = !!cfg.sound.enabled;
     cfg.sound.sensitivity = Math.max(0.4, Math.min(3, +cfg.sound.sensitivity || 1.2));
@@ -337,6 +377,7 @@ function registerHotkeys() {
     const hit = acc => { if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('hk-fired', acc); };
     const reg = (acc, fn) => { if (!acc) return; try { if (!globalShortcut.register(acc, () => { hit(acc); fn(); })) fails.push(acc); } catch (e) { fails.push(acc); } };
     reg(h.toggle, () => setVisible(!visible));
+    reg(h.instantReplay, () => { if (cfg.instantReplay.enabled) saveInstantReplay(); });
     reg(h.settings, () => createSettings());
     reg(h.sound, () => toggleSound());
     reg(h.nextProfile, () => setActive((cfg.active + 1) % cfg.profiles.length));
@@ -369,7 +410,7 @@ function broadcast() {
 let bcTimer = null;
 function broadcastSoon() { clearTimeout(bcTimer); bcTimer = setTimeout(broadcast, 60); }
 function state() {
-    return { cfg, visible, shown: shown(), hkFails, firstRun: !cfg.onboarded, autoHidden, lastSlot, hook: { started: ws.state.started, error: ws.state.error }, update: updater.status, installed: updater.isInstalled(), displays: screen.getAllDisplays().map((d, i) => ({ i, label: `Écran ${i + 1} – ${d.size.width}×${d.size.height}${d.id === screen.getPrimaryDisplay().id ? ' (principal)' : ''}` })), hud: hud.stateInfo(), weapons: hudWeapons(), version: app.getVersion(), autoColor: acState, soundStatus, fgTitle: wlTitle, now: Date.now(), presets: Object.fromEntries(Object.entries(CHECK_PRESETS).map(([k, v]) => [k, v.name])) };
+    return { cfg, visible, shown: shown(), instantReplayStatus, hkFails, firstRun: !cfg.onboarded, autoHidden, lastSlot, hook: { started: ws.state.started, error: ws.state.error }, update: updater.status, installed: updater.isInstalled(), displays: screen.getAllDisplays().map((d, i) => ({ i, label: `Écran ${i + 1} – ${d.size.width}×${d.size.height}${d.id === screen.getPrimaryDisplay().id ? ' (principal)' : ''}` })), hud: hud.stateInfo(), weapons: hudWeapons(), version: app.getVersion(), autoColor: acState, soundStatus, fgTitle: wlTitle, now: Date.now(), presets: Object.fromEntries(Object.entries(CHECK_PRESETS).map(([k, v]) => [k, v.name])) };
 }
 
 function trayIcon() {
@@ -428,6 +469,35 @@ ipcMain.handle('instant-replay-probe', async () => {
     });
     const result = await instantReplay.probeFfmpeg(executable);
     return { ...result, executableFound: !!executable };
+});
+ipcMain.handle('instant-replay-set-enabled', async (_e, enabled) => {
+    cfg.instantReplay.enabled = !!enabled;
+    saveConfig();
+    if (cfg.instantReplay.enabled) {
+        try {
+            await startInstantReplay();
+        } catch (error) {
+            cfg.instantReplay.enabled = false;
+            instantReplayStatus = 'Indisponible : ' + String(error.message || error);
+            saveConfig();
+        }
+    } else {
+        await stopInstantReplay();
+    }
+    broadcast();
+    return { enabled: cfg.instantReplay.enabled, status: instantReplayStatus };
+});
+ipcMain.handle('instant-replay-save', async () => {
+    try { return await saveInstantReplay(); }
+    catch (error) { instantReplayStatus = 'Erreur : ' + String(error.message || error); broadcast(); throw error; }
+});
+ipcMain.handle('instant-replay-select-folder', async () => {
+    const result = await dialog.showOpenDialog(settingsWin, { title: 'Dossier des clips Instant Replay', properties: ['openDirectory', 'createDirectory'] });
+    if (result.canceled || !result.filePaths[0]) return null;
+    cfg.instantReplay.outputDir = result.filePaths[0];
+    if (instantReplayController) instantReplayController.outputDir = result.filePaths[0];
+    saveConfig(); broadcast();
+    return cfg.instantReplay.outputDir;
 });
 ipcMain.handle('update-settings', (e, partial) => { Object.assign(current(), partial || {}); syncRemapping(); placeOverlay(); saveConfig(); return state(); });
 ipcMain.handle('set-config', (e, partial) => {
@@ -1006,6 +1076,7 @@ else {
         });
         loadConfig();
         syncRemapping();
+        if (cfg.instantReplay.enabled) startInstantReplay().catch(error => { cfg.instantReplay.enabled = false; instantReplayStatus = 'Indisponible : ' + String(error.message || error); saveConfig(); broadcast(); });
         hud.normalize(cfg, cfg);
         visible = !cfg.startHidden;
         createOverlay();
@@ -1027,7 +1098,13 @@ else {
         screen.on('display-added', placeOverlay);
         screen.on('display-removed', () => { cfg.display = 0; placeOverlay(); });
     });
-    app.on('before-quit', () => {
+    app.on('before-quit', event => {
+        if (!allowInstantReplayQuit && instantReplayController && instantReplayController.running) {
+            event.preventDefault();
+            allowInstantReplayQuit = true;
+            stopInstantReplay().finally(() => app.quit());
+            return;
+        }
         clearTimeout(saveTimer);
         saveTimer = null;
         persistConfig();
