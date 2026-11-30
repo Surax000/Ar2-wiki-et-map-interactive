@@ -12,6 +12,7 @@ const ws = require('./weaponswitch.js');
 const ac = require('./autocolor.js');
 const hud = require('./hud.js');
 const { RemapEngine, normalizeMappings } = require('./remap-engine.js');
+const instantReplay = require('./instant-replay.js');
 
 let remapEngine;
 function syncRemapping() {
@@ -419,6 +420,15 @@ function refreshTray() {
 
 // ---------- IPC (fenêtre de réglages) ----------
 ipcMain.handle('get-state', () => state());
+ipcMain.handle('instant-replay-probe', async () => {
+    const executable = instantReplay.resolveFfmpegPath({
+        appPath: app.getAppPath(),
+        resourcesPath: process.resourcesPath,
+        platform: process.platform
+    });
+    const result = await instantReplay.probeFfmpeg(executable);
+    return { ...result, executableFound: !!executable };
+});
 ipcMain.handle('update-settings', (e, partial) => { Object.assign(current(), partial || {}); syncRemapping(); placeOverlay(); saveConfig(); return state(); });
 ipcMain.handle('set-config', (e, partial) => {
     const p = partial || {};
