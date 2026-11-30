@@ -136,7 +136,7 @@ function renderControls() {
     $('#startHidden').checked = !!S.cfg.startHidden; $('#launchAtStartup').checked = !!S.cfg.launchAtStartup;
     $('#code-out').value = C.toCode(s);
     const vb = $('#vis-btn'); vb.textContent = S.visible ? 'Crosshair affiché' : 'Crosshair masqué'; vb.classList.toggle('off', !S.visible);
-    $('#ver').textContent = 'v' + (S.version || '1.0.0');
+    if (typeof S.version === 'string' && S.version.trim()) $('#ver').textContent = 'v' + S.version.trim();
     document.querySelectorAll('[data-bg]').forEach(b => b.classList.toggle('active', b.dataset.bg === bg));
     document.querySelectorAll('[data-zoom]').forEach(b => b.classList.toggle('active', +b.dataset.zoom === zoom));
 }
