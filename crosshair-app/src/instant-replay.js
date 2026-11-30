@@ -27,9 +27,9 @@ async function probeFfmpeg(executable, { run = execFileAsync, timeout = 8000 } =
             run(executable, ['-hide_banner', '-encoders'], options),
             run(executable, ['-hide_banner', '-devices'], options)
         ]);
-        const filters = String(filterResult.stdout || '');
-        const encoders = String(encoderResult.stdout || '');
-        const devices = String(deviceResult.stdout || '');
+        const filters = String(filterResult.stdout || '') + '\n' + String(filterResult.stderr || '');
+        const encoders = String(encoderResult.stdout || '') + '\n' + String(encoderResult.stderr || '');
+        const devices = String(deviceResult.stdout || '') + '\n' + String(deviceResult.stderr || '');
         const hasDesktopDuplication = /\bddagrab\b/i.test(filters);
         const hasAmdAmf = /\bh264_amf\b/i.test(encoders);
         const hasSoftwareH264 = /\blibx264\b/i.test(encoders);
