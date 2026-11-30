@@ -470,13 +470,14 @@ $('#remap-rows').addEventListener('click',async e=>{
     remapList().splice(Number(btn.dataset.remapRemove),1);await saveRemap();renderRemap();
 });
 
-xh.onState(s => { S = s; renderAll(); if ($('#ir-status')) $('#ir-status').textContent = s.instantReplayStatus || 'Désactivé.'; if ($('#ir-enabled')) $('#ir-enabled').checked = !!(s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.enabled); });
+xh.onState(s => { S = s; renderAll(); if ($('#ir-status')) $('#ir-status').textContent = s.instantReplayStatus || 'Désactivé.'; if ($('#ir-enabled')) $('#ir-enabled').checked = !!(s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.enabled); if ($('#ir-ffmpeg-path')) $('#ir-ffmpeg-path').textContent = 'Moteur : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.ffmpegPath) || 'FFmpeg intégré ou non configuré'); });
 window.addEventListener('resize', renderPreview);
 xh.getState().then(s => {
     S = s; renderAll();
     $('#ir-enabled').checked = !!(s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.enabled);
     $('#ir-status').textContent = s.instantReplayStatus || 'Désactivé.';
     $('#ir-folder-path').textContent = 'Dossier : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.outputDir) || 'Vidéos / AR2 Crosshair');
+    $('#ir-ffmpeg-path').textContent = 'Moteur : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.ffmpegPath) || 'FFmpeg intégré ou non configuré');
 });
 $('#ir-probe').onclick = async () => {
     const status = $('#ir-status'), button = $('#ir-probe');
@@ -512,6 +513,15 @@ $('#ir-save').onclick = async () => {
         status.textContent = 'Clip sauvegardé : ' + result.path;
     } catch (e) { status.textContent = 'Sauvegarde impossible : ' + String(e.message || e); }
     finally { button.disabled = false; }
+};
+$('#ir-ffmpeg').onclick = async () => {
+    try {
+        const executable = await xh.instantReplaySelectFfmpeg();
+        if (executable) {
+            $('#ir-ffmpeg-path').textContent = 'Moteur : ' + executable;
+            $('#ir-status').textContent = 'FFmpeg sélectionné. Clique sur « Vérifier la compatibilité ».';
+        }
+    } catch (e) { $('#ir-status').textContent = 'Sélection FFmpeg impossible : ' + String(e.message || e); }
 };
 $('#ir-folder').onclick = async () => {
     try {
