@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('xh', {
     instantReplaySetEnabled: enabled => ipcRenderer.invoke('instant-replay-set-enabled', enabled),
     instantReplaySave: () => ipcRenderer.invoke('instant-replay-save'),
     instantReplaySelectFolder: () => ipcRenderer.invoke('instant-replay-select-folder'),
+    instantReplaySelectFfmpeg: () => ipcRenderer.invoke('instant-replay-select-ffmpeg'),
     soundSource: () => ipcRenderer.invoke('sound-source'),
     soundStatus: (message) => ipcRenderer.send('sound-status', message),
     update: (partial) => ipcRenderer.invoke('update-settings', partial),
