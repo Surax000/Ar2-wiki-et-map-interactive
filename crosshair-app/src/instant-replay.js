@@ -162,7 +162,7 @@ class InstantReplayController {
                 if (stat.mtimeMs <= now - this.segmentSeconds * 1000) segments.push({ path: fullPath, mtimeMs: stat.mtimeMs });
             } catch (error) { if (error.code !== 'ENOENT') throw error; }
         }
-        const selected = selectRecentSegments(segments, { now, retentionMs: 60_000 });
+        const selected = selectRecentSegments(segments, { now, retentionMs: 62_000 });
         if (!selected.length) throw new Error('Pas encore assez de segments terminés. Réessaie dans quelques secondes.');
         const stamp = new Date(now).toISOString().replace(/[:.]/g, '-');
         const outputPath = path.join(this.outputDir, \`AR2-Replay-\${stamp}.mp4\`);
