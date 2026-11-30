@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { resolveFfmpegPath, probeFfmpeg, buildCaptureArgs, buildExportArgs } = require('./instant-replay');
+const { resolveFfmpegPath, probeFfmpeg, buildCaptureArgs, buildExportArgs, InstantReplayController } = require('./instant-replay');
 
 test('Instant Replay ne cherche pas de binaire Windows sur une autre plateforme', () => {
     assert.equal(resolveFfmpegPath({ appPath: '/app', platform: 'linux', existsSync: () => true }), null);
@@ -92,4 +92,52 @@ test('refuse un manifeste vide ou des chemins relatifs', () => {
     const { buildConcatManifest } = require('./instant-replay');
     assert.throws(() => buildConcatManifest([]), /segment/);
     assert.throws(() => buildConcatManifest(['clips/a.mp4']), /absolu/);
+});
+
+
+test('le contrôleur démarre seulement sur demande et exporte les segments terminés', async () => {
+    const fs = require('node:fs/promises');
+    const os = require('node:os');
+    const path = require('node:path');
+    const { EventEmitter } = require('node:events');
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ar2-replay-test-'));
+    const workDir = path.join(root, 'buffer');
+    const outputDir = path.join(root, 'saved');
+    const now = Date.now();
+    const calls = [];
+    const spawnProcess = (exe, args) => {
+        calls.push({ exe, args });
+        const child = new EventEmitter();
+        child.kill = () => setImmediate(() => child.emit('close', 0));
+        if (args.includes('concat')) setImmediate(() => child.emit('close', 0));
+        return child;
+    };
+    try {
+        const controller = new InstantReplayController({
+            ffmpegPath: process.execPath, workDir, outputDir, spawnProcess, clock: () => now
+        });
+        assert.equal(controller.running, false);
+        const started = await controller.start();
+        assert.equal(started.started, true);
+        assert.equal(controller.running, true);
+        const segment = path.join(workDir, 'segment-old.mp4');
+        await fs.writeFile(segment, 'fake-mp4');
+        await fs.utimes(segment, new Date(now - 5000), new Date(now - 5000));
+        const saved = await controller.save();
+        assert.equal(saved.segments, 1);
+        assert.ok(saved.path.startsWith(outputDir));
+        assert.equal(calls.length, 2);
+        assert.ok(calls[1].args.includes('concat'));
+        await controller.stop();
+        assert.equal(controller.running, false);
+    } finally {
+        await fs.rm(root, { recursive: true, force: true });
+    }
+});
+
+test('la sonde reconnaît les noms FFmpeg sans caractères d’échappement parasites', async () => {
+    const run = async (_exe, args) => args.includes('-filters')
+        ? { stdout: ' ... ddagrab ...' }
+        : { stdout: ' V....D h264_amf' };
+    assert.equal((await probeFfmpeg('ffmpeg.exe', { run })).available, true);
 });
