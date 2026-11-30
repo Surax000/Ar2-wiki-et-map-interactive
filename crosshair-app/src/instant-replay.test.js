@@ -63,3 +63,33 @@ test('construit une commande concat sans réencoder la vidéo', () => {
     assert.ok(args.includes('copy'));
     assert.equal(args.at(-1), 'C:/clips/replay.mp4');
 });
+
+
+test('sélectionne uniquement les segments des 60 dernières secondes et les trie', () => {
+    const { selectRecentSegments } = require('./instant-replay');
+    const now = 100_000;
+    const segments = [
+        { path: 'C:/clips/c.mp4', mtimeMs: 99_000 },
+        { path: 'C:/clips/a.mp4', mtimeMs: 40_000 },
+        { path: 'C:/clips/b.mp4', mtimeMs: 80_000 },
+        { path: 'relative.mp4', mtimeMs: 98_000 },
+        { path: 'C:/clips/future.mp4', mtimeMs: 101_000 }
+    ];
+    assert.deepEqual(selectRecentSegments(segments, { now }).map(item => item.path), [
+        'C:/clips/b.mp4', 'C:/clips/c.mp4'
+    ]);
+});
+
+test('génère un manifeste concat sûr pour les chemins Windows', () => {
+    const { buildConcatManifest } = require('./instant-replay');
+    assert.equal(
+        buildConcatManifest(["C:\\clips\\one.mp4", "C:\\clips\\two's.mp4"]),
+        "file 'C:/clips/one.mp4'\\nfile 'C:/clips/two'\\\\''s.mp4'\\n"
+    );
+});
+
+test('refuse un manifeste vide ou des chemins relatifs', () => {
+    const { buildConcatManifest } = require('./instant-replay');
+    assert.throws(() => buildConcatManifest([]), /segment/);
+    assert.throws(() => buildConcatManifest(['clips/a.mp4']), /absolu/);
+});
