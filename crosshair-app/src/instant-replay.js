@@ -27,9 +27,9 @@ async function probeFfmpeg(executable, { run = execFileAsync, timeout = 8000 } =
         ]);
         const filters = String(filterResult.stdout || '');
         const encoders = String(encoderResult.stdout || '');
-        const hasDesktopDuplication = /\bddagrab\b/i.test(filters);
-        const hasAmdAmf = /\bh264_amf\b/i.test(encoders);
-        const hasSoftwareH264 = /\blibx264\b/i.test(encoders);
+        const hasDesktopDuplication = /\\bddagrab\\b/i.test(filters);
+        const hasAmdAmf = /\\bh264_amf\\b/i.test(encoders);
+        const hasSoftwareH264 = /\\blibx264\\b/i.test(encoders);
         if (!hasDesktopDuplication) return { available: false, reason: 'missing-ddagrab', hasAmdAmf, hasSoftwareH264 };
         if (!hasAmdAmf) return { available: false, reason: 'missing-h264-amf', hasAmdAmf, hasSoftwareH264 };
         return { available: true, capture: 'ddagrab', encoder: 'h264_amf', hasSoftwareH264 };
@@ -37,7 +37,6 @@ async function probeFfmpeg(executable, { run = execFileAsync, timeout = 8000 } =
         return { available: false, reason: 'probe-failed', message: String(error && error.message || error).slice(0, 300) };
     }
 }
-
 
 function buildCaptureArgs({ displayIndex = 0, fps = 30, segmentSeconds = 2, outputPattern } = {}) {
     if (!Number.isInteger(displayIndex) || displayIndex < 0 || displayIndex > 15) throw new RangeError('displayIndex invalide');
@@ -57,10 +56,30 @@ function buildCaptureArgs({ displayIndex = 0, fps = 30, segmentSeconds = 2, outp
     ];
 }
 
+function selectRecentSegments(segments, { now = Date.now(), retentionMs = 60_000 } = {}) {
+    if (!Array.isArray(segments)) throw new TypeError('segments doit être un tableau');
+    if (!Number.isFinite(now) || !Number.isFinite(retentionMs) || retentionMs <= 0) throw new RangeError('fenêtre de rétention invalide');
+    return segments
+        .filter(segment => segment && typeof segment.path === 'string' && path.isAbsolute(segment.path) && Number.isFinite(segment.mtimeMs))
+        .filter(segment => segment.mtimeMs <= now && segment.mtimeMs >= now - retentionMs)
+        .sort((a, b) => a.mtimeMs - b.mtimeMs);
+}
+
+function buildConcatManifest(filePaths) {
+    if (!Array.isArray(filePaths) || filePaths.length === 0) throw new TypeError('Au moins un segment est requis');
+    const lines = filePaths.map(filePath => {
+        if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) throw new TypeError('Chaque segment doit avoir un chemin absolu');
+        // Le format concat FFmpeg utilise des chemins entre apostrophes simples.
+        const normalized = filePath.replace(/\\\\/g, '/').replace(/'/g, `'\\\\''`);
+        return `file '${normalized}'`;
+    });
+    return lines.join('\\n') + '\\n';
+}
+
 function buildExportArgs({ manifestPath, outputPath } = {}) {
     if (typeof manifestPath !== 'string' || !path.isAbsolute(manifestPath)) throw new TypeError('manifestPath doit être absolu');
     if (typeof outputPath !== 'string' || !path.isAbsolute(outputPath)) throw new TypeError('outputPath doit être absolu');
     return ['-hide_banner', '-loglevel', 'warning', '-f', 'concat', '-safe', '0', '-i', manifestPath, '-c', 'copy', '-movflags', '+faststart', outputPath];
 }
 
-module.exports = { resolveFfmpegPath, probeFfmpeg, buildCaptureArgs, buildExportArgs };
+module.exports = { resolveFfmpegPath, probeFfmpeg, buildCaptureArgs, selectRecentSegments, buildConcatManifest, buildExportArgs };
