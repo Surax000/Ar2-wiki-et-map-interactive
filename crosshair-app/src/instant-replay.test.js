@@ -21,7 +21,9 @@ test('Instant Replay trouve le binaire empaqueté dans resources/native', () => 
 test('la sonde accepte seulement un FFmpeg avec ddagrab et h264_amf', async () => {
     const run = async (_exe, args) => args.includes('-filters')
         ? { stdout: ' ... ddagrab Windows Desktop Duplication ...' }
-        : { stdout: ' V....D h264_amf AMD AMF H.264 Encoder\n V....D libx264' };
+        : args.includes('-encoders')
+            ? { stdout: ' V....D h264_amf AMD AMF H.264 Encoder\\n V....D libx264' }
+            : { stdout: ' D  wasapi Windows Audio Session API' };
     const result = await probeFfmpeg('ffmpeg.exe', { run });
     assert.deepEqual(result, { available: true, capture: 'ddagrab', encoder: 'h264_amf', audio: 'wasapi-loopback', hasSoftwareH264: true, hasWasapi: true });
 });
