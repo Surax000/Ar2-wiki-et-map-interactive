@@ -27,9 +27,9 @@ async function probeFfmpeg(executable, { run = execFileAsync, timeout = 8000 } =
         ]);
         const filters = String(filterResult.stdout || '');
         const encoders = String(encoderResult.stdout || '');
-        const hasDesktopDuplication = /\\bddagrab\\b/i.test(filters);
-        const hasAmdAmf = /\\bh264_amf\\b/i.test(encoders);
-        const hasSoftwareH264 = /\\blibx264\\b/i.test(encoders);
+        const hasDesktopDuplication = /\bddagrab\b/i.test(filters);
+        const hasAmdAmf = /\bh264_amf\b/i.test(encoders);
+        const hasSoftwareH264 = /\blibx264\b/i.test(encoders);
         if (!hasDesktopDuplication) return { available: false, reason: 'missing-ddagrab', hasAmdAmf, hasSoftwareH264 };
         if (!hasAmdAmf) return { available: false, reason: 'missing-h264-amf', hasAmdAmf, hasSoftwareH264 };
         return { available: true, capture: 'ddagrab', encoder: 'h264_amf', hasSoftwareH264 };
