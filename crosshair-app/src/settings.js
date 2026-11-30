@@ -472,19 +472,52 @@ $('#remap-rows').addEventListener('click',async e=>{
 
 xh.onState(s => { S = s; renderAll(); });
 window.addEventListener('resize', renderPreview);
-xh.getState().then(s => { S = s; renderAll(); });
+xh.getState().then(s => {
+    S = s; renderAll();
+    $('#ir-enabled').checked = !!(s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.enabled);
+    $('#ir-status').textContent = s.instantReplayStatus || 'Désactivé.';
+    $('#ir-folder-path').textContent = 'Dossier : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.outputDir) || 'Vidéos / AR2 Crosshair');
+});
 $('#ir-probe').onclick = async () => {
     const status = $('#ir-status'), button = $('#ir-probe');
     button.disabled = true; status.textContent = 'Vérification de FFmpeg…';
     try {
         const r = await xh.instantReplayProbe();
-        if (r.available) status.textContent = 'Compatible : capture écran + encodeur AMD détectés. Aucun enregistrement lancé.';
+        if (r.available) status.textContent = 'Compatible : capture écran, encodeur AMD et audio Windows détectés.';
         else if (r.reason === 'missing-binary') status.textContent = 'FFmpeg absent : le moteur vidéo n’est pas encore installé avec l’application.';
         else if (r.reason === 'missing-ddagrab') status.textContent = 'FFmpeg trouvé, mais la capture écran Windows (ddagrab) manque.';
         else if (r.reason === 'missing-h264-amf') status.textContent = 'FFmpeg trouvé, mais l’encodeur AMD AMF H.264 manque.';
+        else if (r.reason === 'missing-wasapi') status.textContent = 'FFmpeg trouvé, mais la capture du son Windows (WASAPI loopback) manque.';
         else status.textContent = 'Vérification impossible : ' + (r.message || r.reason || 'erreur inconnue');
     } catch (e) { status.textContent = 'Erreur : ' + String(e.message || e); }
     finally { button.disabled = false; }
+};
+$('#ir-enabled').onchange = async () => {
+    const checkbox = $('#ir-enabled'), status = $('#ir-status');
+    checkbox.disabled = true;
+    try {
+        const result = await xh.instantReplaySetEnabled(checkbox.checked);
+        checkbox.checked = !!result.enabled;
+        status.textContent = result.status;
+    } catch (e) {
+        checkbox.checked = false;
+        status.textContent = 'Impossible d’activer Instant Replay : ' + String(e.message || e);
+    } finally { checkbox.disabled = false; }
+};
+$('#ir-save').onclick = async () => {
+    const button = $('#ir-save'), status = $('#ir-status');
+    button.disabled = true;
+    try {
+        const result = await xh.instantReplaySave();
+        status.textContent = 'Clip sauvegardé : ' + result.path;
+    } catch (e) { status.textContent = 'Sauvegarde impossible : ' + String(e.message || e); }
+    finally { button.disabled = false; }
+};
+$('#ir-folder').onclick = async () => {
+    try {
+        const folder = await xh.instantReplaySelectFolder();
+        if (folder) $('#ir-folder-path').textContent = 'Dossier : ' + folder;
+    } catch (e) { $('#ir-status').textContent = 'Sélection du dossier impossible : ' + String(e.message || e); }
 };
 
 // Changement d'arme : événements
