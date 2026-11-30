@@ -73,7 +73,7 @@ function buildConcatManifest(filePaths) {
         const normalized = filePath.replace(/\\/g, '/').replace(/'/g, `'\\\\''`);
         return `file '${normalized}'`;
     });
-    return lines.join('\\n') + '\\n';
+    return lines.join('\n') + '\n';
 }
 
 function buildExportArgs({ manifestPath, outputPath } = {}) {
