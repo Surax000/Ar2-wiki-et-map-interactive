@@ -1,5 +1,9 @@
 # Notes de version
 
+## v1.9.6
+- Nouvelle compilation de publication pour déclencher correctement la détection des mises à jour automatiques après la bêta Instant Replay.
+- Aucun changement fonctionnel supplémentaire par rapport au contenu fusionné de la v1.9.5.
+
 ## v1.9.5
 - Correction du menu de remappage : les listes ne sont plus reconstruites après chaque sélection, ce qui évite leur fermeture/repositionnement intempestifs.
 - Extension de la liste des touches Windows : pavé numérique, F1 à F24, modificateurs gauche/droite, touches OEM, navigateur et multimédia.
