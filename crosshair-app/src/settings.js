@@ -470,7 +470,7 @@ $('#remap-rows').addEventListener('click',async e=>{
     remapList().splice(Number(btn.dataset.remapRemove),1);await saveRemap();renderRemap();
 });
 
-xh.onState(s => { S = s; renderAll(); });
+xh.onState(s => { S = s; renderAll(); if ($('#ir-status')) $('#ir-status').textContent = s.instantReplayStatus || 'Désactivé.'; if ($('#ir-enabled')) $('#ir-enabled').checked = !!(s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.enabled); });
 window.addEventListener('resize', renderPreview);
 xh.getState().then(s => {
     S = s; renderAll();
