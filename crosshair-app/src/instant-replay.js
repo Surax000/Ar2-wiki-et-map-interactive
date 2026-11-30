@@ -32,10 +32,12 @@ async function probeFfmpeg(executable, { run = execFileAsync, timeout = 8000 } =
         const devices = String(deviceResult.stdout || '');
         const hasDesktopDuplication = /\bddagrab\b/i.test(filters);
         const hasAmdAmf = /\bh264_amf\b/i.test(encoders);
-        const hasSoftwareH264 = /\blibx264\b/i.test(encoders);
-        if (!hasDesktopDuplication) return { available: false, reason: 'missing-ddagrab', hasAmdAmf, hasSoftwareH264 };
-        if (!hasAmdAmf) return { available: false, reason: 'missing-h264-amf', hasAmdAmf, hasSoftwareH264 };
-        return { available: true, capture: 'ddagrab', encoder: 'h264_amf', hasSoftwareH264 };
+        const hasSoftwareH264 = /\\blibx264\\b/i.test(encoders);
+        const hasWasapi = /\\bwasapi\\b/i.test(devices);
+        if (!hasDesktopDuplication) return { available: false, reason: 'missing-ddagrab', hasAmdAmf, hasSoftwareH264, hasWasapi };
+        if (!hasAmdAmf) return { available: false, reason: 'missing-h264-amf', hasAmdAmf, hasSoftwareH264, hasWasapi };
+        if (!hasWasapi) return { available: false, reason: 'missing-wasapi', hasAmdAmf, hasSoftwareH264, hasWasapi };
+        return { available: true, capture: 'ddagrab', encoder: 'h264_amf', audio: 'wasapi-loopback', hasSoftwareH264, hasWasapi };
     } catch (error) {
         return { available: false, reason: 'probe-failed', message: String(error && error.message || error).slice(0, 300) };
     }
