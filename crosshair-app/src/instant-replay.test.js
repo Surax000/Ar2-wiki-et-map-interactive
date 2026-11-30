@@ -23,13 +23,13 @@ test('la sonde accepte seulement un FFmpeg avec ddagrab et h264_amf', async () =
         ? { stdout: ' ... ddagrab Windows Desktop Duplication ...' }
         : { stdout: ' V....D h264_amf AMD AMF H.264 Encoder\n V....D libx264' };
     const result = await probeFfmpeg('ffmpeg.exe', { run });
-    assert.deepEqual(result, { available: true, capture: 'ddagrab', encoder: 'h264_amf', hasSoftwareH264: true });
+    assert.deepEqual(result, { available: true, capture: 'ddagrab', encoder: 'h264_amf', audio: 'wasapi-loopback', hasSoftwareH264: true, hasWasapi: true });
 });
 
 test('la sonde refuse un binaire sans encodeur AMD', async () => {
     const run = async (_exe, args) => args.includes('-filters')
         ? { stdout: ' ... ddagrab ...' }
-        : { stdout: ' V....D libx264' };
+        : args.includes('-encoders') ? { stdout: ' V....D libx264' } : { stdout: ' D  wasapi' };
     const result = await probeFfmpeg('ffmpeg.exe', { run });
     assert.equal(result.available, false);
     assert.equal(result.reason, 'missing-h264-amf');
@@ -42,11 +42,18 @@ test('la sonde signale un binaire absent sans lancer de processus', async () => 
     assert.equal(called, false);
 });
 
-test('construit une commande de capture AMD segmentée sans audio', () => {
+test('construit une commande de capture AMD segmentée avec le son du PC', () => {
     const args = buildCaptureArgs({ displayIndex: 1, fps: 30, segmentSeconds: 2, outputPattern: 'C:/clips/segment-%Y%m%d-%H%M%S.mp4' });
     assert.ok(args.includes('ddagrab=output_idx=1:framerate=30'));
     assert.ok(args.includes('h264_amf'));
-    assert.ok(args.includes('-an'));
+    assert.ok(args.includes('wasapi'));
+    assert.ok(args.includes('-loopback'));
+    assert.ok(args.includes('default'));
+    assert.ok(args.includes('-map'));
+    assert.ok(args.includes('1:a:0'));
+    assert.ok(args.includes('aac'));
+    assert.ok(args.includes('160k'));
+    assert.ok(!args.includes('-an'));
     assert.ok(args.includes('2'));
     assert.equal(args.at(-1), 'C:/clips/segment-%Y%m%d-%H%M%S.mp4');
 });
@@ -138,6 +145,16 @@ test('le contrôleur démarre seulement sur demande et exporte les segments term
 test('la sonde reconnaît les noms FFmpeg sans caractères d’échappement parasites', async () => {
     const run = async (_exe, args) => args.includes('-filters')
         ? { stdout: ' ... ddagrab ...' }
-        : { stdout: ' V....D h264_amf' };
+        : args.includes('-encoders') ? { stdout: ' V....D h264_amf' } : { stdout: ' D  wasapi' };
     assert.equal((await probeFfmpeg('ffmpeg.exe', { run })).available, true);
+});
+
+
+test('la sonde refuse un FFmpeg sans capture audio WASAPI', async () => {
+    const run = async (_exe, args) => args.includes('-filters')
+        ? { stdout: ' ... ddagrab ...' }
+        : args.includes('-encoders') ? { stdout: ' V....D h264_amf' } : { stdout: ' D  dshow' };
+    const result = await probeFfmpeg('ffmpeg.exe', { run });
+    assert.equal(result.available, false);
+    assert.equal(result.reason, 'missing-wasapi');
 });
