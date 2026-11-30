@@ -70,7 +70,7 @@ function buildConcatManifest(filePaths) {
     const lines = filePaths.map(filePath => {
         if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) throw new TypeError('Chaque segment doit avoir un chemin absolu');
         // Le format concat FFmpeg utilise des chemins entre apostrophes simples.
-        const normalized = filePath.replace(/\\/g, '/').replace(/'/g, `'\\\\''`);
+        const normalized = filePath.replace(/\\/g, '/').replace(/'/g, \`'\\''\`);
         return `file '${normalized}'`;
     });
     return lines.join('\n') + '\n';
