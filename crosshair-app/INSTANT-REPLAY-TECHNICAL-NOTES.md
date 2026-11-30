@@ -4,7 +4,7 @@
 Ajouter un replay vidéo local à AR2 Crosshair : conserver les 60 dernières secondes de l'écran et les exporter sur un raccourci clavier, sans service cloud ni éditeur vidéo.
 
 ## État
-Étude technique — aucune capture n'est encore activée et aucune fonction existante n'est modifiée.
+Prototype intégré : le binaire FFmpeg LGPL est téléchargé et vérifié en CI, puis empaqueté dans resources/native. La capture réelle et les mesures de performances doivent encore être validées sur un PC Windows avec GPU AMD.
 
 ## Contraintes produit
 - Fonction désactivée par défaut ; aucun processus de capture ne démarre au lancement tant que l'utilisateur ne l'active pas.
@@ -23,7 +23,7 @@ Ajouter un replay vidéo local à AR2 Crosshair : conserver les 60 dernières se
 Cette piste est préférée à un enregistrement permanent dans le renderer Electron : elle évite de faire dépendre le buffer vidéo de la mémoire JavaScript de l'interface. Elle doit toutefois être mesurée sur une machine réelle avant d'être présentée comme « légère ».
 
 ## Questions à valider avant intégration
-1. Distribution de FFmpeg : binaire Windows compatible ddagrab + h264_amf + WASAPI loopback, taille, licence et notices. En attendant une distribution validée, l’utilisateur peut sélectionner son propre ffmpeg.exe dans les réglages ; l’application doit vérifier les filtres, encodeurs et périphériques requis avant toute capture.
+1. Distribution de FFmpeg : binaire Windows compatible ddagrab + h264_amf + WASAPI loopback, taille, licence et notices. La CI utilise une archive LGPL statique de FFmpeg-Builds, épinglée sur un tag et vérifiée par SHA-256. Elle vérifie la présence de ddagrab, h264_amf et WASAPI avant empaquetage. L’utilisateur peut toujours choisir un exécutable externe en dépannage.
 2. Capture de l'écran principal ou choix d'un écran ; confirmer que le son du périphérique de sortie Windows est bien capturé.
 3. Débit, résolution et fréquence d'images par défaut.
 4. Comportement si le disque manque d'espace ou si l'encodeur plante.
