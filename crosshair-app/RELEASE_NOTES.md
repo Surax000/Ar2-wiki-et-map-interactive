@@ -1,5 +1,12 @@
 # AR2 Crosshair v1.9.8
 
+- Corrige l’affichage de la version avec une récupération IPC dédiée.
+- Fournit automatiquement le moteur FFmpeg LGPL vérifié pour Instant Replay (capture écran, encodage AMD AMF et audio Windows WASAPI).
+- Instant Replay ne demande plus de télécharger ni de sélectionner manuellement FFmpeg sur une installation standard.
+- Raccourci de sauvegarde : Ctrl+Alt+V. Le micro n’est pas capturé.
+
+# AR2 Crosshair v1.9.8
+
 - Correctif de récupération de la version via un canal IPC dédié, indépendant du chargement de l'état complet des réglages.
 - Affichage explicite d'une erreur si la version ne peut pas être récupérée, au lieu de laisser le marqueur `v—`.
 - Aucun changement fonctionnel au télémètre, au viseur ou à Instant Replay.
