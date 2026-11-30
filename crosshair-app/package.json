@@ -25,6 +25,7 @@
     },
     "files": [
       "src/**/*",
+      "!src/native/ffmpeg.exe",
       "package.json"
     ],
     "win": {
@@ -73,6 +74,14 @@
       {
         "from": "src/native/remap-engine.exe",
         "to": "native/remap-engine.exe"
+      },
+      {
+        "from": "src/native/ffmpeg.exe",
+        "to": "native/ffmpeg.exe"
+      },
+      {
+        "from": "FFMPEG-NOTICE.md",
+        "to": "native/FFMPEG-NOTICE.md"
       }
     ]
   },
