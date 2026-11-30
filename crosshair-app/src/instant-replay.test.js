@@ -119,6 +119,7 @@ test('le contrôleur démarre seulement sur demande et exporte les segments term
         const child = new EventEmitter();
         child.kill = () => setImmediate(() => child.emit('close', 0));
         if (args.includes('concat')) setImmediate(() => child.emit('close', 0));
+        else setImmediate(() => child.emit('spawn'));
         return child;
     };
     try {
