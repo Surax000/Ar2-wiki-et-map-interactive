@@ -84,7 +84,7 @@ test('génère un manifeste concat sûr pour les chemins Windows', () => {
     const { buildConcatManifest } = require('./instant-replay');
     assert.equal(
         buildConcatManifest(["C:\\clips\\one.mp4", "C:\\clips\\two's.mp4"]),
-        "file 'C:/clips/one.mp4'\\nfile 'C:/clips/two'\\\\''s.mp4'\\n"
+        "file 'C:/clips/one.mp4'\nfile 'C:/clips/two'\\''s.mp4'\n"
     );
 });
 
