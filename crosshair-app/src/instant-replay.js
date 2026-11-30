@@ -46,7 +46,7 @@ function buildCaptureArgs({ displayIndex = 0, fps = 30, segmentSeconds = 2, outp
     if (typeof outputPattern !== 'string' || !path.isAbsolute(outputPattern)) throw new TypeError('outputPattern doit être un chemin absolu');
     return [
         '-hide_banner', '-loglevel', 'warning',
-        '-f', 'lavfi', '-i', \`ddagrab=output_idx=\${displayIndex}:framerate=\${fps}\`,
+        '-f', 'lavfi', '-i', `ddagrab=output_idx=${displayIndex}:framerate=${fps}`,
         '-an',
         '-c:v', 'h264_amf', '-quality', 'speed', '-rc', 'cbr',
         '-b:v', '8M', '-maxrate', '8M', '-bufsize', '16M',
