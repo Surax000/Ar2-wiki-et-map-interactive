@@ -180,3 +180,13 @@ test('les erreurs d’export incluent le diagnostic FFmpeg', async () => {
         /code 1 : Encoder initialization failed/
     );
 });
+
+test('la sonde lit aussi les diagnostics FFmpeg envoyés sur stderr', async () => {
+    const run = async (_exe, args) => args.includes('-filters')
+        ? { stdout: '', stderr: ' ... ddagrab ...' }
+        : args.includes('-encoders')
+            ? { stdout: '', stderr: ' V....D h264_amf' }
+            : { stdout: '', stderr: ' D  wasapi' };
+    const result = await probeFfmpeg('ffmpeg.exe', { run });
+    assert.equal(result.available, true);
+});
