@@ -59,7 +59,7 @@ test('refuse les paramètres de capture hors limites ou un chemin relatif', () =
 
 test('construit une commande concat sans réencoder la vidéo', () => {
     const args = buildExportArgs({ manifestPath: 'C:/clips/list.txt', outputPath: 'C:/clips/replay.mp4' });
-    assert.deepEqual(args.slice(-5), ['-safe', '0', '-i', 'C:/clips/list.txt', '-c']);
+    assert.deepEqual(args.slice(-9), ['-safe', '0', '-i', 'C:/clips/list.txt', '-c', 'copy', '-movflags', '+faststart', 'C:/clips/replay.mp4']);
     assert.ok(args.includes('copy'));
     assert.equal(args.at(-1), 'C:/clips/replay.mp4');
 });
