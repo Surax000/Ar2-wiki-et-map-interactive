@@ -6,7 +6,7 @@ if (!window.xh) {
     const st = { cfg: { active: 0, profiles: C.PRESETS.map((p, i) => ({ id: 'p' + i, name: p.name, settings: C.withDefaults(p.s) })), display: 0, autoUpdate: true, autoSwitch: { enabled: true, onlyRoblox: true, holsterHide: true, adsHide: false, adsMode: 'hold', slots: {}, labels: {} }, hotkeys: { toggle: 'Control+Alt+X', settings: 'Control+Alt+S', nextProfile: 'Control+Alt+P', center: 'Control+Alt+C', autoColor: 'Control+Alt+A', checklist: 'Control+Alt+O', checkNext: 'Control+Alt+N', timer: 'Control+Alt+T', timer1: 'Control+Alt+F1', timer2: 'Control+Alt+F2', timer3: 'Control+Alt+F3', timerStop: 'Control+Alt+R', spotlight: 'Control+Alt+W', wiki: 'Control+Alt+Shift+W', range: 'Control+Alt+D', rangeZoom: 'Control+Alt+Shift+D', compass: 'Control+Alt+K', compassNext: 'Control+Alt+J', compassPrev: 'Control+Alt+Shift+J', map: 'Control+Alt+M', mapWorld: 'Control+Alt+Shift+M', themeNext: '', up: 'Control+Alt+Up', down: 'Control+Alt+Down', left: 'Control+Alt+Left', right: 'Control+Alt+Right' }, theme: 'classic', themeColor: DEFAULT_THEME_COLOR, range: { show: false, weapon: 'm4a1', followSlot: true, zoomBy: {}, fov: 70, calib: 1, side: 'right', gap: 70, onlyAds: false, targetSpeed: 'stationary', targetDirection: 'right', opacity: 0.9, scale: 1 }, compass: { show: false, route: null, leg: 0, opacity: 0.92, scale: 1, speed: 'sprint', top: 10 }, spotlight: { opacity: 0.9, hideOnBlur: true }, tmap: { world: 'auto', last: 'halsey', opacity: 0.85, size: 0.72, bld: true, hidden: true, custom: true, route: true, events: false, labels: true }, startHidden: false, launchAtStartup: false, moveStep: 1, autoColor: JSON.parse(JSON.stringify(window.AR2AutoColor.DEFAULTS)), whitelist: { enabled: false, apps: [{ id: 'roblox', name: 'Roblox', match: 'Roblox', on: true }, { id: 'minecraft', name: 'Minecraft', match: 'Minecraft', on: false }] }, checklist: { title: 'Objectifs', overlay: false, corner: 'tr', scale: 1, opacity: 0.85, hideDone: false, items: [{ id: 'a', text: 'Trouver un sac à dos', done: true }, { id: 'b', text: 'Une arme à feu + 2 chargeurs', done: false }] }, timer: { overlay: true, corner: 'tl', scale: 1, opacity: 0.9, sound: true, volume: 0.5, warn: 30, warnBeep: false, keepDone: 45, presets: [{ id: 'caisses', name: 'Caisses militaires', min: 15 }, { id: 'helico', name: 'Hélico crashé', min: 10 }, { id: 'boost', name: 'Boost', min: 5 }] } }, autoColor: { samples: 0 }, fgTitle: null, presets: { debut: 'Début de partie', militaire: 'Run militaire', boss: 'Chasse au boss' }, visible: true, displays: [{ i: 0, label: 'Écran 1 – 1920×1080 (principal)' }], version: '1.9.7', update: { state: 'none', mode: 'auto', version: '1.9.7' }, hook: { started: true }, installed: true };
     const cur = () => st.cfg.profiles[st.cfg.active].settings;
     window.xh = {
-        getState: async () => st, update: async p => { Object.assign(cur(), p); return st; },
+        getState: async () => st, getVersion: async () => st.version, update: async p => { Object.assign(cur(), p); return st; },
         setConfig: async p => { if (p.autoSwitch) { const a = p.autoSwitch; st.cfg.autoSwitch = Object.assign({}, st.cfg.autoSwitch, a, { slots: Object.assign({}, st.cfg.autoSwitch.slots, a.slots || {}), labels: Object.assign({}, st.cfg.autoSwitch.labels, a.labels || {}) }); delete p.autoSwitch; } Object.assign(st.cfg, p); if (p.hotkeys) st.cfg.hotkeys = Object.assign({}, st.cfg.hotkeys, p.hotkeys); return { ...st, fails: [] }; },
         profile: async ({ action, name, index, code }) => {
             if (action === 'add') { st.cfg.profiles.push({ id: 'p' + Date.now(), name: String(name || 'Nouveau profil').trim().slice(0, 40), settings: C.withDefaults(JSON.parse(JSON.stringify(cur()))) }); st.cfg.active = st.cfg.profiles.length - 1; }
@@ -136,7 +136,7 @@ function renderControls() {
     $('#startHidden').checked = !!S.cfg.startHidden; $('#launchAtStartup').checked = !!S.cfg.launchAtStartup;
     $('#code-out').value = C.toCode(s);
     const vb = $('#vis-btn'); vb.textContent = S.visible ? 'Crosshair affiché' : 'Crosshair masqué'; vb.classList.toggle('off', !S.visible);
-    $('#ver').textContent = 'v' + (S.version || '1.0.0');
+    if (typeof S.version === 'string' && S.version.trim()) $('#ver').textContent = 'v' + S.version.trim();
     document.querySelectorAll('[data-bg]').forEach(b => b.classList.toggle('active', b.dataset.bg === bg));
     document.querySelectorAll('[data-zoom]').forEach(b => b.classList.toggle('active', +b.dataset.zoom === zoom));
 }
@@ -470,14 +470,21 @@ $('#remap-rows').addEventListener('click',async e=>{
     remapList().splice(Number(btn.dataset.remapRemove),1);await saveRemap();renderRemap();
 });
 
-xh.onState(s => { S = s; renderAll(); if ($('#ir-status')) $('#ir-status').textContent = s.instantReplayStatus || 'Désactivé.'; if ($('#ir-enabled')) $('#ir-enabled').checked = !!(s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.enabled); if ($('#ir-ffmpeg-path')) $('#ir-ffmpeg-path').textContent = 'Moteur : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.ffmpegPath) || 'FFmpeg intégré ou non configuré'); });
+xh.onState(s => { S = s; renderAll(); if ($('#ir-status')) $('#ir-status').textContent = s.instantReplayStatus || 'Désactivé.'; if ($('#ir-enabled')) $('#ir-enabled').checked = !!(s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.enabled); if ($('#ir-ffmpeg-path')) $('#ir-ffmpeg-path').textContent = 'Moteur : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.ffmpegPath) || 'FFmpeg intégré (détection automatique)'); });
 window.addEventListener('resize', renderPreview);
+xh.getVersion().then(version => {
+    if (typeof version === 'string' && version.trim()) $('#ver').textContent = 'v' + version.trim();
+}).catch(error => {
+    console.error('Impossible de récupérer la version AR2 Crosshair :', error);
+    $('#ver').textContent = 'Version indisponible';
+});
+
 xh.getState().then(s => {
     S = s; renderAll();
     $('#ir-enabled').checked = !!(s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.enabled);
     $('#ir-status').textContent = s.instantReplayStatus || 'Désactivé.';
     $('#ir-folder-path').textContent = 'Dossier : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.outputDir) || 'Vidéos / AR2 Crosshair');
-    $('#ir-ffmpeg-path').textContent = 'Moteur : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.ffmpegPath) || 'FFmpeg intégré ou non configuré');
+    $('#ir-ffmpeg-path').textContent = 'Moteur : ' + ((s.cfg && s.cfg.instantReplay && s.cfg.instantReplay.ffmpegPath) || 'FFmpeg intégré (détection automatique)');
 });
 $('#ir-probe').onclick = async () => {
     const status = $('#ir-status'), button = $('#ir-probe');
@@ -485,7 +492,7 @@ $('#ir-probe').onclick = async () => {
     try {
         const r = await xh.instantReplayProbe();
         if (r.available) status.textContent = 'Compatible : capture écran, encodeur AMD et audio Windows détectés.';
-        else if (r.reason === 'missing-binary') status.textContent = 'FFmpeg absent : le moteur vidéo n’est pas encore installé avec l’application.';
+        else if (r.reason === 'missing-binary') status.textContent = 'FFmpeg intégré introuvable : réinstalle la dernière version de l’application.';
         else if (r.reason === 'missing-ddagrab') status.textContent = 'FFmpeg trouvé, mais la capture écran Windows (ddagrab) manque.';
         else if (r.reason === 'missing-h264-amf') status.textContent = 'FFmpeg trouvé, mais l’encodeur AMD AMF H.264 manque.';
         else if (r.reason === 'missing-wasapi') status.textContent = 'FFmpeg trouvé, mais la capture du son Windows (WASAPI loopback) manque.';

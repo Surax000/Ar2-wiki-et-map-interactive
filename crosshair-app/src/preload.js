@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('xh', {
     getState: () => ipcRenderer.invoke('get-state'),
+    getVersion: () => ipcRenderer.invoke('get-app-version'),
     instantReplayProbe: () => ipcRenderer.invoke('instant-replay-probe'),
     instantReplaySetEnabled: enabled => ipcRenderer.invoke('instant-replay-set-enabled', enabled),
     instantReplaySave: () => ipcRenderer.invoke('instant-replay-save'),
