@@ -94,13 +94,23 @@ function runProcess(executable, args, { spawnProcess = spawn } = {}) {
     return new Promise((resolve, reject) => {
         let child;
         try {
-            child = spawnProcess(executable, args, { windowsHide: true, stdio: 'ignore' });
+            child = spawnProcess(executable, args, { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
         } catch (error) {
             reject(error);
             return;
         }
+        let stderr = '';
+        if (child.stderr && typeof child.stderr.on === 'function') {
+            child.stderr.on('data', chunk => {
+                stderr = (stderr + String(chunk)).slice(-6000);
+            });
+        }
         child.once('error', reject);
-        child.once('close', code => code === 0 ? resolve() : reject(new Error('FFmpeg s’est arrêté avec le code ' + code)));
+        child.once('close', code => {
+            if (code === 0) return resolve();
+            const detail = stderr.trim();
+            reject(new Error('FFmpeg s’est arrêté avec le code ' + code + (detail ? ' : ' + detail : '')));
+        });
     });
 }
 
