@@ -100,7 +100,7 @@ function runProcess(executable, args, { spawnProcess = spawn } = {}) {
             return;
         }
         child.once('error', reject);
-        child.once('close', code => code === 0 ? resolve() : reject(new Error(\`FFmpeg s'est arrêté avec le code \${code}\`)));
+        child.once('close', code => code === 0 ? resolve() : reject(new Error('FFmpeg s’est arrêté avec le code ' + code)));
     });
 }
 
