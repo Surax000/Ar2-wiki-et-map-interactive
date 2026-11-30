@@ -138,6 +138,13 @@ class InstantReplayController {
         this.lastError = null;
         child.once('error', error => { this.lastError = error; if (this.child === child) this.child = null; });
         child.once('close', code => { if (this.child === child) this.child = null; if (code && code !== 0) this.lastError = new Error(`FFmpeg s'est arrêté avec le code ${code}`); });
+        await new Promise((resolve, reject) => {
+            const onSpawn = () => { child.removeListener('error', onError); resolve(); };
+            const onError = error => { child.removeListener('spawn', onSpawn); reject(error); };
+            child.once('spawn', onSpawn);
+            child.once('error', onError);
+        });
+        if (this.child !== child) throw this.lastError || new Error('FFmpeg s’est arrêté avant le démarrage.');
         this.cleanupTimer = setInterval(() => { this.prune().catch(error => { this.lastError = error; }); }, 5000);
         if (this.cleanupTimer.unref) this.cleanupTimer.unref();
         return { started: true };
@@ -191,10 +198,11 @@ class InstantReplayController {
         this.stopping = true;
         await new Promise(resolve => {
             let settled = false;
-            const finish = () => { if (settled) return; settled = true; resolve(); };
+            let fallback;
+            const finish = () => { if (settled) return; settled = true; if (fallback) clearTimeout(fallback); resolve(); };
             child.once('close', finish);
             try { child.kill(); } catch (_) { finish(); }
-            const fallback = setTimeout(finish, 3000);
+            fallback = setTimeout(finish, 3000);
             if (fallback.unref) fallback.unref();
         });
         if (this.child === child) this.child = null;
