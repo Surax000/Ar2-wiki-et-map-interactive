@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/global-input-remapping
+      - feature/instant-replay
     paths:
       - 'crosshair-app/**'
       - '.github/workflows/build-crosshair.yml'
