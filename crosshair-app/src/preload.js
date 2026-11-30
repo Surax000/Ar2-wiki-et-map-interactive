@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('xh', {
     getState: () => ipcRenderer.invoke('get-state'),
+    instantReplayProbe: () => ipcRenderer.invoke('instant-replay-probe'),
     soundSource: () => ipcRenderer.invoke('sound-source'),
     soundStatus: (message) => ipcRenderer.send('sound-status', message),
     update: (partial) => ipcRenderer.invoke('update-settings', partial),
