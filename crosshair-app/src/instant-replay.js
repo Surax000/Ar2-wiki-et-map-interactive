@@ -70,7 +70,7 @@ function selectRecentSegments(segments, { now = Date.now(), retentionMs = 60_000
     if (!Number.isFinite(now) || !Number.isFinite(retentionMs) || retentionMs <= 0) throw new RangeError('fenêtre de rétention invalide');
     return segments
         .filter(segment => segment && typeof segment.path === 'string' && path.isAbsolute(segment.path) && Number.isFinite(segment.mtimeMs))
-        .filter(segment => segment.mtimeMs <= now && segment.mtimeMs >= now - retentionMs)
+        .filter(segment => segment.mtimeMs <= now && segment.mtimeMs > now - retentionMs)
         .sort((a, b) => a.mtimeMs - b.mtimeMs);
 }
 
