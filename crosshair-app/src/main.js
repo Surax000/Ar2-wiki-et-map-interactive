@@ -462,6 +462,7 @@ function refreshTray() {
 
 // ---------- IPC (fenêtre de réglages) ----------
 ipcMain.handle('get-state', () => state());
+ipcMain.handle('get-app-version', () => app.getVersion() || require('../package.json').version || 'inconnue');
 ipcMain.handle('instant-replay-probe', async () => {
     const executable = (cfg.instantReplay.ffmpegPath && fs.existsSync(cfg.instantReplay.ffmpegPath) ? cfg.instantReplay.ffmpegPath : null) || instantReplay.resolveFfmpegPath({
         appPath: app.getAppPath(),
