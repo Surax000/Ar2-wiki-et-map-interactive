@@ -1,8 +1,9 @@
 'use strict';
 
-// Préparation du moteur Instant Replay. Ce module ne démarre aucune capture.
+// Moteur local Instant Replay. La capture ne démarre que sur demande explicite.
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const execFileAsync = promisify(execFile);
@@ -27,9 +28,9 @@ async function probeFfmpeg(executable, { run = execFileAsync, timeout = 8000 } =
         ]);
         const filters = String(filterResult.stdout || '');
         const encoders = String(encoderResult.stdout || '');
-        const hasDesktopDuplication = /\\bddagrab\\b/i.test(filters);
-        const hasAmdAmf = /\\bh264_amf\\b/i.test(encoders);
-        const hasSoftwareH264 = /\\blibx264\\b/i.test(encoders);
+        const hasDesktopDuplication = /\bddagrab\b/i.test(filters);
+        const hasAmdAmf = /\bh264_amf\b/i.test(encoders);
+        const hasSoftwareH264 = /\blibx264\b/i.test(encoders);
         if (!hasDesktopDuplication) return { available: false, reason: 'missing-ddagrab', hasAmdAmf, hasSoftwareH264 };
         if (!hasAmdAmf) return { available: false, reason: 'missing-h264-amf', hasAmdAmf, hasSoftwareH264 };
         return { available: true, capture: 'ddagrab', encoder: 'h264_amf', hasSoftwareH264 };
@@ -45,7 +46,7 @@ function buildCaptureArgs({ displayIndex = 0, fps = 30, segmentSeconds = 2, outp
     if (typeof outputPattern !== 'string' || !path.isAbsolute(outputPattern)) throw new TypeError('outputPattern doit être un chemin absolu');
     return [
         '-hide_banner', '-loglevel', 'warning',
-        '-f', 'lavfi', '-i', `ddagrab=output_idx=${displayIndex}:framerate=${fps}`,
+        '-f', 'lavfi', '-i', \`ddagrab=output_idx=\${displayIndex}:framerate=\${fps}\`,
         '-an',
         '-c:v', 'h264_amf', '-quality', 'speed', '-rc', 'cbr',
         '-b:v', '8M', '-maxrate', '8M', '-bufsize', '16M',
@@ -69,9 +70,8 @@ function buildConcatManifest(filePaths) {
     if (!Array.isArray(filePaths) || filePaths.length === 0) throw new TypeError('Au moins un segment est requis');
     const lines = filePaths.map(filePath => {
         if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) throw new TypeError('Chaque segment doit avoir un chemin absolu');
-        // Le format concat FFmpeg utilise des chemins entre apostrophes simples.
         const normalized = filePath.replace(/\\/g, '/').replace(/'/g, "'\\''");
-        return `file '${normalized}'`;
+        return \`file '\${normalized}'\`;
     });
     return lines.join('\n') + '\n';
 }
@@ -82,4 +82,119 @@ function buildExportArgs({ manifestPath, outputPath } = {}) {
     return ['-hide_banner', '-loglevel', 'warning', '-f', 'concat', '-safe', '0', '-i', manifestPath, '-c', 'copy', '-movflags', '+faststart', outputPath];
 }
 
-module.exports = { resolveFfmpegPath, probeFfmpeg, buildCaptureArgs, selectRecentSegments, buildConcatManifest, buildExportArgs };
+function runProcess(executable, args, { spawnProcess = spawn } = {}) {
+    return new Promise((resolve, reject) => {
+        let child;
+        try {
+            child = spawnProcess(executable, args, { windowsHide: true, stdio: 'ignore' });
+        } catch (error) {
+            reject(error);
+            return;
+        }
+        child.once('error', reject);
+        child.once('close', code => code === 0 ? resolve() : reject(new Error(\`FFmpeg s'est arrêté avec le code \${code}\`)));
+    });
+}
+
+class InstantReplayController {
+    constructor({ ffmpegPath, workDir, outputDir, spawnProcess = spawn, fsPromises = fs.promises, clock = Date.now, displayIndex = 0, fps = 30, segmentSeconds = 2 } = {}) {
+        if (!ffmpegPath || !path.isAbsolute(ffmpegPath)) throw new TypeError('Chemin FFmpeg absolu requis');
+        if (!workDir || !path.isAbsolute(workDir) || !outputDir || !path.isAbsolute(outputDir)) throw new TypeError('Dossiers de replay absolus requis');
+        this.ffmpegPath = ffmpegPath;
+        this.workDir = workDir;
+        this.outputDir = outputDir;
+        this.spawnProcess = spawnProcess;
+        this.fs = fsPromises;
+        this.clock = clock;
+        this.displayIndex = displayIndex;
+        this.fps = fps;
+        this.segmentSeconds = segmentSeconds;
+        this.child = null;
+        this.cleanupTimer = null;
+        this.stopping = false;
+        this.lastError = null;
+    }
+
+    get running() { return !!this.child && !this.stopping; }
+
+    async start() {
+        if (this.running) return { started: false, reason: 'already-running' };
+        await this.fs.mkdir(this.workDir, { recursive: true });
+        await this.fs.mkdir(this.outputDir, { recursive: true });
+        await this.prune();
+        const pattern = path.join(this.workDir, 'segment-%Y%m%d-%H%M%S.mp4');
+        const args = buildCaptureArgs({ displayIndex: this.displayIndex, fps: this.fps, segmentSeconds: this.segmentSeconds, outputPattern: pattern });
+        const child = this.spawnProcess(this.ffmpegPath, args, { windowsHide: true, stdio: 'ignore' });
+        this.child = child;
+        this.stopping = false;
+        this.lastError = null;
+        child.once('error', error => { this.lastError = error; if (this.child === child) this.child = null; });
+        child.once('close', code => { if (this.child === child) this.child = null; if (code && code !== 0) this.lastError = new Error(\`FFmpeg s'est arrêté avec le code \${code}\`); });
+        this.cleanupTimer = setInterval(() => { this.prune().catch(error => { this.lastError = error; }); }, 5000);
+        if (this.cleanupTimer.unref) this.cleanupTimer.unref();
+        return { started: true };
+    }
+
+    async prune() {
+        const entries = await this.fs.readdir(this.workDir, { withFileTypes: true });
+        const cutoff = this.clock() - 75_000;
+        await Promise.all(entries.filter(entry => entry.isFile() && /^segment-.*\.mp4$/i.test(entry.name)).map(async entry => {
+            const fullPath = path.join(this.workDir, entry.name);
+            try {
+                const stat = await this.fs.stat(fullPath);
+                if (stat.mtimeMs < cutoff) await this.fs.unlink(fullPath);
+            } catch (error) { if (error.code !== 'ENOENT') throw error; }
+        }));
+    }
+
+    async save() {
+        if (!this.running) throw new Error('Instant Replay n’est pas en cours de capture.');
+        await this.fs.mkdir(this.outputDir, { recursive: true });
+        const now = this.clock();
+        const entries = await this.fs.readdir(this.workDir, { withFileTypes: true });
+        const segments = [];
+        for (const entry of entries) {
+            if (!entry.isFile() || !/^segment-.*\.mp4$/i.test(entry.name)) continue;
+            const fullPath = path.join(this.workDir, entry.name);
+            try {
+                const stat = await this.fs.stat(fullPath);
+                // On ignore le segment actuellement écrit : MP4 pas encore finalisé.
+                if (stat.mtimeMs <= now - this.segmentSeconds * 1000) segments.push({ path: fullPath, mtimeMs: stat.mtimeMs });
+            } catch (error) { if (error.code !== 'ENOENT') throw error; }
+        }
+        const selected = selectRecentSegments(segments, { now, retentionMs: 60_000 });
+        if (!selected.length) throw new Error('Pas encore assez de segments terminés. Réessaie dans quelques secondes.');
+        const stamp = new Date(now).toISOString().replace(/[:.]/g, '-');
+        const outputPath = path.join(this.outputDir, \`AR2-Replay-\${stamp}.mp4\`);
+        const manifestPath = path.join(this.workDir, \`export-\${stamp}.txt\`);
+        await this.fs.writeFile(manifestPath, buildConcatManifest(selected.map(segment => segment.path)), 'utf8');
+        try {
+            await runProcess(this.ffmpegPath, buildExportArgs({ manifestPath, outputPath }), { spawnProcess: this.spawnProcess });
+        } finally {
+            try { await this.fs.unlink(manifestPath); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+        }
+        return { path: outputPath, segments: selected.length, approximateSeconds: selected.length * this.segmentSeconds };
+    }
+
+    async stop() {
+        if (this.cleanupTimer) { clearInterval(this.cleanupTimer); this.cleanupTimer = null; }
+        const child = this.child;
+        if (!child) { this.stopping = false; return; }
+        this.stopping = true;
+        await new Promise(resolve => {
+            let settled = false;
+            const finish = () => { if (settled) return; settled = true; resolve(); };
+            child.once('close', finish);
+            try { child.kill(); } catch (_) { finish(); }
+            const fallback = setTimeout(finish, 3000);
+            if (fallback.unref) fallback.unref();
+        });
+        if (this.child === child) this.child = null;
+        this.stopping = false;
+    }
+}
+
+module.exports = {
+    resolveFfmpegPath, probeFfmpeg, buildCaptureArgs, selectRecentSegments,
+    buildConcatManifest, buildExportArgs, runProcess, InstantReplayController
+};
