@@ -161,3 +161,22 @@ test('la sonde refuse un FFmpeg sans capture audio WASAPI', async () => {
     assert.equal(result.available, false);
     assert.equal(result.reason, 'missing-wasapi');
 });
+
+test('les erreurs d’export incluent le diagnostic FFmpeg', async () => {
+    const { EventEmitter } = require('node:events');
+    const { runProcess } = require('./instant-replay');
+    await assert.rejects(
+        runProcess('ffmpeg.exe', [], {
+            spawnProcess: () => {
+                const child = new EventEmitter();
+                child.stderr = new EventEmitter();
+                setImmediate(() => {
+                    child.stderr.emit('data', Buffer.from('Encoder initialization failed'));
+                    child.emit('close', 1);
+                });
+                return child;
+            }
+        }),
+        /code 1 : Encoder initialization failed/
+    );
+});
