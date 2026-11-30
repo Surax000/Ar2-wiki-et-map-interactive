@@ -7,6 +7,7 @@ on:
       - main
       - feature/global-input-remapping
       - feature/instant-replay
+      - 'fix/**'
     paths:
       - 'crosshair-app/**'
       - '.github/workflows/build-crosshair.yml'
