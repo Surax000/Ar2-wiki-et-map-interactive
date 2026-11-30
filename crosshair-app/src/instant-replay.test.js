@@ -13,9 +13,9 @@ test('Instant Replay trouve le binaire empaqueté dans resources/native', () => 
         resourcesPath: 'C:/app/resources',
         appPath: 'C:/app',
         platform: 'win32',
-        existsSync: candidate => candidate === 'C:/app/resources/native/ffmpeg.exe'
+        existsSync: candidate => candidate.replace(/\\/g, '/') === 'C:/app/resources/native/ffmpeg.exe'
     });
-    assert.equal(result, 'C:/app/resources/native/ffmpeg.exe');
+    assert.equal(result && result.replace(/\\/g, '/'), 'C:/app/resources/native/ffmpeg.exe');
 });
 
 test('la sonde accepte seulement un FFmpeg avec ddagrab et h264_amf', async () => {
