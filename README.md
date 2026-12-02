@@ -15,7 +15,7 @@ L'onglet « Cosmétiques » liste les 481 cosmétiques documentés par le wiki (
 
 ## Données et fonctionnement hors ligne
 
-La révision et la date du snapshot du catalogue sont indiquées en bas du site et décrites dans [data-version.json](./data-version.json). Cette date décrit l'état du dépôt, pas une vérification officielle de chaque statistique. Les données principales du catalogue sont séparées de l'interface dans [site-data.js](./site-data.js); les scripts de cosmétiques, événements et accessoires restent dans leurs fichiers dédiés.
+Le site s’affiche sous le nom SRX WIKI, Ar2 (V50). La révision et la date du snapshot du catalogue sont indiquées en bas du site et décrites dans [data-version.json](./data-version.json). Cette date décrit l'état du dépôt, pas une vérification officielle de chaque statistique. Les données principales du catalogue sont séparées de l'interface dans [site-data.js](./site-data.js); les guides d’armes et d’accessoires, cosmétiques et événements utilisent leurs scripts dédiés.
 
 Le site peut être installé depuis un navigateur compatible. Après une première visite en ligne, le service worker conserve la page, les données et les ressources visitées pour les ouvrir hors ligne. Les images et ressources externes qui n'ont pas encore été chargées nécessitent toujours une connexion.
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Base de données communautaire Apocalypse Rising 2 : armes, objets, cosmétiques, carte interactive et comparateur.">
     <meta name="theme-color" content="#0f1115">
-    <title>Apocalypse Rising 2 - Base de Données & Comparateur d'Armes</title>
+    <title>SRX WIKI, Ar2 — Base de données Apocalypse Rising 2</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="pwa-icon.svg" type="image/svg+xml">
     <script>try { document.documentElement.setAttribute('data-theme', ({ classic: 1, nvg: 1, olive: 1, esport: 1 })[localStorage.getItem('ar2_theme')] ? localStorage.getItem('ar2_theme') : 'classic'); } catch (e) {}</script>
@@ -51,6 +51,7 @@
         html[data-theme=olive] h1, html[data-theme=olive] h2 { letter-spacing: .04em; }
         html[data-theme=esport] .rounded-2xl { border-radius: 12px; }
         body.map-mode #compare-bar { display: none !important; }
+        body.map-mode #empty-state { display: none !important; }
         .map-label { font: 700 10px 'JetBrains Mono', ui-monospace, monospace; paint-order: stroke; stroke: #0b0f14; stroke-width: 3px; pointer-events: none; }
         .map-label-town { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; }
         .map-island-label { font: 800 15px ui-sans-serif, system-ui; letter-spacing: .25em; opacity: .55; pointer-events: none; }
@@ -89,6 +90,7 @@
         /* Images des objets (wiki AR2) */
         .item-hero { position: relative; display: flex; align-items: center; justify-content: center; height: 112px; margin-bottom: 14px; border-radius: 14px; border: 1px solid rgb(var(--t-border) / .6); background: radial-gradient(ellipse at 50% 60%, rgb(var(--t-acc) / .10), transparent 70%), linear-gradient(180deg, rgb(var(--t-bg) / .35), rgb(var(--t-bg) / .85)); overflow: hidden; }
         .item-hero img { max-width: 88%; max-height: 92px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); transition: transform .25s ease; }
+        .weapon-guide-hero img { filter: brightness(1.65) contrast(1.12) drop-shadow(0 5px 8px rgba(0,0,0,.7)); }
         .group:hover .item-hero img { transform: scale(1.06); }
         .item-hero.lg { height: 150px; } .item-hero.lg img { max-height: 128px; }
         .item-hero.sm { height: 84px; margin-bottom: 10px; } .item-hero.sm img { max-height: 70px; }
@@ -185,7 +187,7 @@
                 </div>
                 <div>
                     <h1 class="text-xl font-extrabold tracking-wider text-white uppercase flex items-center gap-2 whitespace-nowrap">
-                        AR2 <span class="hidden sm:inline text-tactical-accent font-mono text-sm tracking-normal px-2 py-0.5 rounded bg-tactical-accent/10 border border-tactical-accent/30">ARMORY v47</span>
+                        SRX WIKI, Ar2 <span class="hidden sm:inline text-tactical-accent font-mono text-sm tracking-normal px-2 py-0.5 rounded bg-tactical-accent/10 border border-tactical-accent/30">V50</span>
                     </h1>
                     <p class="text-xs text-tactical-muted hidden sm:block xl:max-w-[16rem] leading-snug">Apocalypse Rising 2 - Base de Données Tactique & Comparateur</p>
                 </div>
@@ -796,6 +798,21 @@
             </div>
         </div>
 
+        <!-- ===== GUIDE DES ARMES ===== -->
+        <section id="weaponguide-section" class="hidden pb-10">
+            <div class="mb-4">
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">Guide des armes</h2>
+                <p class="text-xs text-tactical-muted mt-1 max-w-3xl">Catalogue détaillé des armes d'AR2 : caractéristiques, rareté, grades de loot et lieux où les chercher. Clique sur une arme pour ouvrir sa fiche complète.</p>
+            </div>
+            <div id="weapon-guide-root"></div>
+        </section>
+        <div id="weapon-guide-modal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm items-start justify-center p-3 md:p-8" role="dialog" aria-modal="true" aria-label="Détail de l'arme">
+            <div class="weapon-guide-modal-box relative w-full max-w-5xl max-h-full overflow-y-auto bg-tactical-card border border-tactical-border rounded-2xl p-5 md:p-6 shadow-2xl">
+                <button type="button" data-wg-close="1" class="absolute right-3 top-3 z-10 bg-tactical-card/90 w-9 h-9 rounded-lg border border-tactical-border text-tactical-muted hover:text-white hover:border-tactical-muted text-xl leading-none" aria-label="Fermer">&times;</button>
+                <div id="weapon-guide-modal-body"></div>
+            </div>
+        </div>
+
         <!-- ===== COSMÉTIQUES ===== -->
         <section id="cosmetiques-section" class="hidden pb-10">
             <div class="mb-4">
@@ -1399,6 +1416,7 @@
             { id: 'accessoires', label: "Accessoires d'Armes",    icon: 'eye',  color: '#22d3ee',
               subs: ['Optiques / Lunettes', 'Canon / Silencieux', 'Sous-Canon / Poignées & Lasers'] },
             { id: 'accguide',    label: 'Guide des accessoires',  icon: 'sight', color: '#22d3ee', subs: [] },
+            { id: 'weaponguide', label: 'Guide des armes',         icon: 'gun',   color: '#00ff88', subs: [] },
             { id: 'cosmetiques', label: 'Cosmétiques',  icon: 'shirt', color: '#e879f9', subs: [] },
             { id: 'skincreator', label: 'Skin Creator', icon: 'shirt', color: '#c084fc', subs: [] },
             { id: 'cles',        label: 'Clés',        icon: 'key', color: '#e5c07b', subs: [] },
@@ -1864,7 +1882,7 @@
         function renderMainTabs() {
             document.getElementById('main-tabs').innerHTML = GROUPS.map(g => {
                 const active = g.id === currentGroup;
-                const count = g.id === 'vehicules' ? VEHICLES_DATA.length : g.id === 'skincreator' ? 0 : g.id === 'cosmetiques' ? (window.AR2Cos ? AR2Cos.count() : 0) : g.id === 'accguide' ? (window.AR2Acc ? AR2Acc.count() : 0) : g.id === 'evenements' ? (window.AR2Events ? AR2Events.count() : 0) : g.id === 'balistique' ? (typeof balWeapons === 'function' ? balWeapons().length : 0) : g.id === 'boss' ? (typeof BOSS_DATA !== 'undefined' ? BOSS_DATA.length : 0) : g.id === 'survie' ? 8 : g.id === 'defi' ? (typeof DF_RULES !== 'undefined' ? DF_RULES.length : 0) : g.id === 'build' ? BACKPACKS_DATA.length : g.id === 'lootrun' ? (typeof LOOT_ROUTES !== 'undefined' ? LOOT_ROUTES.length : 0) : g.id === 'carte' ? (typeof MAP_COUNT !== 'undefined' ? MAP_COUNT : 0) + MAP_DATA.locations.filter(l => l.custom).length : g.id === 'lieux' ? MAP_DATA.locations.filter(l => l.custom).length : g.id === 'createur' ? ALL_ITEMS.filter(i => i.custom).length : g.id === 'finditem' ? ALL_ITEMS.length : g.id === 'crosshair' ? (window.AR2Crosshair ? Object.keys(window.AR2Crosshair.STYLES).length : 11) : ALL_ITEMS.filter(i => i.group === g.id).length;
+                const count = g.id === 'vehicules' ? VEHICLES_DATA.length : g.id === 'skincreator' ? 0 : g.id === 'cosmetiques' ? (window.AR2Cos ? AR2Cos.count() : 0) : g.id === 'accguide' ? (window.AR2Acc ? AR2Acc.count() : 0) : g.id === 'weaponguide' ? (window.AR2WeaponsGuide ? AR2WeaponsGuide.count() : WEAPONS_DATA.length) : g.id === 'evenements' ? (window.AR2Events ? AR2Events.count() : 0) : g.id === 'balistique' ? (typeof balWeapons === 'function' ? balWeapons().length : 0) : g.id === 'boss' ? (typeof BOSS_DATA !== 'undefined' ? BOSS_DATA.length : 0) : g.id === 'survie' ? 8 : g.id === 'defi' ? (typeof DF_RULES !== 'undefined' ? DF_RULES.length : 0) : g.id === 'build' ? BACKPACKS_DATA.length : g.id === 'lootrun' ? (typeof LOOT_ROUTES !== 'undefined' ? LOOT_ROUTES.length : 0) : g.id === 'carte' ? (typeof MAP_COUNT !== 'undefined' ? MAP_COUNT : 0) + MAP_DATA.locations.filter(l => l.custom).length : g.id === 'lieux' ? MAP_DATA.locations.filter(l => l.custom).length : g.id === 'createur' ? ALL_ITEMS.filter(i => i.custom).length : g.id === 'finditem' ? ALL_ITEMS.length : g.id === 'crosshair' ? (window.AR2Crosshair ? Object.keys(window.AR2Crosshair.STYLES).length : 11) : ALL_ITEMS.filter(i => i.group === g.id).length;
                 return `
                     <button type="button" data-group="${g.id}" aria-pressed="${active}" class="flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all ${
                         active ? 'bg-tactical-accent text-tactical-bg border-tactical-accent shadow-lg shadow-tactical-accent/10'
@@ -3236,10 +3254,10 @@
         function onGroupChange() {
             const isMap = currentGroup === 'carte', isCreator = currentGroup === 'createur', isFind = currentGroup === 'finditem', isXh = currentGroup === 'crosshair', isLieux = currentGroup === 'lieux';
             const isBuild = currentGroup === 'build', isRun = currentGroup === 'lootrun';
-            const isBal = currentGroup === 'balistique', isBoss = currentGroup === 'boss', isEv = currentGroup === 'evenements', isAcc = currentGroup === 'accguide', isCos = currentGroup === 'cosmetiques', isSkinCreator = currentGroup === 'skincreator';
+            const isBal = currentGroup === 'balistique', isBoss = currentGroup === 'boss', isEv = currentGroup === 'evenements', isAcc = currentGroup === 'accguide', isWeaponGuide = currentGroup === 'weaponguide', isCos = currentGroup === 'cosmetiques', isSkinCreator = currentGroup === 'skincreator';
             const isSv = currentGroup === 'survie', isDf = currentGroup === 'defi', isKeys = currentGroup === 'cles';
             const isVehicles = currentGroup === 'vehicules';
-            const special = isMap || isCreator || isFind || isXh || isLieux || isBuild || isRun || isBal || isBoss || isEv || isAcc || isCos || isSkinCreator || isSv || isDf || isKeys || isVehicles;
+            const special = isMap || isCreator || isFind || isXh || isLieux || isBuild || isRun || isBal || isBoss || isEv || isAcc || isWeaponGuide || isCos || isSkinCreator || isSv || isDf || isKeys || isVehicles;
             document.getElementById('survie-section').classList.toggle('hidden', !isSv);
             document.getElementById('defi-section').classList.toggle('hidden', !isDf);
             document.getElementById('cles-section').classList.toggle('hidden', !isKeys);
@@ -3264,6 +3282,8 @@
             if (isEv && typeof evRender === 'function') evRender();
             document.getElementById('accguide-section').classList.toggle('hidden', !isAcc);
             if (isAcc && typeof accRender === 'function') accRender();
+            document.getElementById('weaponguide-section').classList.toggle('hidden', !isWeaponGuide);
+            if (isWeaponGuide && window.AR2WeaponsGuide) AR2WeaponsGuide.render();
             document.getElementById('cosmetiques-section').classList.toggle('hidden', !isCos);
             document.getElementById('skincreator-section').classList.toggle('hidden', !isSkinCreator);
             if (isCos && typeof cosRender === 'function') cosRender();
@@ -6437,6 +6457,7 @@
     </script>
     <script src="events.js"></script>
     <script src="accessories.js"></script>
+    <script src="weapons-guide.js"></script>
     <script src="cosmetics.js"></script>
     <script src="crosshair-app/src/autocolor.js"></script>
     <script src="crosshair-app/src/aimtrainer.js"></script>

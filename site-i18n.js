@@ -2,7 +2,7 @@
   'use strict';
   const LANG_KEY='ar2-site-language', CACHE_KEY='ar2-site-i18n-v1';
   const ATTRS=['title','placeholder','aria-label','alt'];
-  const SKIP=new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','INPUT','SELECT','OPTION','CODE','PRE','SVG','PATH']);
+  const SKIP=new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','INPUT','SELECT','CODE','PRE','SVG','PATH']);
   const originals=new WeakMap(), applied=new WeakMap(), attrOriginals=new WeakMap(), attrApplied=new WeakMap();
   let lang='fr', generation=0, observer=null, queue=[], active=0, cache={};
   try { cache=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}')||{}; } catch (_) {}
