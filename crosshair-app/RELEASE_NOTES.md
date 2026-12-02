@@ -1,5 +1,12 @@
 # Notes de version
 
+## v1.95.9
+- Animations discrètes harmonisées entre le site AR2 et l'application, avec prise en charge du réglage système de réduction des animations.
+- Ajout du graphique radar pour comparer les modificateurs des accessoires.
+- Le comparateur accepte maintenant jusqu'à cinq objets du même type.
+- Retrait du bouton de comparaison des fiches du guide des armes; le comparateur du catalogue reste disponible.
+- Le simulateur de build du site propose les sacs à dos du wiki dans une galerie illustrée, avec filtres, statistiques et option pour masquer les noms des objets.
+
 ## v1.9.9
 - Réglages plus faciles à parcourir, avec un changement FR/EN dans l'application utilisant le même traducteur que le site.
 - Éditeur de raccourcis simplifié : capture dans une fenêtre dédiée, effacement, restauration des raccourcis par défaut et signalement des conflits.

@@ -83,6 +83,22 @@ test('every weapon image mapping points to a bundled local asset', () => {
     }
 });
 
+test('every backpack in the inventory catalog has a bundled image', () => {
+    const html = read('index.html');
+    const imageMapMatch = html.match(/const ITEM_IMG = (\{.*?\});\s*const ITEM_IMG_BASE/s);
+    assert.ok(imageMapMatch, 'item image map must be present');
+    const imageMap = JSON.parse(imageMapMatch[1]);
+
+    for (const backpack of dataContext.datasets.BACKPACKS_DATA) {
+        const image = imageMap[backpack.id];
+        assert.ok(image, `missing image mapping for ${backpack.id}`);
+        assert.ok(fs.existsSync(path.join(root, 'img', 'items', `${image[0]}.webp`)), `missing bundled image for ${backpack.id}`);
+        const dimensions = backpack.size.split('x').map(Number);
+        assert.deepEqual(Array.from(backpack.grid), dimensions, `grid dimensions should match the wiki for ${backpack.name}`);
+        assert.equal(backpack.slots, dimensions[0] * dimensions[1], `capacity should match the wiki for ${backpack.name}`);
+    }
+});
+
 test('keys guide lists every room key, special keycard, and utility key', () => {
     const context = { window: {} };
     vm.runInNewContext(read('keys-guide.js'), context);

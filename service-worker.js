@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v36-shared-themes';
+const CACHE_NAME = 'ar2-wiki-v39-backpack-builder';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
