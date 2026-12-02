@@ -4,6 +4,29 @@ Toutes les images de ce dossier viennent du [wiki Apocalypse Rising (Fandom)](ht
 Elles sont sous licence [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/), comme le contenu du wiki.
 Elles ont été recadrées et converties en WebP (256×160 max).
 
+## Images du guide « Clefs »
+
+Les visuels ci-dessous sont affichés depuis le CDN du wiki (ils ne sont pas copiés dans ce dépôt). Ils sont liés à leur page de fichier pour conserver l’attribution.
+
+| Entrée | Fichier source |
+|---|---|
+| Arcade Basement Room Key | [Arcade Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Arcade_Key.webp) |
+| Bountyfields Key | [Bountyfields Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Bountyfields_Key.webp) |
+| Soviet Cave Safe Key | [Cave Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Cave_Key.webp) |
+| Costume Trunk Key | [Costume Trunk Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Costume_Trunk_Key.webp) |
+| Ashland Hospital Keycard | [Hospital Keycard.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Hospital_Keycard.webp) |
+| Hustler’s Car Trunk Key | [Hustler Trunk Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Hustler_Trunk_Key.webp) |
+| JROTC Camp Basement Key | [JROTC Basement Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:JROTC_Basement_Key.webp) |
+| MagTac Key | [MagTac Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:MagTac_Key.webp) |
+| Soviet Mansion Comms Room Key | [Mansion Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Mansion_Key.webp) |
+| Militia Commander Quarters Key | [Militia Commander Quarters Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Militia_Commander_Quarters_Key.webp) |
+| Militia Commander Safe Key | [Militia Safe Key.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:Militia_Safe_Key.webp) |
+| Military Airfield Armory Keycard | [NAS Armory Keycard.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:NAS_Armory_Keycard.webp) |
+| Military Airfield Garage Keycard | [NAS Garage Keycard.webp](https://roblox-apocalypse-rising.fandom.com/wiki/File:NAS_Garage_Keycard.webp) |
+| Trinity Laboratory Access Keycard | [Trinity Keycard.png](https://roblox-apocalypse-rising.fandom.com/wiki/File:Trinity_Keycard.png) |
+
+Le wiki utilise encore son image de remplacement pour la Bank Deposit Box Key et la General Store Shed Key. Il ne présente pas d’image pour le Lockpick ni la Handcuff Key; le guide indique ces absences plutôt que de leur attribuer un faux visuel.
+
 | Fichier | Source |
 |---|---|
 | c4 et explosifs placés | [C4 (AR2)](https://roblox-apocalypse-rising.fandom.com/wiki/C4_(AR2)), [Anti-Personnel Mine](https://roblox-apocalypse-rising.fandom.com/wiki/Anti-Personnel_Mine), [Anti-Vehicle Mine](https://roblox-apocalypse-rising.fandom.com/wiki/Anti-Vehicle_Mine), [PSS-12 Mine Detector](https://roblox-apocalypse-rising.fandom.com/wiki/PSS-12_Mine_Detector), [Grenade](https://roblox-apocalypse-rising.fandom.com/wiki/Grenade) |
