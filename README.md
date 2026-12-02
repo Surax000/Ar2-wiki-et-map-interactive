@@ -13,6 +13,8 @@ L'onglet « Guide des accessoires » réunit les 24 accessoires : effets, rétic
 
 L'onglet « Clefs » répertorie les clefs de salles verrouillées, keycards spéciales et outils utilitaires d'après les sources communautaires citées sur les fiches. Les localisations et contenus peuvent changer et ne sont pas des garanties de butin.
 
+La carte de Kin Flats inclut des repères communautaires pour le bunker, les toits d'Union Square, l'arrière-boutique d'armurerie et les spawns rapportés de la Trinity keycard, ainsi que deux itinéraires Loot Run. Les points non confirmés sont signalés comme approximatifs. Les événements répertoriés sur Halsey/Beta restent sur cette carte; l'Obsidian Room est placée à Salem (Faris), conformément au wiki.
+
 L'onglet « Cosmétiques » liste les 481 cosmétiques documentés par le wiki (vêtements, chapeaux, masques, ceintures, tenues rares, cosmétiques d'événement et packs Robux) avec leurs lieux, les infectés qui les lâchent, leurs couleurs et une rareté estimée (images dans [img/cosmetics/CREDITS.md](img/cosmetics/CREDITS.md)). Les fiches sont aussi accessibles depuis Find Item, la recherche instantanée et un filtre dédié de la carte. Tu peux ajouter les cosmétiques à ta liste de loot, les marquer comme trouvés et les conserver dans ta sauvegarde. Les pourcentages sont des estimations : le jeu ne publie aucun taux officiel.
 
 ## Données et fonctionnement hors ligne

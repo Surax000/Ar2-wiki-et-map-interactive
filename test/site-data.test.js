@@ -111,6 +111,42 @@ test('keys guide lists every room key, special keycard, and utility key', () => 
     assert.ok(keys.some(entry => entry.image), 'expected wiki key images');
 });
 
+test('Kin map includes reported hidden locations and source-corrected landmarks', () => {
+    const html = read('index.html');
+    const kinMatch = html.match(/const KF_EXTRA_POINTS = (\[[\s\S]*?\]);/);
+    assert.ok(kinMatch, 'Kin hidden locations must be defined');
+    const kinPoints = vm.runInNewContext(kinMatch[1]);
+    const kinById = new Map(kinPoints.map(point => [point.uid, point]));
+
+    for (const id of ['kf-kin-bunker', 'kf-kin-rooftops', 'kf-kin-armory-backroom', 'kf-kin-central-tower']) {
+        assert.ok(kinById.has(id), `missing Kin map point: ${id}`);
+        assert.equal(kinById.get(id).world, 'kf');
+        assert.equal(kinById.get(id).approx, true);
+    }
+        assert.match(html, /Commissariat de Kin North \(C4\)/);
+        assert.match(html, /crypte est.*pas confirmés pour la carte Reimagined/);
+        assert.match(html, /spawn de Trinity Laboratory Access Keycard sur le comptoir/);
+
+    const bunker = kinById.get('kf-kin-bunker');
+    const gridColumn = 'ABCDEF'[Math.floor(bunker.x / (1045 / 6))];
+    const gridRow = Math.floor(bunker.y / (1045 / 6)) + 1;
+    assert.equal(`${gridColumn}${gridRow}`, 'C4');
+
+    const mapDataMatch = html.match(/const MAP_DATA = (\{[^\r\n]+\});/);
+    assert.ok(mapDataMatch, 'base map data must be present');
+    const obsidianMatches = JSON.parse(mapDataMatch[1]).locations.filter(point => point.uid === 'l41');
+    assert.equal(obsidianMatches.length, 1, 'Obsidian Room should not be duplicated');
+    assert.match(html, /const OBSIDIAN_ROOM_DESC = .*Pink Laser.*M1911 F\/A/);
+    assert.match(html, /MAP_DATA\.locations\.find\(l => l\.uid === 'l41'\)\.desc = OBSIDIAN_ROOM_DESC/);
+
+    const runsMatch = html.match(/const KF_RUNS = (\[[\s\S]*?\]);/);
+    assert.ok(runsMatch, 'Kin Loot Run presets must be defined');
+    const routes = vm.runInNewContext(runsMatch[1]);
+    assert.ok(routes.some(route => route.id === 'kf-run-west-food' && route.steps.join(',') === 'kf-kin,kf-pitts,kf-yale'));
+    assert.ok(routes.some(route => route.id === 'kf-run-kin-hidden' && route.steps.includes('kf-kin-bunker')));
+    assert.match(html, /pas confirmés sur Kin Reimagined/);
+});
+
 test('embedded Windows index contains the same placed explosives', () => {
     const index = JSON.parse(read('crosshair-app/src/ar2-index.json'));
     const embedded = index.items.filter(item => item.type === 'explosive');
