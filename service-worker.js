@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v26-bilingual-site';
+const CACHE_NAME = 'ar2-wiki-v30-weapon-guide-i18n';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
@@ -17,6 +17,7 @@ const PRECACHE_URLS = [
     './roblox-r6/source/roblox-r6-rigged/textures/Head1_diff.png',
     './events.js',
     './accessories.js',
+    './weapons-guide.js',
     './cosmetics.js',
     './crosshair-app/src/autocolor.js',
     './crosshair-app/src/aimtrainer.js',

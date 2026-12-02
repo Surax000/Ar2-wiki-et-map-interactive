@@ -70,6 +70,19 @@ test('fragmentation grenade images use the bundled local assets', () => {
     }
 });
 
+test('every weapon image mapping points to a bundled local asset', () => {
+    const html = read('index.html');
+    const imageMapMatch = html.match(/const ITEM_IMG = (\{.*?\});\s*const ITEM_IMG_BASE/s);
+    assert.ok(imageMapMatch, 'weapon image map must be present');
+    const imageMap = JSON.parse(imageMapMatch[1]);
+
+    for (const weapon of dataContext.datasets.WEAPONS_DATA) {
+        const image = imageMap[weapon.id];
+        assert.ok(image, `missing image mapping for ${weapon.id}`);
+        assert.ok(fs.existsSync(path.join(root, 'img', 'items', `${image[0]}.webp`)), `missing image asset for ${weapon.id}`);
+    }
+});
+
 test('embedded Windows index contains the same placed explosives', () => {
     const index = JSON.parse(read('crosshair-app/src/ar2-index.json'));
     const embedded = index.items.filter(item => item.type === 'explosive');
