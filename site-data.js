@@ -192,6 +192,53 @@ const ATTACHMENTS_DATA = [
 // estimated: true = capacité non confirmée officiellement
 // ============================================================
 const B = (o) => ({ category: 'Sacs à Dos', type: 'backpack', iconType: 'backpack', estimated: false, ...o });
+const BACKPACK_CAPACITY = {
+    'schoolbag': 16,
+    'drawstring': 24,
+    'briefcase': 24,
+    'knapsack': 24,
+    'large-schoolbag': 24,
+    'college-pack': 32,
+    'daypack': 32,
+    'commercial-parachute': 40,
+    'rifle-bag': 40,
+    'rucksack-civ': 40,
+    'us-recon': 40,
+    'vintage-us-army': 40,
+    'vintage-soviet': 40,
+    'utility-safety': 40,
+    'guide-pack': 48,
+    'guitar-case': 48,
+    'hiking-pack': 48,
+    'military-rucksack': 48,
+    'military-parachute': 48,
+    'weaved-basket': 48,
+    'radio-pack': 48,
+    'duffel-bag': 56,
+    'rucksack': 56,
+    'heavy-us-recon': 56,
+    'heavy-us-rucksack': 56,
+    'duffel': 56,
+    'us-seabag': 56,
+    'canvas-duffel': 56,
+    'hard-suitcase': 56,
+    'soft-suitcase': 56,
+    'garbage-bag': 40,
+    'pirate-rucksack': 40,
+    'tan-us-recon': 40,
+    'soviet-assault': 40,
+    'tan-us-rucksack': 48,
+    'tan-mil-parachute': 48,
+    'golden-duffel': 56,
+    'magenta-duffel': 56,
+    'spec-ops': 56,
+    'maroon-duffel': 56,
+    'tan-us-duffel': 56,
+    'tan-heavy-rucksack': 56,
+    'white-duffel': 56,
+    'heavy-survey': 56,
+    'kolobok': 56
+};
 const BACKPACKS_DATA = [
     {"category": "Sacs à Dos", "type": "backpack", "iconType": "backpack", "estimated": false, "id": "schoolbag", "name": "Schoolbag", "grid": [3, 3], "size": "3x3", "slots": 9, "rarity": "Commun", "loot": "Écoles, maisons", "description": "Cartable de base, le plus petit sac du jeu. Grille 3x3 = 9 cases."},
     {"category": "Sacs à Dos", "type": "backpack", "iconType": "backpack", "estimated": false, "id": "drawstring", "name": "Drawstring Bag", "grid": [3, 3], "size": "3x3", "slots": 9, "rarity": "Commun", "loot": "Maisons, écoles, certains infectés", "description": "Sac à cordon très courant, parfait pour démarrer. Grille 3x3 = 9 cases."},
@@ -239,9 +286,16 @@ const BACKPACKS_DATA = [
     {"category": "Sacs à Dos", "type": "backpack", "iconType": "backpack", "estimated": false, "id": "heavy-survey", "name": "Heavy Survey Backpack", "grid": [5, 4], "size": "4x5", "slots": 20, "rarity": "Très rare", "loot": "Lâché par les infectés Hazmat", "description": "Sac lourd d'expédition. Grille 4x5 = 20 cases."},
     {"category": "Sacs à Dos", "type": "backpack", "iconType": "backpack", "estimated": false, "id": "kolobok", "name": "Heavy Soviet Kolobok Backpack", "grid": [5, 4], "size": "4x5", "slots": 20, "rarity": "Très rare", "loot": "Rarement dans les caisses soviétiques (zones soviétiques)", "description": "Sac soviétique lourd, 20 cases. Grille 4x5 = 20 cases."}
 ].map(bag => {
-    // Older entries stored the longest side first; the wiki lists width × height.
-    const dimensions = /^(\d+)\s*x\s*(\d+)$/i.exec(bag.size || '');
-    return dimensions ? { ...bag, grid: [+dimensions[1], +dimensions[2]] } : bag;
+    // The wiki's Inventory Size is the bag's footprint; storage is laid out in 8-column rows.
+    const capacity = BACKPACK_CAPACITY[bag.id];
+    if (!Number.isInteger(capacity)) throw new Error(`Missing wiki capacity for ${bag.id}`);
+    if (capacity % 8 !== 0) throw new Error(`Backpack capacity must fit the 8-column grid: ${bag.id}`);
+    const rows = capacity / 8;
+    const description = bag.description.replace(
+        /(?:,\s*\d+ cases\.)?\s*Grille \d+x\d+ = \d+ cases\./,
+        ` Capacité ${capacity} cases · rangement 8x${rows} · taille d'inventaire ${bag.size}.`
+    );
+    return { ...bag, capacity, grid: [8, rows], slots: capacity, description };
 });
 
 // ============================================================

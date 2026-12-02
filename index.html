@@ -755,18 +755,21 @@
                         <div class="min-w-0">
                             <div class="text-[10px] font-extrabold uppercase tracking-[.18em] text-tactical-accent">Arsenal de rangement</div>
                             <h3 id="bd-bag-dialog-title" class="mt-1 text-xl font-extrabold text-white sm:text-2xl">Choisir un sac à dos</h3>
-                            <p id="bd-bag-dialog-description" class="mt-1 text-xs text-tactical-muted">Compare les images, la capacité, la grille, la rareté et les lieux de loot des sacs répertoriés.</p>
+                            <p id="bd-bag-dialog-description" class="mt-1 text-xs text-tactical-muted">Le wiki distingue la capacité de rangement (ex. 32 cases) de la taille de l'objet sac (ex. 3x4). La grille répartit les cases en 8 colonnes.</p>
                         </div>
                         <button type="button" data-bd-bag-close aria-label="Fermer le catalogue des sacs" class="shrink-0 rounded-lg border border-tactical-border px-3 py-2 text-sm font-bold text-tactical-muted transition hover:border-tactical-accent hover:text-white">✕</button>
                     </div>
                     <div class="space-y-3 border-b border-tactical-border px-4 py-3 sm:px-6">
                         <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_180px_180px]">
-                            <input id="bd-bag-search" type="search" aria-label="Rechercher un sac par nom, rareté ou lieu" placeholder="Rechercher un sac, une rareté, un lieu…" class="min-w-0 rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-tactical-muted focus:border-tactical-accent">
+                            <input id="bd-bag-search" type="search" aria-label="Rechercher un sac par nom, capacité, rareté ou lieu" placeholder="Rechercher un sac, une capacité, une rareté, un lieu…" class="min-w-0 rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-tactical-muted focus:border-tactical-accent">
                             <select id="bd-bag-capacity" aria-label="Filtrer les sacs par capacité" class="rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2.5 text-xs text-white outline-none focus:border-tactical-accent">
                                 <option value="all">Toutes les capacités</option>
-                                <option value="small">Petits sacs · 9–12 cases</option>
-                                <option value="medium">Sacs moyens · 15–16 cases</option>
-                                <option value="large">Grands sacs · 18–20 cases</option>
+                                <option value="16">Capacité · 16 cases</option>
+                                <option value="24">Capacité · 24 cases</option>
+                                <option value="32">Capacité · 32 cases</option>
+                                <option value="40">Capacité · 40 cases</option>
+                                <option value="48">Capacité · 48 cases</option>
+                                <option value="56">Capacité · 56 cases</option>
                             </select>
                             <select id="bd-bag-sort" aria-label="Trier les sacs" class="rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2.5 text-xs text-white outline-none focus:border-tactical-accent">
                                 <option value="capacity-desc">Trier : capacité max</option>
@@ -778,7 +781,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                             <span id="bd-bag-results" class="font-bold text-white" aria-live="polite"></span>
                             <span class="text-tactical-muted">Les armes équipées restent dans leurs emplacements dédiés.</span>
-                            <a class="font-semibold text-tactical-accent hover:underline" href="https://roblox-apocalypse-rising.fandom.com/wiki/Backpacks_(Apocalypse_Rising_2)" target="_blank" rel="noopener noreferrer">Source des dimensions ↗</a>
+                            <a class="font-semibold text-tactical-accent hover:underline" href="https://roblox-apocalypse-rising.fandom.com/wiki/Backpacks_(Apocalypse_Rising_2)" target="_blank" rel="noopener noreferrer">Source des capacités et tailles ↗</a>
                         </div>
                     </div>
                     <div id="bd-bag-grid" class="grid flex-1 auto-rows-max grid-cols-1 content-start gap-3 overflow-y-auto p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3"></div>
@@ -1350,7 +1353,7 @@
                     </p>
                     <p class="text-tactical-muted mb-4 text-xs">
                         Accessoires : modificateurs de <strong class="text-white">-3 à +3</strong> (vitesse de visée, contrôle du recul, précision à la hanche).
-                        Sacs : grille réelle du jeu (ex. 4x5 = 20 cases), d'après le wiki AR2. Armes, soins et nourriture : taille d'inventaire réelle (ex. 2x6). Nourriture : gain d'énergie et d'hydratation (valeurs négatives = vous fait perdre).
+                        Sacs : le wiki indique une capacité totale (ex. 32 cases) et la taille d'inventaire de l'objet sac (ex. 3x4), deux mesures différentes. Le simulateur répartit la capacité sur une grille de 8 colonnes. Armes, soins et nourriture : taille d'inventaire réelle (ex. 2x6). Nourriture : gain d'énergie et d'hydratation (valeurs négatives = vous fait perdre).
                         Le comparateur n'accepte que des objets du même type.
                     </p>
                     <div id="help-category-legend" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><!-- Injected via JS --></div>
@@ -1543,7 +1546,7 @@
             { id: 'cles',        label: 'Clefs',       icon: 'key', color: '#e5c07b', subs: [] },
             { id: 'vehicules',   label: 'Véhicules',   icon: 'car', color: '#60a5fa', subs: [] },
             { id: 'sacs',        label: 'Sacs à Dos (Backpacks)', icon: 'box',  color: '#fbbf24',
-              subs: ['Petits sacs (9-12 cases)', 'Sacs moyens (15-16 cases)', 'Grands sacs (18-20 cases)'] },
+              subs: ['Petites capacités (16-24 cases)', 'Capacités moyennes (32-40 cases)', 'Grandes capacités (48-56 cases)'] },
             { id: 'nourriture',  label: 'Nourriture & Survie',    icon: 'warn', color: '#fb923c',
               subs: ['Nourriture', 'Boissons', 'Items de Soin', 'Survie'] },
             { id: 'build',       label: 'Build / Sac à dos',      icon: 'bag',  color: '#fbbf24', subs: [] },
@@ -1565,9 +1568,9 @@
             'Optiques / Lunettes':            { color: '#22d3ee' },
             'Canon / Silencieux':             { color: '#38bdf8' },
             'Sous-Canon / Poignées & Lasers': { color: '#67e8f9' },
-            'Petits sacs (9-12 cases)':       { color: '#fde68a' },
-            'Sacs moyens (15-16 cases)':      { color: '#fbbf24' },
-            'Grands sacs (18-20 cases)':               { color: '#d97706' },
+            'Petites capacités (16-24 cases)': { color: '#fde68a' },
+            'Capacités moyennes (32-40 cases)': { color: '#fbbf24' },
+            'Grandes capacités (48-56 cases)': { color: '#d97706' },
             'Nourriture':                     { color: '#fb923c' },
             'Boissons':                       { color: '#60a5fa' },
             'Survie':                         { color: '#a3a3a3' },
@@ -1665,7 +1668,7 @@
                 item.sub = item.slot === 'Optique' ? 'Optiques / Lunettes' : (item.slot === 'Canon' ? 'Canon / Silencieux' : 'Sous-Canon / Poignées & Lasers');
             } else if (item.type === 'backpack') {
                 item.group = 'sacs';
-                item.sub = item.slots <= 12 ? 'Petits sacs (9-12 cases)' : (item.slots <= 16 ? 'Sacs moyens (15-16 cases)' : 'Grands sacs (18-20 cases)');
+                item.sub = item.capacity <= 24 ? 'Petites capacités (16-24 cases)' : (item.capacity <= 40 ? 'Capacités moyennes (32-40 cases)' : 'Grandes capacités (48-56 cases)');
                 if (!LOOT_OVERRIDES[item.id] && !item.loot) item.loot = 'Maisons, écoles, supermarchés';
             } else if (item.type === 'food') {
                 item.group = 'nourriture';
@@ -1935,12 +1938,13 @@
             backpack: {
                 subtitle: () => 'Sac à dos', hover: 'amber-400',
                 card: (i) => [
-                    ['Capacité', `<span class="text-amber-400">${i.slots} cases</span>`],
-                    ['Grille', i.size]
+                    ['Capacité', `<span class="text-amber-400">${i.capacity} cases</span>`],
+                    ['Rangement', `${i.grid[0]}x${i.grid[1]} (${i.slots} cases)`]
                 ],
                 bars: (i, all) => [
-                    statBar('Capacité', i.slots + ' cases', (i.slots / 20) * 100, i.slots === Math.max(...all.map(x => x.slots))),
-                    rowKV('Grille', i.size),
+                    statBar('Capacité de rangement', i.capacity + ' cases', (i.capacity / 56) * 100, i.capacity === Math.max(...all.map(x => x.capacity))),
+                    rowKV('Grille de rangement', `${i.grid[0]}x${i.grid[1]}`),
+                    rowKV("Taille de l'objet sac (wiki)", i.size),
                     rowKV('Source', 'Wiki AR2 (Backpacks)')
                 ]
             },
@@ -4967,7 +4971,7 @@
                         <span class="block truncate text-sm font-extrabold text-white">${crEsc(bdPlain(b.name))}</span>
                         <span class="mt-1 flex flex-wrap items-center gap-1.5">
                             <span class="rounded-md border px-1.5 py-0.5 text-[9px] font-bold uppercase" style="color:${color};border-color:${color}66;background:${color}14">${crEsc(b.rarity)}</span>
-                            <span class="text-[10px] font-mono text-tactical-muted">${b.slots} cases · ${crEsc(b.size)}</span>
+                            <span class="text-[10px] font-mono text-tactical-muted">${b.capacity} cases · grille ${b.grid[0]}x${b.grid[1]}</span>
                         </span>
                     </span>
                 </span>`;
@@ -4984,14 +4988,12 @@
             const sort = document.getElementById('bd-bag-sort').value;
             const rarityOrder = { 'Très rare': 4, 'Rare': 3, 'Peu commun': 2, 'Commun': 1 };
             const bags = BACKPACKS_DATA.filter(b => {
-                if (capacity === 'small' && b.slots > 12) return false;
-                if (capacity === 'medium' && (b.slots <= 12 || b.slots > 16)) return false;
-                if (capacity === 'large' && b.slots < 18) return false;
-                return !query || bdSearchText([b.name, b.rarity, b.size, b.loot, b.description].join(' ')).includes(query);
+                if (capacity !== 'all' && b.capacity !== Number(capacity)) return false;
+                return !query || bdSearchText([b.name, b.capacity, b.rarity, b.size, b.loot, b.description].join(' ')).includes(query);
             }).slice().sort((a, b) => {
                 if (sort === 'name-asc') return bdPlain(a.name).localeCompare(bdPlain(b.name), 'fr', { sensitivity: 'base' });
-                if (sort === 'rarity-desc') return (rarityOrder[b.rarity] || 0) - (rarityOrder[a.rarity] || 0) || b.slots - a.slots;
-                return (sort === 'capacity-asc' ? a.slots - b.slots : b.slots - a.slots) || bdPlain(a.name).localeCompare(bdPlain(b.name), 'fr', { sensitivity: 'base' });
+                if (sort === 'rarity-desc') return (rarityOrder[b.rarity] || 0) - (rarityOrder[a.rarity] || 0) || b.capacity - a.capacity;
+                return (sort === 'capacity-asc' ? a.capacity - b.capacity : b.capacity - a.capacity) || bdPlain(a.name).localeCompare(bdPlain(b.name), 'fr', { sensitivity: 'base' });
             });
             document.getElementById('bd-bag-results').textContent = `${bags.length} / ${BACKPACKS_DATA.length} sacs`;
             document.getElementById('bd-bag-grid').innerHTML = bags.length ? bags.map(b => {
@@ -5008,13 +5010,14 @@
                         <div class="mt-2 grid grid-cols-2 gap-2">
                             <div class="rounded-lg border border-tactical-border/80 bg-tactical-bg/70 px-2 py-1.5">
                                 <span class="block text-[8px] font-bold uppercase tracking-wider text-tactical-muted">Capacité</span>
-                                <span class="font-mono text-xs font-extrabold text-tactical-accent">${b.slots} cases</span>
+                                <span class="font-mono text-xs font-extrabold text-tactical-accent">${b.capacity} cases</span>
                             </div>
                             <div class="rounded-lg border border-tactical-border/80 bg-tactical-bg/70 px-2 py-1.5">
-                                <span class="block text-[8px] font-bold uppercase tracking-wider text-tactical-muted">Grille</span>
-                                <span class="font-mono text-xs font-extrabold text-white">${crEsc(b.size)}</span>
+                                <span class="block text-[8px] font-bold uppercase tracking-wider text-tactical-muted">Grille rangement</span>
+                                <span class="font-mono text-xs font-extrabold text-white">${b.grid[0]}x${b.grid[1]}</span>
                             </div>
                         </div>
+                        <p class="mt-2 text-[10px] text-tactical-muted">Taille de l'objet sac (wiki) : ${crEsc(b.size)}</p>
                         <p class="mt-2 text-[10px] leading-relaxed text-gray-300"><span class="font-bold text-tactical-muted">Loot :</span> ${crEsc(bdPlain(b.loot || 'Lieu non confirmé'))}</p>
                         <p class="mt-1 min-h-8 text-[10px] leading-relaxed text-tactical-muted">${crEsc(bdPlain(b.description || 'Aucune description disponible.'))}</p>
                         <button type="button" data-bd-bag-select="${crEsc(b.id)}" aria-pressed="${selected}" class="mt-3 w-full rounded-lg border px-3 py-2 text-[10px] font-extrabold uppercase tracking-wide transition ${selected ? 'border-tactical-accent/60 bg-tactical-accent/10 text-tactical-accent hover:bg-tactical-accent/15' : 'border-tactical-border bg-tactical-bg text-white hover:border-tactical-accent hover:text-tactical-accent'}">
@@ -5053,7 +5056,7 @@
                 bd.bag = bag.id;
                 const lost = bdRepack(true);
                 bdRender();
-                bdMsg(lost ? `${lost} objet(s) ne rentraient plus dans ${bdPlain(bag.name)} et ont été retirés.` : `${bdPlain(bag.name)} équipé · ${bag.slots} cases.`, !lost);
+                bdMsg(lost ? `${lost} objet(s) ne rentraient plus dans ${bdPlain(bag.name)} et ont été retirés.` : `${bdPlain(bag.name)} équipé · ${bag.capacity} cases (${bag.grid[0]}x${bag.grid[1]}).`, !lost);
             }
             bdCloseBagPicker();
         }
@@ -5094,7 +5097,7 @@
         function bdRenderGrid() {
             const [C, Rr] = bdDims();
             const b = BACKPACKS_DATA.find(x => x.id === bd.bag) || BACKPACKS_DATA[0];
-            document.getElementById('bd-bag-title').innerHTML = `${bdPlain(b.name)} <span class="text-tactical-muted font-mono text-xs">${b.slots} cases • grille ${b.size}</span>`;
+            document.getElementById('bd-bag-title').innerHTML = `${bdPlain(b.name)} <span class="text-tactical-muted font-mono text-xs">${b.capacity} cases • ${b.grid[0]}x${b.grid[1]}</span>`;
             const g = document.getElementById('bd-grid');
             g.style.width = C * BD_CELL + 'px'; g.style.height = Rr * BD_CELL + 'px';
             let cells = '';
@@ -7219,7 +7222,7 @@
             HEAL_ITEMS_DATA.forEach(h => items.push({ id: h.id, name: plain(h.name), type: 'heal', cat: h.category, heal: +h.healAmount || 0, use: +h.useTime || 0, slows: !!h.slows, temp: +h.tempHealth || 0,
                 size: h.size, rarity: h.rarity, effect: plain(h.effect), desc: cut(h.description, 180), spawn: spawnsOf(h) }));
             FOOD_DATA.forEach(f => items.push({ id: f.id, name: plain(f.name), type: 'food', cat: f.kind || f.category, energy: +f.energy || 0, hydration: +f.hydration || 0, size: f.size, rarity: f.rarity, desc: cut(f.description, 160), spawn: spawnsOf(f) }));
-            BACKPACKS_DATA.forEach(b => items.push({ id: b.id, name: plain(b.name), type: 'backpack', cat: 'Sac à dos', grid: b.grid, slots: +b.slots || 0, size: b.size, rarity: b.rarity, desc: cut(b.description, 160), loot: cut(b.loot, 120), spawn: spawnsOf(b) }));
+            BACKPACKS_DATA.forEach(b => items.push({ id: b.id, name: plain(b.name), type: 'backpack', cat: 'Sac à dos', grid: b.grid, slots: +b.slots || 0, capacity: +b.capacity || 0, size: b.size, rarity: b.rarity, desc: cut(b.description, 160), loot: cut(b.loot, 120), spawn: spawnsOf(b) }));
             if (window.AR2Cos) AR2Cos.DATA.forEach(c => {
                 const item = fiFindItem(`cosmetic:${c.id}`);
                 if (!item) return;
