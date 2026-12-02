@@ -55,13 +55,14 @@
 
     // Contenants où l'on trouve des accessoires
     const CONTAINERS = [
-        ['sp-12', 'Mallette jaune (Equipment Case)', "Contient toujours un accessoire. C'est le contenant le plus courant."],
-        ['sp-42', 'Coffre à cadenas (Lock Box)', "Souvent caché derrière ou sous un coffre-fort."],
-        ['sp-47', 'Petite boîte à outils', "Peut contenir un silencieux filtre à huile ou une lunette."],
-        ['sp-9',  'Sur ou dans un coffre-fort', "Regarde toujours sur le dessus des coffres-forts."],
-        ['sp-86', "Sur une caisse d'armes verte", "Les Military Shipping Crates ont parfois un accessoire posé dessus."],
-        ['sp-87', 'Lâché par un infecté', "Certains infectés uniques lâchent un accessoire en mourant."]
+        { img: 'sp-12', name: 'Mallette jaune (Equipment Case)', detail: 'Contenant courant associé aux accessoires; le contenu exact varie selon le spawn.', tags: ['Accessoires', 'Civil / mixte'] },
+        { img: 'sp-42', name: 'Coffre à cadenas (Lock Box)', detail: 'Peut apparaître près ou derrière un coffre-fort et contenir du butin, dont des accessoires.', tags: ['Accessoires', 'Coffre'] },
+        { img: 'sp-47', name: 'Petite boîte à outils', detail: 'Certains spawns peuvent contenir un filtre à huile ou une lunette.', tags: ['Artisanal', 'Accessoires'] },
+        { img: 'sp-9', name: 'Sur ou dans un coffre-fort', detail: 'Vérifie le dessus du coffre et les points de spawn proches.', tags: ['Spawn au sol', 'Accessoires'] },
+        { img: 'sp-86', name: "Sur une caisse d'armes verte", detail: 'Les caisses militaires peuvent avoir un accessoire posé au-dessus.', tags: ['Militaire', 'Spawn au sol'] },
+        { img: 'sp-87', name: 'Lâché par un infecté', detail: 'Certains infectés uniques rapportent des accessoires spécifiques.', tags: ['Infectés', 'Spécial'] }
     ];
+    let containerQuery = '';
 
     // 120 spawns documentés (carte du wiki). Coordonnées converties dans le repère de la carte du site.
     // g = grade, t = description, n = lieu le plus proche, i = accessoires possibles, img = photo du spawn
@@ -296,10 +297,17 @@
                 <button type="button" data-acc-mapg="${g}" class="mt-3 xh-btn !py-1 !px-2 !text-[10px]">Voir sur la carte des spawns</button>
             </div>`; }).join('')}</div>`;
     }
+    function containerCards() {
+        const q = containerQuery.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const list = CONTAINERS.filter(item => `${item.name} ${item.detail} ${item.tags.join(' ')}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(q));
+        return list.length ? list.map(item => `<article class="bg-tactical-card border border-tactical-border rounded-2xl overflow-hidden">
+            ${imgOk(item.img) ? `<img src="${IMG}${item.img}.webp" alt="${esc(item.name)}" loading="lazy" class="w-full aspect-[4/3] object-cover">` : ''}
+            <div class="p-3"><b class="text-white text-[13px] leading-tight block">${esc(item.name)}</b><p class="text-[11px] text-white/70 mt-1">${esc(item.detail)}</p><div class="mt-2 flex flex-wrap gap-1">${item.tags.map(tag => `<span class="rounded-md border border-tactical-border px-1.5 py-0.5 text-[9px] font-bold text-tactical-muted">${esc(tag)}</span>`).join('')}</div></div></article>`).join('') : '<p class="col-span-full rounded-xl border border-dashed border-tactical-border p-4 text-xs text-tactical-muted">Aucun contenant ne correspond à cette recherche.</p>';
+    }
     function containersBlock() {
-        return `<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">${CONTAINERS.map(([img, t, d]) => `<div class="bg-tactical-card border border-tactical-border rounded-2xl overflow-hidden">
-            ${imgOk(img) ? `<img src="${IMG}${img}.webp" alt="${esc(t)}" loading="lazy" class="w-full aspect-[4/3] object-cover">` : ''}
-            <div class="p-3"><b class="text-white text-[13px] leading-tight block">${esc(t)}</b><p class="text-[11px] text-white/70 mt-1">${esc(d)}</p></div></div>`).join('')}</div>`;
+        return `<div class="mb-3"><input id="acc-container-search" type="search" value="${esc(containerQuery)}" aria-label="Rechercher un type de contenant" placeholder="Filtrer les contenants (ex. : militaire, boîte à outils, infecté)…" class="w-full rounded-xl border border-tactical-border bg-tactical-card px-3 py-2 text-sm text-white placeholder:text-tactical-muted focus:outline-none focus:border-tactical-accent"></div>
+            <div id="acc-container-grid" class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">${containerCards()}</div>
+            <p class="mt-2 text-[10px] text-tactical-muted">Contenus rapportés par le wiki et la communauté : aucun contenant ne garantit un objet précis et les taux de drop officiels ne sont pas publiés.</p>`;
     }
     function bigMap() {
         const list = SPAWNS.filter(s => aMapG === 'tous' || s.g === aMapG);
@@ -319,7 +327,10 @@
         if (!root.dataset.ready) {
             root.dataset.ready = '1';
             root.addEventListener('click', onClick);
-            root.addEventListener('input', ev => { if (ev.target.id === 'acc-search') { aQ = ev.target.value.trim(); renderGrid(); } });
+            root.addEventListener('input', ev => {
+                if (ev.target.id === 'acc-search') { aQ = ev.target.value.trim(); renderGrid(); }
+                if (ev.target.id === 'acc-container-search') { containerQuery = ev.target.value; const grid = document.getElementById('acc-container-grid'); if (grid) grid.innerHTML = containerCards(); }
+            });
             root.addEventListener('change', ev => { if (ev.target.id === 'acc-sort') { aSort = ev.target.value; renderGrid(); } });
             const modal = document.getElementById('acc-modal');
             modal.addEventListener('click', ev => { if (ev.target === modal || ev.target.closest('[data-acc-close]')) close(); else onClick(ev); });

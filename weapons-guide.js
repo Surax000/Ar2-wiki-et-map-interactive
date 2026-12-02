@@ -77,9 +77,22 @@
         return `<div class="item-hero weapon-guide-hero ${size || ''}" aria-hidden="true">${typeof getWeaponSVG === 'function' ? getWeaponSVG(item.iconType) : ''}</div>`;
     }
 
+    function sourceBadges(item) {
+        const source = /^https:\/\//i.test(item.source || '')
+            ? item.source
+            : 'https://roblox-apocalypse-rising.fandom.com/wiki/Weapons_(Apocalypse_Rising_2)';
+        const sourceLabel = item.source ? 'Source associée' : 'Wiki communautaire';
+        return `<div class="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
+            <a class="rounded-md border border-sky-400/40 px-2 py-1 text-sky-300 underline" href="${esc(source)}" target="_blank" rel="noopener noreferrer">${sourceLabel}</a>
+            ${item.estimated ? '<span class="rounded-md border border-tactical-gold/50 px-2 py-1 text-tactical-gold">Données estimées ou partielles</span>' : '<span class="rounded-md border border-tactical-border px-2 py-1 text-tactical-muted">Données du catalogue</span>'}
+        </div>`;
+    }
+
     function card(item) {
         const info = grade(item);
-        return `<button type="button" data-wg-open="${esc(item.id)}" aria-label="Voir la fiche de ${esc(item.name)}" class="group w-full text-left bg-tactical-card border border-tactical-border rounded-2xl p-4 hover:border-tactical-accent/70 hover:shadow-lg hover:shadow-tactical-accent/5 transition-all">
+        const compared = typeof compareList !== 'undefined' && compareList.includes(item.id);
+        return `<article class="bg-tactical-card border border-tactical-border rounded-2xl p-4 hover:border-tactical-accent/70 hover:shadow-lg hover:shadow-tactical-accent/5 transition-all">
+            <button type="button" data-wg-open="${esc(item.id)}" aria-label="Voir la fiche de ${esc(item.name)}" class="group w-full text-left">
             ${weaponImage(item, '')}
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0"><h3 class="font-extrabold text-white group-hover:text-tactical-accent">${esc(item.name)}</h3><p class="mt-1 text-[11px] text-tactical-muted">${esc(item.category)} · ${esc(item.caliber || 'Calibre non précisé')}</p></div>
@@ -93,7 +106,10 @@
             <p class="mt-3 line-clamp-2 text-xs leading-relaxed text-tactical-muted">${esc(item.description || '')}</p>
             <div class="mt-3 border-t border-tactical-border/60 pt-3 text-[11px] leading-relaxed"><span class="font-bold text-tactical-gold">Loot :</span> <span class="text-white/80">${esc(item.loot || info.detail)}</span></div>
             <span class="mt-3 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-tactical-accent">Ouvrir la fiche <span aria-hidden="true">→</span></span>
-        </button>`;
+            </button>
+            ${sourceBadges(item)}
+            <button type="button" data-wg-compare="${esc(item.id)}" class="mt-3 w-full rounded-xl border px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition ${compared ? 'border-tactical-accent bg-tactical-accent/10 text-tactical-accent' : 'border-tactical-border text-white hover:border-tactical-accent/60'}">${compared ? 'Retirer du comparateur' : 'Comparer cette arme'}</button>
+        </article>`;
     }
 
     function raritySummary(list) {
@@ -162,7 +178,7 @@
                 <section class="rounded-xl border border-tactical-border bg-tactical-bg/50 p-4"><h3 class="text-sm font-extrabold text-white">Où la trouver</h3><p class="mt-2 text-xs leading-relaxed text-white/80">${esc(item.loot || info.detail)}</p></section>
                 <section class="rounded-xl border border-tactical-border bg-tactical-bg/50 p-4"><h3 class="text-sm font-extrabold text-white">Compatibilité</h3><p class="mt-2 text-xs leading-relaxed text-white/80">Accessoires : ${esc(item.attach || 'Aucun accessoire documenté')}<br>Chargeurs : ${esc(item.mags || 'Non précisés')}<br>Classe de loot : ${esc(info.label)}</p></section>
             </div>
-            <p class="mt-4 text-[10px] text-tactical-muted">Les statistiques proviennent des données du catalogue/wiki communautaire. Une valeur estimée ou incomplète peut être signalée dans la fiche.</p>
+            <section class="mt-4 rounded-xl border border-tactical-border bg-tactical-bg/50 p-3"><h3 class="text-[10px] font-extrabold uppercase tracking-wider text-tactical-muted">Source &amp; fiabilité</h3>${sourceBadges(item)}<p class="mt-2 text-[10px] text-tactical-muted">Le wiki est communautaire. L’absence du badge « estimée » ne constitue pas une confirmation officielle de chaque statistique.</p></section>
         </div>`;
     }
 
@@ -245,6 +261,13 @@
                 }
             });
             root.addEventListener('click', event => {
+                const compare = event.target.closest('[data-wg-compare]');
+                if (compare) {
+                    if (typeof toggleCompare !== 'function') return;
+                    toggleCompare(compare.dataset.wgCompare);
+                    renderResults();
+                    return;
+                }
                 const target = event.target.closest('[data-wg-open],[data-wg-category],[data-wg-rarity]');
                 if (!target) return;
                 if (target.dataset.wgOpen) return open(target.dataset.wgOpen);
