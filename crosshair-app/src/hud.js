@@ -7,11 +7,12 @@ const { BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const T = require('./ar2-tools.js');
+const TmapFilters = require('./tmap-filters.js');
 
 const DEFAULT_RANGE = () => ({ show: false, weapon: 'm4a1', followSlot: true, zoomBy: {}, fov: 70, calib: 1, side: 'right', gap: 70, onlyAds: false, targetSpeed: 'stationary', targetDirection: 'right', opacity: 0.9, scale: 1 });
 const DEFAULT_COMPASS = () => ({ show: false, route: null, leg: 0, origin: '', opacity: 0.92, scale: 1, speed: 'sprint', top: 10 });
 const DEFAULT_SPOT = () => ({ opacity: 0.9, hideOnBlur: true });
-const DEFAULT_TMAP = () => ({ world: 'auto', last: 'halsey', opacity: 0.85, size: 0.72, bld: true, hidden: true, custom: true, route: true, events: false, labels: true });
+const DEFAULT_TMAP = () => Object.assign({ world: 'auto', last: 'halsey', opacity: 0.85, size: 0.72 }, TmapFilters.defaults());
 const clamp = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
 const DEFAULT_THEME_COLOR = '#a78bfa';
 const validThemeColor = color => /^#[0-9a-f]{6}$/i.test(String(color || ''));
@@ -44,11 +45,10 @@ function normalize(cfg, c) {
     const s = Object.assign(DEFAULT_SPOT(), c.spotlight || cfg.spotlight || {});
     s.opacity = clamp(s.opacity, 0.4, 1, 0.9); s.hideOnBlur = s.hideOnBlur !== false;
     cfg.spotlight = s;
-    const m = Object.assign(DEFAULT_TMAP(), c.tmap || cfg.tmap || {});
+    const m = Object.assign(DEFAULT_TMAP(), TmapFilters.merge(cfg.tmap, c.tmap));
     if (!['auto', 'halsey', 'kf'].includes(m.world)) m.world = 'auto';
     if (!['halsey', 'kf'].includes(m.last)) m.last = 'halsey';
     m.opacity = clamp(m.opacity, 0.3, 1, 0.85); m.size = clamp(m.size, 0.35, 0.95, 0.72);
-    ['bld', 'hidden', 'custom', 'route', 'labels'].forEach(x => { m[x] = m[x] !== false; }); m.events = !!m.events;
     cfg.tmap = m;
 }
 function cleanRoute(r) {
@@ -263,20 +263,21 @@ function tmapWorldOf() {
 function tmapData() {
     const cfg = C.cfg(), m = cfg.tmap, w = tmapWorldOf(), k = cfg.compass, rt = k.route;
     const map = raw && raw.map ? raw.map : null;
-    const pts = (raw && raw.locs ? raw.locs : []).filter(l => (l.world || 'halsey') === w).filter(l => {
-        const kind = l.kind || 'loc';
-        if (kind === 'loc') return (l.cat !== 'cache' && !l.hidden) || m.hidden;
-        if (kind === 'custom') return m.custom;
-        if (kind === 'veh') return m.bld;
-        if (kind === 'bld') return false; // dessinés avec les icônes de la carte
-        if (kind === 'event') return m.events;
-        return false;
-    }).map(l => ({ n: l.name, x: l.x, y: l.y, c: l.cat, k: l.kind || 'loc', h: !!l.hidden || l.cat === 'cache' }));
+    const points = TmapFilters.forWorld(raw && raw.locs ? raw.locs : [], w, m);
+    const marksFor = l => m.marks && m.marks[l.id] || {};
+    const pts = points.filter(l => (l.kind || 'loc') !== 'bld')
+        .map(l => Object.assign({ n: l.name, x: l.x, y: l.y, c: l.cat, k: l.kind || 'loc', h: !!l.hidden || l.cat === 'cache' }, marksFor(l)));
+    const buildings = points.filter(l => l.kind === 'bld')
+        .map(l => Object.assign({ id: l.id, name: l.name, type: l.btype, x: l.x, y: l.y }, marksFor(l)));
     const route = m.route && rt && rt.points.every(p => p.world === w) ? { pts: rt.points.map(p => ({ n: p.name, x: p.x, y: p.y })), leg: Math.min(k.leg, rt.points.length - 2), title: rt.title } : null;
     let cap = null;
     if (route) { const L = T.leg(index, rt.points[route.leg], rt.points[route.leg + 1]); cap = { deg: L.deg, card: L.card16, dist: T.fmtDist(L.studs), to: L.to.name, t: T.sec(L[k.speed] || L.sprint) }; }
-    return { theme: themeInfo(), opacity: m.opacity, world: w, map, pts, route, cap, bld: m.bld, labels: m.labels,
+    return { theme: themeInfo(), opacity: m.opacity, world: w, map, pts, route, cap, bld: m.bld, buildings, categories: m.categories, labels: m.labels,
         keys: { toggle: kl(cfg.hotkeys.map), world: kl(cfg.hotkeys.mapWorld) }, routeOther: !!(rt && !route && m.route) };
+}
+function mapLocations(query, world) {
+    const w = world === 'kf' || world === 'halsey' ? world : tmapWorldOf();
+    return TmapFilters.search(raw && raw.locs ? raw.locs : [], w, query, C.cfg().tmap);
 }
 function tmapBounds() {
     const wa = C.display().workArea, m = C.cfg().tmap;
@@ -364,6 +365,7 @@ function fromSite(e) { return C.fromWiki(e) || (refreshWin && e.sender === refre
 function registerIpc() {
     ipcMain.handle('hud-get', () => ({ theme: themeInfo(), index: raw, origin: C.cfg().compass.origin, opacity: C.cfg().spotlight.opacity,
         hotkeys: Object.fromEntries(['spotlight', 'wiki', 'range', 'rangeZoom', 'compass', 'compassNext', 'map'].map(k => [k, kl(C.cfg().hotkeys[k])])) }));
+    ipcMain.handle('hud-map-locations', (e, query, world) => mapLocations(query, world));
     ipcMain.handle('hud-theme-get', () => themeInfo());
     ipcMain.handle('hud-theme-set', (e, selection) => setTheme(selection));
     ipcMain.handle('hud-act', (e, { act, data } = {}) => {
@@ -406,4 +408,4 @@ function weaponList() { return index ? index.items.filter(i => i.type === 'weapo
 const wins = () => ({ spotWin, rangeWin, compWin, refreshWin, tmapWin });
 
 module.exports = { normalize, init, toggleSpot, showSpot, hideSpot, toggleRange, cycleZoom, toggleCompass, compassStep, setRoute, setRangeWeapon, setTheme, cycleTheme,
-    onAds, onSlot, refresh, mapKey, showMap, onKeyUp, onKeyDown, mapNextWorld, tmapData, get tmapOn() { return tmapOn; }, refreshIndex, stateInfo, weaponList, wins, rangeData, compassData, get index() { return index; }, T };
+    onAds, onSlot, refresh, mapKey, showMap, onKeyUp, onKeyDown, mapNextWorld, tmapData, mapLocations, get tmapOn() { return tmapOn; }, refreshIndex, stateInfo, weaponList, wins, rangeData, compassData, get index() { return index; }, T };

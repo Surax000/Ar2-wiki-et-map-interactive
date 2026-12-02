@@ -1,9 +1,12 @@
 /* AR2 Crosshair – fenêtre de réglages */
 const C = window.AR2Crosshair;
+const TMAP_FILTERS = window.AR2TmapFilters;
 const DEFAULT_THEME_COLOR = '#a78bfa';
 // Mode démo (ouverture dans un navigateur, sans Electron)
 if (!window.xh) {
-    const st = { cfg: { active: 0, profiles: C.PRESETS.map((p, i) => ({ id: 'p' + i, name: p.name, settings: C.withDefaults(p.s) })), display: 0, autoUpdate: true, autoSwitch: { enabled: true, onlyRoblox: true, holsterHide: true, adsHide: false, adsMode: 'hold', slots: {}, labels: {} }, hotkeys: { toggle: 'Control+Alt+X', settings: 'Control+Alt+S', nextProfile: 'Control+Alt+P', center: 'Control+Alt+C', autoColor: 'Control+Alt+A', checklist: 'Control+Alt+O', checkNext: 'Control+Alt+N', timer: 'Control+Alt+T', timer1: 'Control+Alt+F1', timer2: 'Control+Alt+F2', timer3: 'Control+Alt+F3', timerStop: 'Control+Alt+R', spotlight: 'Control+Alt+W', wiki: 'Control+Alt+Shift+W', range: 'Control+Alt+D', rangeZoom: 'Control+Alt+Shift+D', compass: 'Control+Alt+K', compassNext: 'Control+Alt+J', compassPrev: 'Control+Alt+Shift+J', map: 'Control+Alt+M', mapWorld: 'Control+Alt+Shift+M', themeNext: '', up: 'Control+Alt+Up', down: 'Control+Alt+Down', left: 'Control+Alt+Left', right: 'Control+Alt+Right' }, theme: 'classic', themeColor: DEFAULT_THEME_COLOR, range: { show: false, weapon: 'm4a1', followSlot: true, zoomBy: {}, fov: 70, calib: 1, side: 'right', gap: 70, onlyAds: false, targetSpeed: 'stationary', targetDirection: 'right', opacity: 0.9, scale: 1 }, compass: { show: false, route: null, leg: 0, opacity: 0.92, scale: 1, speed: 'sprint', top: 10 }, spotlight: { opacity: 0.9, hideOnBlur: true }, tmap: { world: 'auto', last: 'halsey', opacity: 0.85, size: 0.72, bld: true, hidden: true, custom: true, route: true, events: false, labels: true }, startHidden: false, launchAtStartup: false, moveStep: 1, autoColor: JSON.parse(JSON.stringify(window.AR2AutoColor.DEFAULTS)), whitelist: { enabled: false, apps: [{ id: 'roblox', name: 'Roblox', match: 'Roblox', on: true }, { id: 'minecraft', name: 'Minecraft', match: 'Minecraft', on: false }] }, checklist: { title: 'Objectifs', overlay: false, corner: 'tr', scale: 1, opacity: 0.85, hideDone: false, items: [{ id: 'a', text: 'Trouver un sac à dos', done: true }, { id: 'b', text: 'Une arme à feu + 2 chargeurs', done: false }] }, timer: { overlay: true, corner: 'tl', scale: 1, opacity: 0.9, sound: true, volume: 0.5, warn: 30, warnBeep: false, keepDone: 45, presets: [{ id: 'caisses', name: 'Caisses militaires', min: 15 }, { id: 'helico', name: 'Hélico crashé', min: 10 }, { id: 'boost', name: 'Boost', min: 5 }] } }, autoColor: { samples: 0 }, fgTitle: null, presets: { debut: 'Début de partie', militaire: 'Run militaire', boss: 'Chasse au boss' }, visible: true, displays: [{ i: 0, label: 'Écran 1 – 1920×1080 (principal)' }], version: '1.9.7', update: { state: 'none', mode: 'auto', version: '1.9.7' }, hook: { started: true }, installed: true };
+    const st = { cfg: { active: 0, profiles: C.PRESETS.map((p, i) => ({ id: 'p' + i, name: p.name, settings: C.withDefaults(p.s) })), display: 0, autoUpdate: true, autoSwitch: { enabled: true, onlyRoblox: true, holsterHide: true, adsHide: false, adsMode: 'hold', slots: {}, labels: {} }, hotkeys: { toggle: 'Control+Alt+X', settings: 'Control+Alt+S', nextProfile: 'Control+Alt+P', center: 'Control+Alt+C', autoColor: 'Control+Alt+A', checklist: 'Control+Alt+O', checkNext: 'Control+Alt+N', timer: 'Control+Alt+T', timer1: 'Control+Alt+F1', timer2: 'Control+Alt+F2', timer3: 'Control+Alt+F3', timerStop: 'Control+Alt+R', spotlight: 'Control+Alt+W', wiki: 'Control+Alt+Shift+W', range: 'Control+Alt+D', rangeZoom: 'Control+Alt+Shift+D', compass: 'Control+Alt+K', compassNext: 'Control+Alt+J', compassPrev: 'Control+Alt+Shift+J', map: 'Control+Alt+M', mapWorld: 'Control+Alt+Shift+M', themeNext: '', up: 'Control+Alt+Up', down: 'Control+Alt+Down', left: 'Control+Alt+Left', right: 'Control+Alt+Right' }, theme: 'classic', themeColor: DEFAULT_THEME_COLOR, range: { show: false, weapon: 'm4a1', followSlot: true, zoomBy: {}, fov: 70, calib: 1, side: 'right', gap: 70, onlyAds: false, targetSpeed: 'stationary', targetDirection: 'right', opacity: 0.9, scale: 1 }, compass: { show: false, route: null, leg: 0, opacity: 0.92, scale: 1, speed: 'sprint', top: 10 }, spotlight: { opacity: 0.9, hideOnBlur: true }, tmap: Object.assign(TMAP_FILTERS.defaults(), { world: 'auto', last: 'halsey', opacity: 0.85, size: 0.72 }), startHidden: false, launchAtStartup: false, moveStep: 1, autoColor: JSON.parse(JSON.stringify(window.AR2AutoColor.DEFAULTS)), whitelist: { enabled: false, apps: [{ id: 'roblox', name: 'Roblox', match: 'Roblox', on: true }, { id: 'minecraft', name: 'Minecraft', match: 'Minecraft', on: false }] }, checklist: { title: 'Objectifs', overlay: false, corner: 'tr', scale: 1, opacity: 0.85, hideDone: false, items: [{ id: 'a', text: 'Trouver un sac à dos', done: true }, { id: 'b', text: 'Une arme à feu + 2 chargeurs', done: false }] }, timer: { overlay: true, corner: 'tl', scale: 1, opacity: 0.9, sound: true, volume: 0.5, warn: 30, warnBeep: false, keepDone: 45, presets: [{ id: 'caisses', name: 'Caisses militaires', min: 15 }, { id: 'helico', name: 'Hélico crashé', min: 10 }, { id: 'boost', name: 'Boost', min: 5 }] } }, autoColor: { samples: 0 }, fgTitle: null, presets: { debut: 'Début de partie', militaire: 'Run militaire', boss: 'Chasse au boss' }, visible: true, displays: [{ i: 0, label: 'Écran 1 – 1920×1080 (principal)' }], version: '1.9.7', update: { state: 'none', mode: 'auto', version: '1.9.7' }, hook: { started: true }, installed: true };
+    st.version = '1.9.8';
+    st.update.version = st.version;
     const cur = () => st.cfg.profiles[st.cfg.active].settings;
     window.xh = {
         getState: async () => st, update: async p => { Object.assign(cur(), p); return st; },
@@ -24,7 +27,7 @@ if (!window.xh) {
         timerStop: async id => { st.cfg.timer.running = id === 'all' ? [] : st.cfg.timer.running.filter(r => r.id !== id); return st; },
         timerAdd: async ({ id, sec }) => { const r = st.cfg.timer.running.find(x => x.id === id); if (r) { r.end += sec * 1000; r.doneAt = null; } return st; },
         aimOpen: async () => { window.open('aim.html'); return true; },
-        hudExtras: async p => { ['range', 'compass', 'spotlight', 'tmap'].forEach(k => { if (p[k]) st.cfg[k] = Object.assign({}, st.cfg[k], p[k]); }); if (p.theme) st.cfg.theme = p.theme; if (p.themeColor) st.cfg.themeColor = p.themeColor; if (p.theme || p.themeColor) window.AR2Tools.applyTheme({ id: st.cfg.theme, color: st.cfg.themeColor }); if ('clearRoute' in p) st.cfg.compass.route = null; return st; },
+        hudExtras: async p => { ['range', 'compass', 'spotlight'].forEach(k => { if (p[k]) st.cfg[k] = Object.assign({}, st.cfg[k], p[k]); }); if (p.tmap) st.cfg.tmap = TMAP_FILTERS.merge(st.cfg.tmap, p.tmap); if (p.theme) st.cfg.theme = p.theme; if (p.themeColor) st.cfg.themeColor = p.themeColor; if (p.theme || p.themeColor) window.AR2Tools.applyTheme({ id: st.cfg.theme, color: st.cfg.themeColor }); if ('clearRoute' in p) st.cfg.compass.route = null; return st; },
         getTheme: async () => ({ id: st.cfg.theme, color: st.cfg.themeColor }), setTheme: async selection => { const id = typeof selection === 'object' ? selection.id : selection; st.cfg.theme = id; if (selection && typeof selection === 'object' && selection.color) st.cfg.themeColor = selection.color; window.AR2Tools.applyTheme({ id: st.cfg.theme, color: st.cfg.themeColor }); return id; }, onTheme: () => {},
         wikiOpen: async () => { window.open('../../index.html'); return true; },
         backupExport: async o => { const b = { app: 'ar2-crosshair', format: 1, version: st.version, data: { profiles: st.cfg.profiles, autoColor: st.cfg.autoColor, whitelist: st.cfg.whitelist, checklist: st.cfg.checklist, hotkeys: st.cfg.hotkeys } }; return o && o.as === 'code' ? 'AR2CFG-' + btoa(unescape(encodeURIComponent(JSON.stringify(b)))) : JSON.stringify(b, null, 2); },
@@ -813,6 +816,33 @@ function hudInfo() {
 const hk = k => hkTxt(S.cfg.hotkeys[k]).replace(/Shift/g, 'Maj');
 const hudSet = async p => { S = await xh.hudExtras(p); renderHUD(); };
 function slider(id, val, fmt) { const el = $('#' + id); if (!el) return; if (document.activeElement !== el) el.value = val; const v = $('#' + id + '-v'); if (v) v.textContent = fmt(+el.value); }
+function renderTmapFilterOptions(m) {
+    const defaults = TMAP_FILTERS.defaults();
+    const categories = m.categories || defaults.categories;
+    const families = m.families || defaults.families;
+    $('#tmap-categories').innerHTML = TMAP_FILTERS.CATEGORIES.map(item => `<label class="tog"><input type="checkbox" data-tmap-category="${esc(item.id)}" ${categories[item.id] !== false ? 'checked' : ''}> ${esc(item.label)}</label>`).join('');
+    $('#tmap-families').innerHTML = TMAP_FILTERS.EVENT_FAMILIES.map(item => `<label class="tog"><input type="checkbox" data-tmap-family="${esc(item.id)}" ${families[item.id] !== false ? 'checked' : ''}> ${esc(item.label)}</label>`).join('');
+}
+let tmapLocationTimer = null;
+async function renderTmapLocations(query) {
+    const root = $('#tmap-location-results'), q = String(query || '').trim();
+    if (q.length < 2) { root.innerHTML = '<p class="muted small">Saisis au moins 2 caractères pour rechercher.</p>'; return; }
+    if (!xh.mapLocations) { root.innerHTML = '<p class="muted small">La recherche des lieux est disponible dans l’application Windows.</p>'; return; }
+    root.innerHTML = '<p class="muted small">Recherche…</p>';
+    try {
+        const results = await xh.mapLocations(q, S.cfg.tmap.world);
+        if ($('#tmap-search').value.trim() !== q) return;
+        if (!results.length) { root.innerHTML = '<p class="muted small">Aucun lieu trouvé sur cette carte.</p>'; return; }
+        root.innerHTML = results.map(point => `<div class="tmap-location">
+            <span class="tmap-location-name">${esc(point.name)} <small>${esc(point.category || point.kind)}</small></span>
+            <label class="tog"><input type="checkbox" data-tmap-mark="favorite" data-location-id="${esc(point.id)}" ${point.favorite ? 'checked' : ''}> Favori</label>
+            <label class="tog"><input type="checkbox" data-tmap-mark="visited" data-location-id="${esc(point.id)}" ${point.visited ? 'checked' : ''}> Fouillé</label>
+        </div>`).join('');
+    } catch (error) {
+        console.warn('Impossible de rechercher les lieux de la carte tactique.', error);
+        root.innerHTML = '<p class="err small">La recherche des lieux a échoué. Réessaie.</p>';
+    }
+}
 function renderHUD() {
     if (!S || !S.cfg.range) return;
     const H = hudInfo(), r = S.cfg.range, k = S.cfg.compass, sp = S.cfg.spotlight, cur = S.cfg.theme || 'classic';
@@ -847,10 +877,13 @@ function renderHUD() {
     $('#cp-info').innerHTML = D && !D.empty ? `Cap actuel : <b>${Math.round(D.deg) % 360}° ${esc(D.card16)}</b> vers <b>${esc(D.to)}</b> depuis ${esc(D.from)} · ${esc(D.dist)}${D.legs > 1 ? ` · étape ${D.leg}/${D.legs}` : ''}` : 'Pas encore de destination.';
     ['cp-prev', 'cp-next', 'cp-clear'].forEach(id => { $('#' + id).disabled = !(D && !D.empty); });
     // carte tactique
-    const m = S.cfg.tmap || {};
+    const m = S.cfg.tmap || TMAP_FILTERS.defaults();
     $('#tmap-key').textContent = hk('map'); $('#tmap-wkey').textContent = hk('mapWorld');
     if (document.activeElement !== $('#tmap-world')) $('#tmap-world').value = m.world || 'auto';
-    ['bld', 'hidden', 'custom', 'route', 'events', 'labels'].forEach(x => { $('#tmap-' + x).checked = !!m[x]; });
+    ['bld', 'hidden', 'custom', 'route', 'labels'].forEach(x => { $('#tmap-' + x).checked = !!m[x]; });
+    $('#tmap-favorites-only').checked = !!m.favoritesOnly;
+    $('#tmap-hide-visited').checked = !!m.hideVisited;
+    renderTmapFilterOptions(m);
     slider('tmap-size', m.size, v => Math.round(v * 100) + ' % de l’écran'); slider('tmap-op', m.opacity, v => Math.round(v * 100) + ' %');
     const tm = H.tmap || {};
     $('#tmap-info').innerHTML = (tm.hasMap === false ? 'La carte se télécharge la première fois que tu ouvres le wiki dans l’appli. ' : '') + (k.route ? `Loot Run actif : <b>${esc(k.route.title || k.route.points.map(p => p.name).join(' → '))}</b> (${k.route.points[0].world === 'kf' ? 'Kin Flats' : 'archipel'}).` : 'Aucun Loot Run actif : envoie-en un depuis le wiki (onglet Loot Run) ou tape « Clinique de Kin > Commissariat de Kin » dans le wiki instantané.');
@@ -903,8 +936,44 @@ $('#cp-speed').onchange = e => hudSet({ compass: { speed: e.target.value } });
 $('#cp-pick').onclick = () => hudSet({ openSpot: 'Ashland > ' });
 $('#cp-clear').onclick = () => hudSet({ clearRoute: true });
 $('#cp-prev').onclick = () => hudSet({ compass: { leg: Math.max(0, (S.cfg.compass.leg | 0) - 1) } });
-$('#tmap-world').onchange = e => hudSet({ tmap: { world: e.target.value } });
-['bld', 'hidden', 'custom', 'route', 'events', 'labels'].forEach(x => { $('#tmap-' + x).onchange = e => hudSet({ tmap: { [x]: e.target.checked } }); });
+$('#tmap-world').onchange = e => hudSet({ tmap: { world: e.target.value } }).then(() => renderTmapLocations($('#tmap-search').value));
+['bld', 'hidden', 'custom', 'route', 'labels'].forEach(x => { $('#tmap-' + x).onchange = e => hudSet({ tmap: { [x]: e.target.checked } }); });
+$('#tmap-favorites-only').onchange = e => hudSet({ tmap: { favoritesOnly: e.target.checked } });
+$('#tmap-hide-visited').onchange = e => hudSet({ tmap: { hideVisited: e.target.checked } });
+$('#tmap-search').addEventListener('input', e => {
+    clearTimeout(tmapLocationTimer);
+    tmapLocationTimer = setTimeout(() => renderTmapLocations(e.target.value), 180);
+});
+$('#tmap-location-results').addEventListener('change', e => {
+    const input = e.target.closest('[data-tmap-mark]');
+    if (!input) return;
+    const id = input.dataset.locationId, field = input.dataset.tmapMark;
+    if (!id || !['favorite', 'visited'].includes(field)) return;
+    const mark = Object.assign({}, S.cfg.tmap.marks && S.cfg.tmap.marks[id] || {}, { [field]: input.checked });
+    hudSet({ tmap: { marks: { [id]: mark } } }).then(() => renderTmapLocations($('#tmap-search').value));
+});
+$('#tmap-categories').addEventListener('change', e => {
+    const input = e.target.closest('[data-tmap-category]');
+    if (input && TMAP_FILTERS.CATEGORIES.some(item => item.id === input.dataset.tmapCategory)) {
+        hudSet({ tmap: { categories: { [input.dataset.tmapCategory]: input.checked } } });
+    }
+});
+$('#tmap-families').addEventListener('change', e => {
+    const input = e.target.closest('[data-tmap-family]');
+    if (input && TMAP_FILTERS.EVENT_FAMILIES.some(item => item.id === input.dataset.tmapFamily)) {
+        hudSet({ tmap: { families: { [input.dataset.tmapFamily]: input.checked } } });
+    }
+});
+const setTmapFilters = enabled => hudSet({
+    tmap: {
+        categories: Object.fromEntries(TMAP_FILTERS.CATEGORIES.map(item => [item.id, enabled])),
+        families: Object.fromEntries(TMAP_FILTERS.EVENT_FAMILIES.map(item => [item.id, enabled])),
+        bld: enabled, hidden: enabled, custom: enabled, route: enabled, labels: enabled,
+        favoritesOnly: false, hideVisited: false
+    }
+});
+$('#tmap-all').onclick = () => setTmapFilters(true);
+$('#tmap-none').onclick = () => setTmapFilters(false);
 $('#tmap-test').onclick = async () => { await hudSet({ showMap: true }); clearTimeout($('#tmap-test').__t); $('#tmap-test').__t = setTimeout(() => hudSet({ showMap: false }), 5000); };
 $('#cp-next').onclick = () => hudSet({ compass: { leg: (S.cfg.compass.leg | 0) + 1 } });
 [['sp-op', 'spotlight', 'opacity'], ['rg-gap', 'range', 'gap'], ['rg-fov', 'range', 'fov'], ['rg-cal', 'range', 'calib'], ['rg-scale', 'range', 'scale'], ['rg-op', 'range', 'opacity'], ['cp-top', 'compass', 'top'], ['cp-scale', 'compass', 'scale'], ['cp-op', 'compass', 'opacity'], ['tmap-size', 'tmap', 'size'], ['tmap-op', 'tmap', 'opacity']].forEach(([id, sec, key]) => {

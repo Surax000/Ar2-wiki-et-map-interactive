@@ -26,9 +26,19 @@
             <path d="${p.lakes}" fill="${P.lake}"/><path d="${p.roads}" fill="${P.road}"/>${isl}`;
     }
     function icons(D) {
-        if (D.world !== 'kf' || !D.bld || !D.map.kf) return '';
+        if (D.world !== 'kf' || !D.bld || !D.categories || D.categories.poi === false || !D.map.kf) return '';
         const def = D.map.kf.iconDef;
-        return D.map.kf.icons.map(([t, x, y]) => { const d = def[t]; if (!d) return ''; return `<g transform="translate(${x},${y}) scale(1.05)"><rect x="-8" y="-8" width="16" height="16" rx="4.5" fill="${d[1]}" stroke="#0b0f14" stroke-width="1.5"/>${d[2]}</g>`; }).join('');
+        const targets = D.map.kf.icons.filter(([type]) => type === 'target').map(([type, x, y]) => {
+            const d = def[type]; if (!d) return '';
+            return `<g transform="translate(${x},${y}) scale(1.05)"><rect x="-8" y="-8" width="16" height="16" rx="4.5" fill="${d[1]}" stroke="#0b0f14" stroke-width="1.5"/>${d[2]}</g>`;
+        });
+        const buildings = (D.buildings || []).map(building => {
+            const d = def[building.type]; if (!d) return '';
+            const opacity = building.visited ? '.38' : '1';
+            const favorite = building.favorite ? `<circle r="10" fill="none" stroke="#fbbf24" stroke-width="2"/>` : '';
+            return `<g transform="translate(${building.x},${building.y}) scale(1.05)" opacity="${opacity}"><rect x="-8" y="-8" width="16" height="16" rx="4.5" fill="${d[1]}" stroke="#0b0f14" stroke-width="1.5"/>${d[2]}${favorite}</g>`;
+        });
+        return targets.concat(buildings).join('');
     }
     function points(D) {
         const cats = D.map.cats || {}, out = [], lbl = [];
@@ -40,6 +50,8 @@
             else if (p.h) out.push(`<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${c}" stroke="#fff" stroke-width="1.2" stroke-dasharray="2.5 2"/>`);
             else if (D.world === 'kf' && p.c === 'ville') { /* nom seul */ }
             else out.push(`<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${c}" stroke="#0b0f14" stroke-width="1.5"/>`);
+            if (p.favorite) out.push(`<circle cx="${p.x}" cy="${p.y}" r="9" fill="none" stroke="#fbbf24" stroke-width="2"/>`);
+            if (p.visited) out.push(`<circle cx="${p.x}" cy="${p.y}" r="2" fill="#0b0f14" opacity=".7"/>`);
             if (D.labels && p.k !== 'event' && p.k !== 'veh') {
                 const big = p.c === 'ville';
                 lbl.push(`<text class="lbl${big ? ' big' : ''}${p.h ? ' hid' : ''}" x="${p.x}" y="${p.y - (big ? (D.world === 'kf' ? 16 : 10) : p.k === 'custom' ? 15 : 9)}" text-anchor="middle">${esc(short(p.n))}</text>`);

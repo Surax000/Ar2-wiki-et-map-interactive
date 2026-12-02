@@ -77,6 +77,9 @@ input[type=color] { width: 40px; height: 30px; padding: 2px; cursor: pointer; }
 .mt-s { margin-top: 6px; }
 
 .w100 { width: 100%; }
+.tmap-location { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 7px 4px; border-bottom: 1px solid var(--c-border,#30363d); }
+.tmap-location-name { flex: 1 1 180px; color: var(--c-text,#e6edf3); font-size: 12px; }
+.tmap-location-name small { color: var(--c-muted,#8b949e); margin-left: 5px; }
 textarea { background: var(--c-bg,#0f1115); color: var(--c-text,#e6edf3); border: 1px solid var(--c-border,#2a3140); border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none; resize: vertical; font-family: inherit; box-sizing: border-box; }
 textarea:focus { border-color: var(--c-acc,#00ff88); }
 .mono { font-family: Consolas, monospace; font-size: 11px; }
