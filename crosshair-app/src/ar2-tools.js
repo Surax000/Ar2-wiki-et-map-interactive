@@ -1,5 +1,5 @@
 /* AR2 Tools – code partagé entre le site AR2 Armory et l'appli AR2 Crosshair.
- * - Thèmes visuels (HUD skins) : Classique, Nocturne / NVG, Militaire / Olive, Minimaliste / E-Sport
+ * - Thèmes visuels (HUD skins) : palettes partagées par le site et l'application
  * - Recherche instantanée (Wiki en overlay, Ctrl+Alt+W dans l'appli, Ctrl+K sur le site)
  * - Duel Express : verdict tranché entre 2 objets
  * - Cap de navigation (boussole) entre 2 lieux de la carte
@@ -30,10 +30,18 @@
             bg: '#171012', card: '#241719', border: '#503037', acc: '#ff5364', gold: '#ffc0a8', red: '#ff5364', muted: '#ae9296', text: '#fff0f1', ink: '#18090d', hud: 'rgba(20,8,11,.82)', scan: 0 },
         arctic: { id: 'arctic', name: 'Arctique', desc: 'Gris clair et bleu glacier.',
             bg: '#10171c', card: '#192329', border: '#354d59', acc: '#91e5ff', gold: '#ffe6ad', red: '#ff6b79', muted: '#9aabb3', text: '#f1fbff', ink: '#07151b', hud: 'rgba(8,16,21,.82)', scan: 0 },
+        ember: { id: 'ember', name: 'Embrasé', desc: 'Graphite profond et ambre incandescent.',
+            bg: '#160d08', card: '#21150f', border: '#4a2d1f', acc: '#ff9a3c', gold: '#ffd166', red: '#ff5964', muted: '#b89a84', text: '#fff5eb', ink: '#170d08', hud: 'rgba(20,9,3,.84)', scan: 0 },
+        cobalt: { id: 'cobalt', name: 'Cobalt', desc: 'Bleu nuit et bleu électrique, net et lumineux.',
+            bg: '#071120', card: '#101e34', border: '#243d60', acc: '#4da3ff', gold: '#d0e4ff', red: '#ff617a', muted: '#91a9cc', text: '#f1f7ff', ink: '#06101d', hud: 'rgba(4,12,25,.84)', scan: 0 },
+        sakura: { id: 'sakura', name: 'Sakura', desc: 'Prune sombre et rose lumineux.',
+            bg: '#190f1c', card: '#261827', border: '#52374d', acc: '#ff78bc', gold: '#ffd0e8', red: '#ff5470', muted: '#b99caf', text: '#fff3fa', ink: '#160914', hud: 'rgba(18,7,18,.84)', scan: 0 },
+        carbon: { id: 'carbon', name: 'Carbone', desc: 'Noir mat et argent, style minimal.',
+            bg: '#0c0d0f', card: '#16181c', border: '#30343b', acc: '#d9e2f0', gold: '#a8b7cc', red: '#ff5263', muted: '#9098a5', text: '#f3f5f8', ink: '#090a0c', hud: 'rgba(7,8,10,.86)', scan: 0 },
         custom: { id: 'custom', name: 'Personnalisé', desc: 'Choisis ta propre couleur d’accent.',
             bg: '#12151a', card: '#1a1f26', border: '#343b46', acc: '#a78bfa', gold: '#e5c07b', red: '#ff5364', muted: '#929ba8', text: '#f4f7fb', ink: '#0b0f14', hud: 'rgba(10,13,18,.82)', scan: 0 }
     };
-    const THEME_ORDER = ['classic', 'nvg', 'olive', 'esport', 'ocean', 'violet', 'crimson', 'arctic'];
+    const THEME_ORDER = ['classic', 'nvg', 'olive', 'esport', 'ocean', 'violet', 'crimson', 'arctic', 'ember', 'cobalt', 'sakura', 'carbon'];
     const validColor = h => /^#[0-9a-f]{6}$/i.test(String(h || ''));
     function mixHex(a, b, amount) {
         const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
@@ -65,6 +73,213 @@
         const v = themeVars(resolved.id, resolved.theme.acc);
         Object.keys(v).forEach(k => el.style.setProperty(k, v[k]));
         el.setAttribute('data-theme', resolved.id);
+    }
+
+    const translationUrl = (text, target = 'en', source = 'fr') =>
+        'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + source + '&tl=' + target + '&dt=t&q=' + encodeURIComponent(text);
+    function parseTranslation(data) {
+        return Array.isArray(data && data[0]) ? data[0].map(part => Array.isArray(part) ? part[0] || '' : '').join('') : '';
+    }
+    function createTranslator(config) {
+        const options = Object.assign({
+            buttonId: 'site-language-toggle', labelId: 'site-language-label', statusId: 'site-language-status',
+            storageKey: 'ar2-site-language', cacheKey: 'ar2-site-i18n-v1', sourceLanguage: 'fr', targetLanguage: 'en',
+            messages: {
+                source: 'Français activé.', translating: 'Traduction en cours…', target: 'English enabled.',
+                failed: 'Some text could not be translated.'
+            }
+        }, config || {});
+        const doc = options.document || (typeof document !== 'undefined' ? document : null);
+        let storage = options.storage || null;
+        if (!storage) { try { storage = typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) {} }
+        const originals = new WeakMap(), applied = new WeakMap(), attrOriginals = new WeakMap(), attrApplied = new WeakMap();
+        const attrs = ['title', 'placeholder', 'aria-label', 'alt'];
+        const skipped = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'SELECT', 'CODE', 'PRE', 'KBD', 'SVG', 'PATH']);
+        let language = options.sourceLanguage, generation = 0, observer = null, queue = [], active = 0, cache = {};
+        const requests = new Set(), cancelledRequests = new WeakSet();
+        try { cache = JSON.parse(storage && storage.getItem(options.cacheKey) || '{}') || {}; } catch (_) {}
+
+        function saveCache() {
+            try {
+                const keys = Object.keys(cache);
+                if (keys.length > 500) keys.slice(0, keys.length - 500).forEach(key => delete cache[key]);
+                if (storage) storage.setItem(options.cacheKey, JSON.stringify(cache));
+            } catch (_) {}
+        }
+        function status(message) {
+            if (!doc) return;
+            let el = doc.getElementById(options.statusId);
+            if (!el) {
+                el = doc.createElement('span');
+                el.id = options.statusId;
+                el.dataset.i18nSkip = 'true';
+                el.className = options.statusClass || 'language-status';
+                doc.getElementById(options.buttonId)?.after(el);
+            }
+            if (el) el.textContent = message;
+        }
+        function updateControls() {
+            const label = doc.getElementById(options.labelId), button = doc.getElementById(options.buttonId);
+            if (label) label.textContent = language === options.sourceLanguage ? '🇫🇷 FR' : '🇬🇧 EN';
+            if (button) {
+                button.title = language === options.sourceLanguage ? 'Passer l’interface en anglais' : 'Passer l’interface en français';
+                button.setAttribute('aria-label', button.title);
+                button.setAttribute('aria-pressed', String(language === options.targetLanguage));
+            }
+        }
+        function pump() {
+            while (active < 3 && queue.length) {
+                const job = queue.shift();
+                active++;
+                job().catch(() => status(options.messages.failed)).finally(() => { active--; pump(); });
+            }
+        }
+        function request(text, target, gen) {
+            const key = target + '|' + text;
+            if (cache[key]) return Promise.resolve(cache[key]);
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 10000);
+            requests.add(controller);
+            return fetch(translationUrl(text, target, options.sourceLanguage), {
+                mode: 'cors', credentials: 'omit', cache: 'force-cache', signal: controller.signal
+            }).then(response => {
+                if (!response.ok) throw Error('HTTP ' + response.status);
+                return response.json();
+            }).then(data => {
+                if (gen !== generation) return null;
+                const output = parseTranslation(data);
+                if (!output) throw Error('Empty translation');
+                cache[key] = output;
+                saveCache();
+                return output;
+            }).catch(error => {
+                if (cancelledRequests.has(controller)) return null;
+                throw error;
+            }).finally(() => {
+                clearTimeout(timeout);
+                requests.delete(controller);
+            });
+        }
+        function original(node) {
+            if (!originals.has(node)) originals.set(node, node.nodeValue || '');
+            return originals.get(node);
+        }
+        function textNode(node, gen) {
+            if (!node.parentElement || !node.nodeValue?.trim() || skipped.has(node.parentElement.tagName)
+                || node.parentElement.closest('[data-i18n-skip="true"]') || node.parentElement.isContentEditable) return;
+            const translated = applied.get(node);
+            if (translated && node.nodeValue !== translated) { originals.set(node, node.nodeValue); applied.delete(node); }
+            const source = original(node);
+            const text = source.trim();
+            if (text.length < 2 || /^https?:\/\//i.test(text)
+                || /^(?:(?:Ctrl|Control|Alt|Shift|Meta|Win)\+)+(?:[A-Z0-9]+|Up|Down|Left|Right|Space)$/i.test(text)) return;
+            if (language === options.sourceLanguage) { node.nodeValue = source; applied.delete(node); return; }
+            if (applied.has(node)) return;
+            queue.push(async () => {
+                if (gen !== generation || !node.isConnected) return;
+                const output = await request(source, options.targetLanguage, gen);
+                if (output && gen === generation && node.isConnected) {
+                    node.nodeValue = output;
+                    applied.set(node, output);
+                }
+            });
+            pump();
+        }
+        function attribute(el, name, gen) {
+            if (el.closest('[data-i18n-skip="true"]')) return;
+            let previous = attrOriginals.get(el);
+            if (!previous) { previous = {}; attrOriginals.set(el, previous); }
+            const current = el.getAttribute(name) || '';
+            if (!(name in previous)) previous[name] = current;
+            let translated = attrApplied.get(el);
+            if (!translated) { translated = {}; attrApplied.set(el, translated); }
+            if (translated[name] && current !== translated[name]) { previous[name] = current; delete translated[name]; }
+            const source = previous[name];
+            if (!source.trim() || source.length > 350 || language === options.sourceLanguage || translated[name]) {
+                if (language === options.sourceLanguage) { el.setAttribute(name, source); delete translated[name]; }
+                return;
+            }
+            queue.push(async () => {
+                if (gen !== generation || !el.isConnected) return;
+                const output = await request(source, options.targetLanguage, gen);
+                if (output && gen === generation && el.isConnected) {
+                    el.setAttribute(name, output);
+                    translated[name] = output;
+                }
+            });
+            pump();
+        }
+        function walk(root, gen) {
+            if (!root || !doc) return;
+            const NodeType = doc.defaultView ? doc.defaultView.Node : Node;
+            const NodeFilterType = doc.defaultView ? doc.defaultView.NodeFilter : NodeFilter;
+            if (root.nodeType === NodeType.TEXT_NODE) { textNode(root, gen); return; }
+            if (root.nodeType !== NodeType.ELEMENT_NODE && root.nodeType !== NodeType.DOCUMENT_NODE) return;
+            if (root.nodeType === NodeType.ELEMENT_NODE) {
+                if (skipped.has(root.tagName) || root.matches('[data-i18n-skip="true"]')) return;
+                attrs.forEach(name => { if (root.hasAttribute(name)) attribute(root, name, gen); });
+            }
+            const walker = doc.createTreeWalker(root, NodeFilterType.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) textNode(node, gen);
+            root.querySelectorAll?.('*').forEach(el => {
+                if (skipped.has(el.tagName) || el.matches('[data-i18n-skip="true"]')) return;
+                attrs.forEach(name => { if (el.hasAttribute(name)) attribute(el, name, gen); });
+            });
+        }
+        function setLanguage(next) {
+            if (![options.sourceLanguage, options.targetLanguage].includes(next) || !doc) return;
+            generation++;
+            const gen = generation;
+            language = next;
+            queue = [];
+            requests.forEach(controller => { cancelledRequests.add(controller); controller.abort(); });
+            requests.clear();
+            try { if (storage) storage.setItem(options.storageKey, language); } catch (_) {}
+            doc.documentElement.lang = language;
+            updateControls();
+            observer?.disconnect();
+            if (language === options.sourceLanguage) {
+                const walker = doc.createTreeWalker(doc.body, doc.defaultView.NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) if (originals.has(node)) { node.nodeValue = originals.get(node); applied.delete(node); }
+                doc.body.querySelectorAll('*').forEach(el => {
+                    const values = attrOriginals.get(el), translated = attrApplied.get(el);
+                    if (values) Object.keys(values).forEach(name => el.setAttribute(name, values[name]));
+                    if (translated) Object.keys(translated).forEach(name => delete translated[name]);
+                });
+                status(options.messages.source);
+            } else {
+                status(options.messages.translating);
+                walk(doc.body, gen);
+            }
+            observer?.observe(doc.body, { childList: true, subtree: true, characterData: true });
+        }
+        function init() {
+            if (!doc) return;
+            const button = doc.getElementById(options.buttonId);
+            if (!button) return;
+            button.dataset.i18nSkip = 'true';
+            button.addEventListener('click', () => setLanguage(language === options.sourceLanguage ? options.targetLanguage : options.sourceLanguage));
+            try { language = storage && storage.getItem(options.storageKey) === options.targetLanguage ? options.targetLanguage : options.sourceLanguage; } catch (_) {}
+            updateControls();
+            const Observer = doc.defaultView ? doc.defaultView.MutationObserver : MutationObserver;
+            observer = new Observer(records => {
+                if (language !== options.targetLanguage) return;
+                const gen = generation;
+                records.forEach(record => {
+                    if (record.type === 'characterData') textNode(record.target, gen);
+                    else record.addedNodes.forEach(node => walk(node, gen));
+                });
+            });
+            observer.observe(doc.body, { childList: true, subtree: true, characterData: true });
+            if (language === options.targetLanguage) {
+                generation++;
+                status(options.messages.translating);
+                (doc.defaultView.requestAnimationFrame || (callback => setTimeout(callback, 0)))(() => walk(doc.body, generation));
+            }
+        }
+        return { get language() { return language; }, setLanguage, init };
     }
 
     // ============================================================
@@ -371,7 +586,7 @@
         return out;
     }
 
-    const API = { THEMES, THEME_ORDER, themeVars, applyTheme, hexRgb, norm, esc, fr, sec, TYPE_LABEL, prep, search, best, get, parseCommand,
+    const API = { THEMES, THEME_ORDER, themeVars, applyTheme, createTranslator, translationUrl, parseTranslation, hexRgb, norm, esc, fr, sec, TYPE_LABEL, prep, search, best, get, parseCommand,
         STUD_M, BODY_H, HEAD_H, falloff, ttk, drop, aimCorrection, duel, bearing, card8, leg, route, fmtDist, SPEEDS, charPx, distFromPx, ladder, scopesFor };
     if (typeof module !== 'undefined' && module.exports) module.exports = API;
     if (root) root.AR2Tools = API;

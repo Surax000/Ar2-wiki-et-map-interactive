@@ -5,12 +5,16 @@ const DEFAULT_THEME_COLOR = '#a78bfa';
 // Mode démo (ouverture dans un navigateur, sans Electron)
 if (!window.xh) {
     const st = { cfg: { active: 0, profiles: C.PRESETS.map((p, i) => ({ id: 'p' + i, name: p.name, settings: C.withDefaults(p.s) })), display: 0, autoUpdate: true, autoSwitch: { enabled: true, onlyRoblox: true, holsterHide: true, adsHide: false, adsMode: 'hold', slots: {}, labels: {} }, hotkeys: { toggle: 'Control+Alt+X', settings: 'Control+Alt+S', nextProfile: 'Control+Alt+P', center: 'Control+Alt+C', autoColor: 'Control+Alt+A', checklist: 'Control+Alt+O', checkNext: 'Control+Alt+N', timer: 'Control+Alt+T', timer1: 'Control+Alt+F1', timer2: 'Control+Alt+F2', timer3: 'Control+Alt+F3', timerStop: 'Control+Alt+R', spotlight: 'Control+Alt+W', wiki: 'Control+Alt+Shift+W', range: 'Control+Alt+D', rangeZoom: 'Control+Alt+Shift+D', compass: 'Control+Alt+K', compassNext: 'Control+Alt+J', compassPrev: 'Control+Alt+Shift+J', map: 'Control+Alt+M', mapWorld: 'Control+Alt+Shift+M', themeNext: '', up: 'Control+Alt+Up', down: 'Control+Alt+Down', left: 'Control+Alt+Left', right: 'Control+Alt+Right' }, theme: 'classic', themeColor: DEFAULT_THEME_COLOR, range: { show: false, weapon: 'm4a1', followSlot: true, zoomBy: {}, fov: 70, calib: 1, side: 'right', gap: 70, onlyAds: false, targetSpeed: 'stationary', targetDirection: 'right', opacity: 0.9, scale: 1 }, compass: { show: false, route: null, leg: 0, opacity: 0.92, scale: 1, speed: 'sprint', top: 10 }, spotlight: { opacity: 0.9, hideOnBlur: true }, tmap: Object.assign(TMAP_FILTERS.defaults(), { world: 'auto', last: 'halsey', opacity: 0.85, size: 0.72 }), startHidden: false, launchAtStartup: false, moveStep: 1, autoColor: JSON.parse(JSON.stringify(window.AR2AutoColor.DEFAULTS)), whitelist: { enabled: false, apps: [{ id: 'roblox', name: 'Roblox', match: 'Roblox', on: true }, { id: 'minecraft', name: 'Minecraft', match: 'Minecraft', on: false }] }, checklist: { title: 'Objectifs', overlay: false, corner: 'tr', scale: 1, opacity: 0.85, hideDone: false, items: [{ id: 'a', text: 'Trouver un sac à dos', done: true }, { id: 'b', text: 'Une arme à feu + 2 chargeurs', done: false }] }, timer: { overlay: true, corner: 'tl', scale: 1, opacity: 0.9, sound: true, volume: 0.5, warn: 30, warnBeep: false, keepDone: 45, presets: [{ id: 'caisses', name: 'Caisses militaires', min: 15 }, { id: 'helico', name: 'Hélico crashé', min: 10 }, { id: 'boost', name: 'Boost', min: 5 }] } }, autoColor: { samples: 0 }, fgTitle: null, presets: { debut: 'Début de partie', militaire: 'Run militaire', boss: 'Chasse au boss' }, visible: true, displays: [{ i: 0, label: 'Écran 1 – 1920×1080 (principal)' }], version: '1.9.7', update: { state: 'none', mode: 'auto', version: '1.9.7' }, hook: { started: true }, installed: true };
-    st.version = '1.9.8';
+    st.version = '1.9.9';
     st.update.version = st.version;
+    st.cfg.timer.running = [];
+    st.cfg.hotkeys.sound = 'Control+Alt+Q';
+    st.cfg.hotkeys.instantReplay = 'Control+Alt+V';
+    st.hotkeyDefaults = { ...st.cfg.hotkeys };
     const cur = () => st.cfg.profiles[st.cfg.active].settings;
     window.xh = {
         getState: async () => st, update: async p => { Object.assign(cur(), p); return st; },
-        setConfig: async p => { if (p.autoSwitch) { const a = p.autoSwitch; st.cfg.autoSwitch = Object.assign({}, st.cfg.autoSwitch, a, { slots: Object.assign({}, st.cfg.autoSwitch.slots, a.slots || {}), labels: Object.assign({}, st.cfg.autoSwitch.labels, a.labels || {}) }); delete p.autoSwitch; } Object.assign(st.cfg, p); if (p.hotkeys) st.cfg.hotkeys = Object.assign({}, st.cfg.hotkeys, p.hotkeys); return { ...st, fails: [] }; },
+        setConfig: async p => { if (p.autoSwitch) { const a = p.autoSwitch; st.cfg.autoSwitch = Object.assign({}, st.cfg.autoSwitch, a, { slots: Object.assign({}, st.cfg.autoSwitch.slots, a.slots || {}), labels: Object.assign({}, st.cfg.autoSwitch.labels, a.labels || {}) }); delete p.autoSwitch; } Object.assign(st.cfg, p); if (p.hotkeys) st.cfg.hotkeys = Object.assign({}, st.cfg.hotkeys, p.hotkeys); return { ...st, fails: [], hkFails: [] }; },
         profile: async ({ action, name, index, code }) => {
             if (action === 'add') { st.cfg.profiles.push({ id: 'p' + Date.now(), name: String(name || 'Nouveau profil').trim().slice(0, 40), settings: C.withDefaults(JSON.parse(JSON.stringify(cur()))) }); st.cfg.active = st.cfg.profiles.length - 1; }
             if (action === 'rename' && st.cfg.profiles[index]) { const n = String(name || '').trim().slice(0, 40); if (n) st.cfg.profiles[index].name = n; }
@@ -41,7 +45,7 @@ let S = null, bg = 'game', zoom = 1, pvColor = null, pvPick = null;
 const $ = s => document.querySelector(s);
 const cur = () => S.cfg.profiles[S.cfg.active].settings;
 const SW = ['#00ff88', '#ff2d55', '#ffffff', '#22d3ee', '#facc15', '#fb923c', '#e879f9', '#a3e635', '#3b82f6', '#000000'];
-const HK_LABELS = { toggle: 'Afficher / masquer', settings: 'Ouvrir les réglages', nextProfile: 'Profil suivant', center: 'Recentrer', timer: 'Minuteur : afficher / masquer', timer1: 'Minuteur 1 (lancer / relancer)', timer2: 'Minuteur 2 (lancer / relancer)', timer3: 'Minuteur 3 (lancer / relancer)', timerStop: 'Arrêter les minuteurs', spotlight: 'Wiki instantané (par-dessus le jeu)', wiki: 'Ouvrir le wiki AR2 complet', range: 'Télémètre : afficher / masquer', rangeZoom: 'Télémètre : lunette suivante', compass: 'Boussole : afficher / masquer', compassNext: 'Boussole : étape suivante', compassPrev: 'Boussole : étape précédente', map: 'Carte tactique (appui court / maintenu)', mapWorld: 'Carte tactique : changer de carte', themeNext: 'Thème suivant', autoColor: 'Couleur auto on / off', checklist: 'Objectifs à l\'écran', checkNext: 'Cocher l\'objectif suivant', up: 'Déplacer vers le haut', down: 'Déplacer vers le bas', left: 'Déplacer vers la gauche', right: 'Déplacer vers la droite' };
+const HK_LABELS = { toggle: 'Afficher / masquer', settings: 'Ouvrir les réglages', sound: 'Activer / couper les sons', nextProfile: 'Profil suivant', center: 'Recentrer', timer: 'Minuteur : afficher / masquer', timer1: 'Minuteur 1 (lancer / relancer)', timer2: 'Minuteur 2 (lancer / relancer)', timer3: 'Minuteur 3 (lancer / relancer)', timerStop: 'Arrêter les minuteurs', spotlight: 'Wiki instantané (par-dessus le jeu)', wiki: 'Ouvrir le wiki AR2 complet', range: 'Télémètre : afficher / masquer', rangeZoom: 'Télémètre : lunette suivante', compass: 'Boussole : afficher / masquer', compassNext: 'Boussole : étape suivante', compassPrev: 'Boussole : étape précédente', map: 'Carte tactique (appui court / maintenu)', mapWorld: 'Carte tactique : changer de carte', themeNext: 'Thème suivant', autoColor: 'Couleur auto on / off', checklist: 'Objectifs à l\'écran', checkNext: 'Cocher l\'objectif suivant', instantReplay: 'Sauvegarder les 60 dernières secondes', up: 'Déplacer vers le haut', down: 'Déplacer vers le bas', left: 'Déplacer vers la gauche', right: 'Déplacer vers la droite' };
 
 function drawBg(ctx, w, h) {
     if (bg === 'dark') { ctx.fillStyle = '#14171c'; ctx.fillRect(0, 0, w, h); return; }
@@ -144,9 +148,9 @@ function renderControls() {
     document.querySelectorAll('[data-zoom]').forEach(b => b.classList.toggle('active', +b.dataset.zoom === zoom));
 }
 function renderHotkeys() {
-    const HK_GROUPS = [['Mon viseur', ['toggle', 'nextProfile', 'center', 'autoColor', 'up', 'down', 'left', 'right']], ['Aides en jeu', ['spotlight', 'range', 'rangeZoom', 'compass', 'compassNext', 'compassPrev', 'map', 'mapWorld', 'checklist', 'checkNext']], ['Minuteur', ['timer', 'timer1', 'timer2', 'timer3', 'timerStop']], ["L'appli", ['settings', 'wiki', 'themeNext']]];
+    const HK_GROUPS = [['Mon viseur', ['toggle', 'nextProfile', 'center', 'autoColor', 'up', 'down', 'left', 'right']], ['Aides en jeu', ['spotlight', 'range', 'rangeZoom', 'compass', 'compassNext', 'compassPrev', 'map', 'mapWorld', 'checklist', 'checkNext', 'sound']], ['Minuteur', ['timer', 'timer1', 'timer2', 'timer3', 'timerStop']], ["L'application", ['settings', 'wiki', 'themeNext', 'instantReplay']]];
     const seen = new Set(HK_GROUPS.flatMap(g => g[1])); const rest = Object.keys(HK_LABELS).filter(k => !seen.has(k)); if (rest.length) HK_GROUPS.push(['Autres', rest]);
-    const hkRow = k => `<div class="hk"><span>${HK_LABELS[k]}</span><input readonly data-hk="${k}" value="${(S.cfg.hotkeys[k] || '').replace(/Control/g, 'Ctrl')}" placeholder="aucun"></div>`;
+    const hkRow = k => `<div class="hk"><span>${HK_LABELS[k]}</span><button type="button" class="hk-trigger" data-hk-edit="${k}" aria-label="Modifier ${esc(HK_LABELS[k])}"><kbd>${esc((S.cfg.hotkeys[k] || '').replace(/Control/g, 'Ctrl')) || 'Aucun'}</kbd><span>Modifier</span></button></div>`;
     $('#hotkeys').innerHTML = HK_GROUPS.map(([t, ks]) => `<div class="hk-group"><h4>${t}</h4>${ks.filter(k => HK_LABELS[k]).map(hkRow).join('')}</div>`).join('');
     { const wk = document.getElementById('wiki-key'); if (wk) wk.textContent = (S.cfg.hotkeys.wiki || 'aucun').replace(/Control/g, 'Ctrl'); }
 }
@@ -322,24 +326,91 @@ $('#display').onchange = async e => { S = await xh.setConfig({ display: +e.targe
 $('#startHidden').onchange = async e => { S = await xh.setConfig({ startHidden: e.target.checked }); };
 $('#launchAtStartup').onchange = async e => { S = await xh.setConfig({ launchAtStartup: e.target.checked }); };
 
-// Capture des raccourcis
-document.addEventListener('focusin', e => { if (e.target.dataset.hk) e.target.classList.add('rec'); });
-document.addEventListener('focusout', e => { if (e.target.dataset.hk) { e.target.classList.remove('rec'); renderHotkeys(); } });
-document.addEventListener('keydown', async e => {
-    const el = e.target; if (!el.dataset || !el.dataset.hk) return;
-    e.preventDefault();
-    if (e.key === 'Escape') { el.blur(); return; }
-    if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) return;
-    const mods = []; if (e.ctrlKey) mods.push('Control'); if (e.altKey) mods.push('Alt'); if (e.shiftKey) mods.push('Shift');
-    let key = e.key.length === 1 ? e.key.toUpperCase() : ({ ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', ' ': 'Space' }[e.key] || e.key);
-    if (!mods.length && !/^F\d{1,2}$/.test(key)) { $('#hk-msg').textContent = 'Ajoute au moins Ctrl, Alt ou Shift (sauf touches F1–F24).'; $('#hk-msg').className = 'small err'; return; }
-    const acc = [...mods, key].join('+');
-    S = await xh.setConfig({ hotkeys: { [el.dataset.hk]: acc } });
-    const fails = S.fails || [];
-    $('#hk-msg').textContent = fails.length ? `Raccourci déjà utilisé par Windows ou une autre appli : ${fails.join(', ')}` : `Raccourci enregistré : ${acc.replace(/Control/g, 'Ctrl')}`;
-    $('#hk-msg').className = 'small ' + (fails.length ? 'err' : 'ok');
-    el.blur();
+// Capture explicite des raccourcis
+let editingHotkey = null;
+const hotkeyDialog = $('#hk-dialog');
+function closeHotkeyDialog() {
+    editingHotkey = null;
+    if (hotkeyDialog.open) hotkeyDialog.close();
+}
+function hotkeyPreview(parts) {
+    $('#hk-capture').innerHTML = parts.length ? parts.map(part => `<kbd>${esc(part.replace(/Control/g, 'Ctrl'))}</kbd>`).join(' + ') : 'Appuie sur les touches souhaitées…';
+}
+function beginHotkeyEdit(key) {
+    editingHotkey = key;
+    $('#hk-dialog-title').textContent = 'Modifier un raccourci';
+    $('#hk-dialog-label').textContent = HK_LABELS[key];
+    const current = S.cfg.hotkeys[key] || '';
+    hotkeyPreview(current ? current.split('+') : []);
+    hotkeyDialog.showModal();
+}
+async function saveHotkey(value) {
+    const key = editingHotkey;
+    if (!key) return;
+    try {
+        S = await xh.setConfig({ hotkeys: { [key]: value } });
+        renderHotkeys();
+        const fails = S.hkFails || S.fails || [];
+        const message = fails.length
+            ? `Raccourci refusé par Windows ou une autre application : ${fails.join(', ')}`
+            : value ? `Raccourci enregistré : ${value.replace(/Control/g, 'Ctrl')}` : 'Raccourci effacé.';
+        $('#hk-msg').textContent = message;
+        $('#hk-msg').className = 'small ' + (fails.length ? 'err' : 'ok');
+        closeHotkeyDialog();
+    } catch (error) {
+        const message = `Impossible d'enregistrer le raccourci : ${error.message || error}`;
+        $('#hk-capture').textContent = message;
+        $('#hk-msg').textContent = message;
+        $('#hk-msg').className = 'small err';
+    }
+}
+document.addEventListener('click', e => {
+    const trigger = e.target.closest('[data-hk-edit]');
+    if (trigger) beginHotkeyEdit(trigger.dataset.hkEdit);
 });
+document.addEventListener('keydown', e => {
+    if (!editingHotkey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') { closeHotkeyDialog(); return; }
+    if (e.key === 'Backspace' || e.key === 'Delete') { saveHotkey(''); return; }
+    if (e.key === 'Meta' || e.key === 'OS') {
+        $('#hk-capture').textContent = 'La touche Windows ne peut pas être utilisée.';
+        return;
+    }
+    const modifiers = [];
+    if (e.ctrlKey) modifiers.push('Control');
+    if (e.altKey) modifiers.push('Alt');
+    if (e.shiftKey) modifiers.push('Shift');
+    if (['Control', 'Alt', 'Shift'].includes(e.key)) { hotkeyPreview(modifiers); return; }
+    const aliases = { ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', ' ': 'Space' };
+    const key = e.key.length === 1 ? e.key.toUpperCase() : aliases[e.key] || e.key;
+    if (!modifiers.length && !/^F([1-9]|1\d|2[0-4])$/.test(key)) {
+        $('#hk-capture').textContent = 'Ajoute Ctrl, Alt ou Maj (sauf pour les touches F1–F24).';
+        return;
+    }
+    saveHotkey([...modifiers, key].join('+'));
+});
+hotkeyDialog.addEventListener('cancel', e => { e.preventDefault(); closeHotkeyDialog(); });
+$('#hk-cancel').onclick = closeHotkeyDialog;
+$('#hk-cancel-x').onclick = closeHotkeyDialog;
+$('#hk-clear').onclick = () => saveHotkey('');
+$('#hk-reset').onclick = async () => {
+    try {
+        const defaults = S.hotkeyDefaults || {};
+        S = await xh.setConfig({ hotkeys: { ...defaults } });
+        renderHotkeys();
+        const fails = S.hkFails || S.fails || [];
+        $('#hk-msg').textContent = fails.length
+            ? `Raccourcis par défaut restaurés, mais certains n'ont pas pu être enregistrés : ${fails.join(', ')}`
+            : 'Raccourcis par défaut restaurés.';
+        $('#hk-msg').className = 'small ' + (fails.length ? 'err' : 'ok');
+    } catch (error) {
+        $('#hk-msg').textContent = `Impossible de restaurer les raccourcis : ${error.message || error}`;
+        $('#hk-msg').className = 'small err';
+    }
+};
 
 // ---------- Remappage global : édition et sauvegarde par profil ----------
 const keyRange = (start, count, label) => Array.from({ length: count }, (_, i) => ({ code: start + i, label: label(i) }));

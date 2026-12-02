@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://translate.googleapis.com">
 <title>AR2 Crosshair – Réglages</title>
 <link rel="stylesheet" href="settings.css">
 </head>
@@ -10,6 +10,7 @@
 <header class="top">
     <div class="brand"><img src="assets/icon.png" alt=""><div><b>AR2 Crosshair</b><span id="ver">v—</span></div></div>
     <div class="top-actions">
+        <button id="app-language-toggle" class="btn sm ghost language-toggle" type="button" data-i18n-skip="true" aria-label="Changer la langue" title="Switch the interface to English"><span id="app-language-label">🇫🇷 FR</span></button>
         <button id="vis-btn" class="btn primary">Crosshair affiché</button>
         <span class="hint"><span class="kbd">Ctrl+Alt+X</span> afficher / masquer le viseur</span>
         <button class="btn sm ghost" data-goto="hk-box">Toutes les touches</button>
@@ -183,6 +184,7 @@
             <div id="sp-info" class="small muted"></div>
         </details>
         <details open id="rg-box"><summary>Télémètre (distance au viseur)</summary>
+            <p class="muted small">Appuie sur <span class="kbd" id="rg-key">Ctrl+Alt+D</span> pour afficher ou masquer le télémètre, et sur <span class="kbd" id="rg-zkey">Ctrl+Alt+Maj+D</span> pour changer de lunette en jeu.</p>
             <div class="range-guide">
                 <div class="range-guide-head">
                     <span class="range-guide-kicker">Le principe en un coup d’œil</span>
@@ -312,8 +314,9 @@
             <p class="muted small">Le remappage agit au niveau de Windows pendant que AR2 Crosshair fonctionne. Certaines applications protégées ou lancées avec des droits différents peuvent ne pas recevoir les entrées simulées.</p>
         </details>
         <details open id="hk-box"><summary>Raccourcis clavier</summary>
-            <p class="muted small">Clique dans une case puis appuie sur ta combinaison (ex : Ctrl+Alt+X). Échap pour annuler.</p>
+            <p class="muted small">Choisis « Modifier », puis appuie sur la combinaison souhaitée. Échap annule, Retour arrière efface. Les modifications restent propres à l'application.</p>
             <div id="hotkeys"></div>
+            <div class="row gap wrap mt-s"><button id="hk-reset" class="btn sm ghost" type="button">Restaurer les raccourcis par défaut</button></div>
             <div id="hk-msg" class="small"></div>
         </details>
         <details open id="gen-box"><summary>Général</summary>
@@ -327,6 +330,13 @@
         </details>
     </section>
 </main>
+<dialog id="hk-dialog" class="hk-dialog" aria-labelledby="hk-dialog-title">
+    <div class="hk-dialog-head"><div><span class="eyebrow">RACCOURCI CLAVIER</span><h2 id="hk-dialog-title">Modifier un raccourci</h2></div><button id="hk-cancel-x" class="ib" type="button" aria-label="Fermer">×</button></div>
+    <p id="hk-dialog-label" class="muted small"></p>
+    <div id="hk-capture" class="hk-capture" aria-live="polite">Appuie sur les touches souhaitées…</div>
+    <p class="muted small">Utilise Ctrl, Alt ou Maj avec une touche. Retour arrière efface le raccourci ; Échap annule.</p>
+    <div class="row gap wrap end"><button id="hk-clear" class="btn sm danger" type="button">Effacer</button><button id="hk-cancel" class="btn sm" type="button">Annuler</button></div>
+</dialog>
 <script src="ar2-tools.js"></script>
 <script src="theme-client.js"></script>
 <script src="crosshair-core.js"></script>
@@ -336,5 +346,6 @@
 <script src="settings.js"></script>
 <script src="settings-nav.js"></script>
 <script src="onboarding.js"></script>
+<script src="settings-i18n.js"></script>
 </body>
 </html>

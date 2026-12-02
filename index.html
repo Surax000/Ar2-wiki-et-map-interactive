@@ -8,7 +8,7 @@
     <title>SRX WIKI, Ar2 — Base de données Apocalypse Rising 2</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="pwa-icon.svg" type="image/svg+xml">
-    <script>try { document.documentElement.setAttribute('data-theme', ({ classic: 1, nvg: 1, olive: 1, esport: 1 })[localStorage.getItem('ar2_theme')] ? localStorage.getItem('ar2_theme') : 'classic'); } catch (e) {}</script>
+    <script>try { document.documentElement.setAttribute('data-theme', ({ classic: 1, nvg: 1, olive: 1, esport: 1, ocean: 1, violet: 1, crimson: 1, arctic: 1, ember: 1, cobalt: 1, sakura: 1, carbon: 1 })[localStorage.getItem('ar2_theme')] ? localStorage.getItem('ar2_theme') : 'classic'); } catch (e) {}</script>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -45,6 +45,14 @@
         html[data-theme=nvg] { --t-bg: 2 5 3; --t-card: 6 16 10; --t-border: 23 58 34; --t-acc: 93 255 122; --t-gold: 184 255 158; --t-red: 255 90 79; --t-muted: 111 158 120; --t-text: 217 255 225; --t-ink: 1 16 4; }
         html[data-theme=olive] { --t-bg: 20 23 14; --t-card: 29 33 21; --t-border: 59 66 40; --t-acc: 255 176 32; --t-gold: 217 199 125; --t-red: 255 92 58; --t-muted: 160 159 124; --t-text: 239 234 219; --t-ink: 26 20 5; }
         html[data-theme=esport] { --t-bg: 21 23 27; --t-card: 30 33 39; --t-border: 50 55 67; --t-acc: 0 229 255; --t-gold: 196 181 253; --t-red: 255 77 109; --t-muted: 138 147 166; --t-text: 244 247 251; --t-ink: 4 18 22; }
+        html[data-theme=ocean] { --t-bg: 8 19 29; --t-card: 16 35 49; --t-border: 35 72 91; --t-acc: 56 214 255; --t-gold: 167 232 255; --t-red: 255 97 120; --t-muted: 139 169 183; --t-text: 233 248 255; --t-ink: 6 19 26; }
+        html[data-theme=violet] { --t-bg: 18 14 28; --t-card: 29 23 43; --t-border: 64 48 90; --t-acc: 180 138 255; --t-gold: 244 194 255; --t-red: 255 102 133; --t-muted: 169 155 189; --t-text: 247 240 255; --t-ink: 17 10 27; }
+        html[data-theme=crimson] { --t-bg: 23 16 18; --t-card: 36 23 25; --t-border: 80 48 55; --t-acc: 255 83 100; --t-gold: 255 192 168; --t-red: 255 83 100; --t-muted: 174 146 150; --t-text: 255 240 241; --t-ink: 24 9 13; }
+        html[data-theme=arctic] { --t-bg: 16 23 28; --t-card: 25 35 41; --t-border: 53 77 89; --t-acc: 145 229 255; --t-gold: 255 230 173; --t-red: 255 107 121; --t-muted: 154 171 179; --t-text: 241 251 255; --t-ink: 7 21 27; }
+        html[data-theme=ember] { --t-bg: 22 13 8; --t-card: 33 21 15; --t-border: 74 45 31; --t-acc: 255 154 60; --t-gold: 255 209 102; --t-red: 255 89 100; --t-muted: 184 154 132; --t-text: 255 245 235; --t-ink: 23 13 8; }
+        html[data-theme=cobalt] { --t-bg: 7 17 32; --t-card: 16 30 52; --t-border: 36 61 96; --t-acc: 77 163 255; --t-gold: 208 228 255; --t-red: 255 97 122; --t-muted: 145 169 204; --t-text: 241 247 255; --t-ink: 6 16 29; }
+        html[data-theme=sakura] { --t-bg: 25 15 28; --t-card: 38 24 39; --t-border: 82 55 77; --t-acc: 255 120 188; --t-gold: 255 208 232; --t-red: 255 84 112; --t-muted: 185 156 175; --t-text: 255 243 250; --t-ink: 22 9 20; }
+        html[data-theme=carbon] { --t-bg: 12 13 15; --t-card: 22 24 28; --t-border: 48 52 59; --t-acc: 217 226 240; --t-gold: 168 183 204; --t-red: 255 82 99; --t-muted: 144 152 165; --t-text: 243 245 248; --t-ink: 9 10 12; }
         html[data-theme] .text-white { color: rgb(var(--t-text) / var(--tw-text-opacity, 1)); }
         html[data-theme=nvg] body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; background: repeating-linear-gradient(0deg, rgba(93,255,122,.035) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.45) 100%); }
         html[data-theme=nvg] h1, html[data-theme=nvg] h2 { text-shadow: 0 0 10px rgb(var(--t-acc) / .35); }
