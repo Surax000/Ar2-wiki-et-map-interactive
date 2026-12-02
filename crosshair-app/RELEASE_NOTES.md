@@ -1,5 +1,11 @@
 # Notes de version
 
+## v1.9.9
+- Réglages plus faciles à parcourir, avec un changement FR/EN dans l'application utilisant le même traducteur que le site.
+- Éditeur de raccourcis simplifié : capture dans une fenêtre dédiée, effacement, restauration des raccourcis par défaut et signalement des conflits.
+- Le site et l'application partagent maintenant quatre palettes supplémentaires : Embrasé, Cobalt, Sakura et Carbone.
+- Correction de l'aperçu navigateur et du rendu complet des réglages : minuteur initialisé et raccourcis du télémètre affichés.
+
 ## v1.9.8
 - La carte tactique affiche les points disponibles (infectés spéciaux, événements aléatoires, lieux saisonniers, etc.) et permet de les filtrer sur Halsey et Kin.
 - Ajout de filtres persistants par catégorie et famille d'événements, avec commandes Tout afficher / Tout masquer dans les réglages.

@@ -2,12 +2,21 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const tools = require('../src/ar2-tools.js');
 
-test('new HUD palettes are available without changing existing theme IDs', () => {
+test('shared HUD palettes are available without changing existing theme IDs', () => {
     assert.deepEqual(tools.THEME_ORDER.slice(0, 4), ['classic', 'nvg', 'olive', 'esport']);
-    for (const id of ['ocean', 'violet', 'crimson', 'arctic']) {
+    for (const id of ['ocean', 'violet', 'crimson', 'arctic', 'ember', 'cobalt', 'sakura', 'carbon']) {
         assert.ok(tools.THEMES[id]);
+        assert.ok(tools.THEME_ORDER.includes(id));
         assert.equal(tools.themeVars(id)['--c-acc'], tools.THEMES[id].acc);
     }
+});
+
+test('shared translator keeps using the site Google Translate endpoint and response format', () => {
+    assert.equal(
+        tools.translationUrl('Bonjour AR2', 'en', 'fr'),
+        'https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=en&dt=t&q=Bonjour%20AR2'
+    );
+    assert.equal(tools.parseTranslation([[['Hello ', 'Bonjour '], ['world', 'monde']]]), 'Hello world');
 });
 
 test('custom theme applies the selected accent color to its CSS variables', () => {
