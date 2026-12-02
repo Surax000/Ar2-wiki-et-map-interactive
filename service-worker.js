@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v33-kin-map-locations';
+const CACHE_NAME = 'ar2-wiki-v35-tactical-map';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
@@ -20,6 +20,7 @@ const PRECACHE_URLS = [
     './accessories.js',
     './weapons-guide.js',
     './cosmetics.js',
+    './collection.js',
     './crosshair-app/src/autocolor.js',
     './crosshair-app/src/aimtrainer.js',
     './crosshair-app/src/ar2-tools.js',

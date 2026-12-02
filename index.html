@@ -228,6 +228,9 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 11l3 3 8-8M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>
                     <span class="hidden sm:inline">Objectifs</span><span id="ck-badge" class="hidden text-[10px] font-mono text-tactical-accent"></span>
                 </button>
+                <button id="collection-btn" type="button" title="Suivre les objets, clefs et cosmétiques déjà trouvés" class="flex items-center gap-2 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-tactical-muted border border-tactical-border rounded-xl hover:text-tactical-accent hover:border-tactical-accent/60 transition-all">
+                    <span aria-hidden="true">✓</span><span class="hidden sm:inline">Collection</span><span id="collection-badge" class="text-[10px] font-mono text-tactical-accent">0</span>
+                </button>
                 <!-- Sauvegarde globale (import / export) -->
                 <button id="app-set-btn" type="button" title="Ouvrir les réglages d'AR2 Crosshair" class="in-app-only flex items-center gap-2 whitespace-nowrap px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-tactical-accent border border-tactical-accent/60 rounded-xl hover:bg-tactical-accent/10 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
@@ -322,6 +325,7 @@
                 </div>
                 <div class="flex flex-wrap gap-2" id="map-modes"></div>
             </div>
+            <div id="map-quick-filters" class="mb-3 flex lg:hidden gap-2 overflow-x-auto pb-1" aria-label="Filtres rapides de la carte"></div>
             <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5">
                 <div class="relative">
                     <div id="map-canvas" class="relative w-full rounded-2xl border border-tactical-border overflow-hidden cursor-grab active:cursor-grabbing bg-[#0b1620]" style="aspect-ratio:1045/947; touch-action:none;"></div>
@@ -693,6 +697,7 @@
                             <label class="cr-field"><span>Marche (studs/s)</span><input id="lr-walk" type="number" min="4" max="40" step="1" value="16"></label>
                             <label class="cr-field"><span>Sprint (studs/s)</span><input id="lr-sprint" type="number" min="4" max="60" step="1" value="24"></label>
                         </div>
+                        <label class="cr-field mb-3"><span>Filtre de risque (lieux perso)</span><select id="lr-risk-policy" class="bg-tactical-bg border border-tactical-border rounded-lg px-2 py-2 text-xs text-white"><option value="all">Inclure tous mes lieux</option><option value="avoid-pvp">Exclure au clic mes zones PvP chaudes</option></select></label>
                         <div id="lr-summary"></div>
                     </div>
                     <div class="bg-tactical-card border border-tactical-border rounded-2xl p-4" id="lr-loot"></div>
@@ -979,6 +984,25 @@
     <!-- ===== LISTE DE LOOT (wishlist) ===== -->
     <div id="ck-bar" class="hidden fixed z-[46] left-3 bottom-24 w-[320px] max-w-[calc(100vw-1.5rem)] max-h-[70vh] flex flex-col bg-tactical-card/95 backdrop-blur-xl border border-tactical-border rounded-2xl shadow-2xl"></div>
     <div id="wish-bar" class="hidden fixed z-[45] right-3 bottom-24 w-[250px] max-w-[calc(100vw-1.5rem)] bg-tactical-card/95 backdrop-blur-xl border border-tactical-border rounded-2xl shadow-2xl"></div>
+    <div id="collection-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="collection-title">
+        <section class="w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden rounded-2xl border border-tactical-border bg-tactical-card shadow-2xl">
+            <header class="flex items-center justify-between gap-3 border-b border-tactical-border p-4 sm:p-5">
+                <div><h2 id="collection-title" class="text-lg font-extrabold text-white">Ma collection</h2><p class="text-xs text-tactical-muted">Coche les objets, clefs et cosmétiques trouvés. La progression reste dans ce navigateur.</p></div>
+                <button type="button" id="collection-close" class="rounded-lg border border-tactical-border px-3 py-2 text-sm text-tactical-muted hover:text-white" aria-label="Fermer la collection">✕</button>
+            </header>
+            <div class="grid min-h-0 flex-1 grid-rows-[auto_auto_1fr] gap-3 p-4 sm:p-5">
+                <div id="collection-summary" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    <input id="collection-search" type="search" class="min-w-0 flex-1 rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2 text-sm text-white placeholder:text-tactical-muted" placeholder="Rechercher dans ta collection…" aria-label="Rechercher dans la collection">
+                    <select id="collection-category" class="rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2 text-sm text-white" aria-label="Filtrer par catégorie"><option value="all">Toutes les catégories</option></select>
+                </div>
+                <div class="min-h-0 overflow-y-auto rounded-xl border border-tactical-border bg-tactical-bg/50">
+                    <p id="collection-status" class="px-3 py-2 text-[11px] text-tactical-muted" role="status"></p>
+                    <div id="collection-list" class="grid grid-cols-1 gap-1 p-2 sm:grid-cols-2 xl:grid-cols-3"></div>
+                </div>
+            </div>
+        </section>
+    </div>
 
     <!-- Sticky Comparison Floating Bar -->
     <div id="compare-bar" class="fixed bottom-0 inset-x-0 bg-tactical-card/95 backdrop-blur-xl border-t border-tactical-border py-4 px-4 sm:px-8 z-40 transition-transform duration-300 translate-y-full shadow-2xl">
@@ -2799,7 +2823,7 @@
             cache:     { label: 'Lieux cachés',           color: '#a78bfa', desc: 'Présents sur le wiki mais PAS affichés sur la carte du jeu' },
             aleatoire: { label: 'Événements aléatoires',  color: '#ff9f43', desc: "Emplacements possibles d'apparition (pas toujours présents)" },
             saison:    { label: 'Lieux saisonniers',      color: '#ff5fd2', desc: "Lieux qui n'existent que pendant un événement" },
-            infecte:   { label: 'Infectés spéciaux',      color: '#c3ff3d', desc: "Boss et infectés uniques au loot spécial (carte normale + événement choisi)" },
+            infecte:   { label: 'Infectés & zones hostiles', color: '#c3ff3d', desc: "Infectés uniques sur Halsey et groupes signalés sur Kin; la fiche précise le niveau de confirmation." },
             sovietique:{ label: 'Soviétique',             color: '#f03e3e', desc: "Lieux tenus par les Soviétiques ou la Milice : caisses et infectés soviétiques" },
             cosmetique:{ label: 'Cosmétiques',            color: '#2dd4bf', desc: "Lieux connus où trouver des cosmétiques" }
         };
@@ -2844,8 +2868,38 @@
         const ISLAND_LABELS = [['HALSEY ISLAND', 290, 505], ['FARIS ISLAND', 607, 402], ['MACKINAW ISLAND', 812, 535]];
 
         let mapMode = 'normal';
-        let mapFilters = { ville: true, militaire: true, poi: true, cache: true, aleatoire: true, saison: true, infecte: true, sovietique: true, cosmetique: false };
-        let famFilters = { militaire: true, sovietique: true, police: true, civil: true, divers: true };
+        const MAP_FILTERS_KEY = 'ar2_map_filters_v1';
+        const DEFAULT_MAP_FILTERS = { ville: true, militaire: true, poi: true, cache: true, aleatoire: true, saison: true, infecte: true, sovietique: true, cosmetique: false, perso: true, vehicule: true };
+        const DEFAULT_EVENT_FAMILIES = { militaire: true, sovietique: true, police: true, civil: true, divers: true };
+        let mapFilters = { ...DEFAULT_MAP_FILTERS };
+        let famFilters = { ...DEFAULT_EVENT_FAMILIES };
+        try {
+            const savedFilters = JSON.parse(localStorage.getItem(MAP_FILTERS_KEY) || 'null');
+            if (savedFilters && typeof savedFilters === 'object' && !Array.isArray(savedFilters)) {
+                Object.keys(DEFAULT_MAP_FILTERS).forEach(id => {
+                    if (savedFilters.categories && typeof savedFilters.categories[id] === 'boolean') mapFilters[id] = savedFilters.categories[id];
+                });
+                Object.keys(DEFAULT_EVENT_FAMILIES).forEach(id => {
+                    if (savedFilters.families && typeof savedFilters.families[id] === 'boolean') famFilters[id] = savedFilters.families[id];
+                });
+            }
+        } catch (error) { console.error('AR2 : filtres de carte illisibles.', error); }
+        function saveMapFilterState() {
+            try { localStorage.setItem(MAP_FILTERS_KEY, JSON.stringify({ categories: mapFilters, families: famFilters })); }
+            catch (error) { console.error('AR2 : sauvegarde des filtres de carte impossible.', error); }
+        }
+        const MAP_META_KEY = 'ar2_map_markers_v1';
+        let mapMeta = {};
+        let mapFavoritesOnly = false, mapHideVisited = false, mapMetaStatus = '';
+        try {
+            const savedMapMeta = JSON.parse(localStorage.getItem(MAP_META_KEY) || '{}');
+            if (savedMapMeta && typeof savedMapMeta === 'object' && !Array.isArray(savedMapMeta)) mapMeta = savedMapMeta;
+        } catch (error) { console.error('AR2 : annotations de carte illisibles.', error); }
+        function mapMetaFor(uid) { return mapMeta[uid] || {}; }
+        function mapMetaSave() {
+            try { localStorage.setItem(MAP_META_KEY, JSON.stringify(mapMeta)); mapMetaStatus = ''; return true; }
+            catch (error) { console.error('AR2 : sauvegarde des annotations de carte impossible.', error); mapMetaStatus = 'Sauvegarde locale impossible : tes modifications ne sont pas persistées.'; return false; }
+        }
         let mapView = { x: 0, y: 0, w: MAP_W, h: MAP_H };
         let mapSelected = null;
         let mapSearch = '';
@@ -2880,7 +2934,7 @@
                 (cosmetic.ev || []).forEach(id => {
                     const event = window.AR2Events && AR2Events.EVENTS.find(e => e.id === id);
                     if (!event) return;
-                    MAP_POINTS.filter(p => p.kind === 'event' && event.t.includes(p.typeLabel)).forEach(p => add(p, cosmetic));
+                    MAP_POINTS.filter(p => p.kind === 'event' && p.status !== 'reported-unverified' && event.t.includes(p.typeLabel)).forEach(p => add(p, cosmetic));
                 });
                 (cosmetic.boss || []).forEach(id => {
                     const boss = typeof BOSS_DATA !== 'undefined' && BOSS_DATA.find(b => b.id === id);
@@ -2899,6 +2953,9 @@
 
         function pointVisible(p) {
             if (!mapFilters[p.cat]) return false;
+            const marks = mapMetaFor(p.uid);
+            if (mapFavoritesOnly && !marks.favorite) return false;
+            if (mapHideVisited && marks.visited) return false;
             if (p.kind === 'season' && p.mode !== mapMode) return false;
             if (p.kind === 'cosmetic' && p.mode !== 'normal' && p.mode !== mapMode) return false;
             if (p.kind === 'infected' && p.mode !== 'normal' && p.mode !== mapMode) return false;
@@ -2959,6 +3016,7 @@
             const markers = pts.map(p => {
                 const c = pointColor(p);
                 const sel = mapSelected && mapSelected.uid === p.uid;
+                const personalMark = mapMetaFor(p.uid);
                 const onRoute = typeof routeUidsShown === 'function' && routeUidsShown().has(p.uid);
                 const label = !onRoute && (p.cat === 'ville' || p.cat === 'saison' || (p.kind === 'infected' && p.mode !== 'normal') || (showMinor && p.kind !== 'event' && p.kind !== 'infected' && p.kind !== 'veh') || (k < 0.3 && p.kind === 'infected') || sel)
                     ? `<text y="${p.cat === 'ville' ? -14 : (p.kind === 'infected' ? 19 : -11)}" text-anchor="middle" class="map-label ${p.cat === 'ville' ? 'map-label-town' : ''}" fill="${p.cat === 'ville' ? '#ffffff' : c}">${p.short || p.name}</text>` : '';
@@ -2966,7 +3024,9 @@
                     ${sel ? `<circle r="16" fill="none" stroke="${c}" stroke-width="2" class="map-pulse"/>` : ''}
                     <circle r="13" fill="transparent"/>
                     ${markerShape(p, c)}${label}
-                    <title>${p.name}</title>
+                    ${personalMark.favorite ? '<text x="8" y="-7" text-anchor="middle" font-size="10" font-weight="900" fill="#facc15" stroke="#0b0f14" stroke-width="2" paint-order="stroke">★</text>' : ''}
+                    ${personalMark.visited ? '<circle cx="-8" cy="-7" r="3.2" fill="#00ff88" stroke="#0b0f14" stroke-width="1.5"/>' : ''}
+                    <title>${p.name}${personalMark.favorite ? ' · Favori' : ''}${personalMark.visited ? ' · Déjà fouillé' : ''}</title>
                 </g>`;
             }).join('');
             const drained = mapMode === 'drying' ? `<path d="${MAP_DATA.paths.land}" fill="${P.sand}" stroke="${P.sand}" stroke-width="14" stroke-linejoin="round" opacity=".55"/>` : '';
@@ -3053,6 +3113,7 @@
             const tags = [];
             if (p.island) tags.push(`Île ${p.island}`);
             tags.push(`Case ${gridSquare(p.x, p.y)}`);
+            const marks = mapMetaFor(p.uid);
             box.innerHTML = `
                 <div class="flex items-start justify-between gap-2 mb-2">
                     <div class="text-[10px] font-bold uppercase tracking-widest" style="color:${c}">${catLabel}</div>
@@ -3062,8 +3123,14 @@
                 <div class="flex flex-wrap gap-1.5 mb-3">
                     ${tags.map(t => `<span class="text-[10px] font-mono px-2 py-0.5 rounded border border-tactical-border text-tactical-muted">${t}</span>`).join('')}
                     ${p.approx ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded border border-tactical-gold/50 text-tactical-gold" title="Le wiki décrit l'endroit mais ne donne pas de coordonnées exactes">Position approximative</span>` : ''}
+                    ${p.status === 'reported-unverified' ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded border border-orange-400/50 text-orange-300" title="Signalement communautaire non confirmé sur Kin Reimagined">Signalement à vérifier</span>` : ''}
                     ${(p.cat === 'cache' || p.hidden) ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded border border-purple-400/50 text-purple-300">Pas sur la carte du jeu</span>` : ''}
                 </div>
+                ${p.uid ? `<div class="mb-3 flex flex-wrap gap-2">
+                    <button type="button" data-map-mark="favorite" data-map-uid="${hx(p.uid)}" aria-pressed="${!!marks.favorite}" class="rounded-lg border px-3 py-2 text-[11px] font-bold ${marks.favorite ? 'border-yellow-300/60 bg-yellow-300/10 text-yellow-200' : 'border-tactical-border text-white'}">${marks.favorite ? '★ Lieu favori' : '☆ Ajouter aux favoris'}</button>
+                    <button type="button" data-map-mark="visited" data-map-uid="${hx(p.uid)}" aria-pressed="${!!marks.visited}" class="rounded-lg border px-3 py-2 text-[11px] font-bold ${marks.visited ? 'border-tactical-accent/60 bg-tactical-accent/10 text-tactical-accent' : 'border-tactical-border text-white'}">${marks.visited ? '✓ Déjà fouillé' : 'Marquer comme fouillé'}</button>
+                </div>
+                ${mapMetaStatus ? `<p class="mb-2 text-[10px] text-tactical-red" role="status">${hx(mapMetaStatus)}</p>` : ''}` : ''}
                 ${p.kind === 'event' && window.AR2Events ? AR2Events.mapExtra(p.typeLabel, 'top') : ''}
                 <div class="text-sm text-gray-300 leading-relaxed ${p.kind === 'infected' ? 'max-h-80 overflow-y-auto pr-1' : ''}">${p.desc}</div>
                 ${p.cosmetics && p.cosmetics.length ? `<div class="mt-3"><div class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted mb-1">Cosmétiques associés</div><div class="flex flex-wrap gap-1.5">${p.cosmetics.map(c => `<button type="button" data-map-cosmetic="${hx(c.id)}" class="ev-loot">${hx(c.name)}</button>`).join('')}</div></div>` : ''}
@@ -3083,6 +3150,18 @@
             const count = cat => vis.filter(p => p.cat === cat).length;
             document.getElementById('map-legend').innerHTML = `
                 <div class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted mb-3">Légende & filtres</div>
+                <div class="mb-3 flex flex-wrap gap-2">
+                    <button type="button" data-map-filter-all="show" class="rounded-lg border border-tactical-border px-2.5 py-2 text-[10px] font-bold text-white hover:border-tactical-accent">Tout afficher</button>
+                    <button type="button" data-map-filter-all="hide" class="rounded-lg border border-tactical-border px-2.5 py-2 text-[10px] font-bold text-tactical-muted hover:border-tactical-accent">Tout masquer</button>
+                </div>
+                <div class="mb-3 rounded-xl border border-tactical-border bg-tactical-bg/60 p-3">
+                    <div class="mb-2 text-[10px] font-bold uppercase tracking-widest text-tactical-muted">Mes repères</div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-map-personal="favorites" aria-pressed="${mapFavoritesOnly}" class="rounded-lg border px-2.5 py-2 text-[10px] font-bold ${mapFavoritesOnly ? 'border-yellow-300/60 bg-yellow-300/10 text-yellow-200' : 'border-tactical-border text-white'}">★ Favoris seulement</button>
+                        <button type="button" data-map-personal="unvisited" aria-pressed="${mapHideVisited}" class="rounded-lg border px-2.5 py-2 text-[10px] font-bold ${mapHideVisited ? 'border-tactical-accent/60 bg-tactical-accent/10 text-tactical-accent' : 'border-tactical-border text-white'}">Masquer les lieux fouillés</button>
+                    </div>
+                    <p class="mt-2 text-[10px] text-tactical-muted">Favoris et visites sont enregistrés dans ce navigateur.</p>
+                </div>
                 <div class="space-y-1.5">
                 ${Object.entries(MAP_CATS).map(([id, c]) => `
                     <label class="flex items-center gap-3 px-2.5 py-2 rounded-lg cursor-pointer border transition-all ${mapFilters[id] ? 'bg-tactical-bg border-tactical-border' : 'border-transparent opacity-40'}">
@@ -3098,10 +3177,10 @@
                     ${Object.entries(EVENT_FAMILIES).map(([id, f]) => `
                         <button data-mapfam="${id}" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${famFilters[id] ? 'bg-tactical-bg border-tactical-border text-white' : 'border-transparent text-tactical-muted opacity-40'}">
                             <span class="w-2.5 h-2.5 rotate-45" style="background:${f.color}"></span>${f.label}
-                            <span class="font-mono text-[10px] opacity-60">${MAP_DATA.events.filter(e => e.family === id).length}</span>
+                            <span class="font-mono text-[10px] opacity-60">${MAP_POINTS.filter(e => e.kind === 'event' && (e.world || 'halsey') === mapWorld && e.family === id).length}</span>
                         </button>`).join('')}
                 </div>
-                <p class="text-[10px] text-tactical-muted mt-3 leading-relaxed">Cercle en pointillés = lieu caché dont la position est approximative. Hexagone vert = infecté(s) spécial(aux) de la carte normale (gros point = plusieurs au même endroit) ; hexagone plein de couleur = boss / infectés de l'événement choisi.</p>
+                <p class="text-[10px] text-tactical-muted mt-3 leading-relaxed">Cercle en pointillés = lieu caché à position approximative. Marqueur vert = infecté spécial sur Halsey ou groupe hostile rapporté sur Kin; la fiche précise ce qui est confirmé. Hexagone plein de couleur = infecté(s) lié(s) à un événement.</p>
                 ${SEASON_INFECTED_ROAMING[mapMode] ? `
                     <div class="mt-4 p-3 rounded-xl border" style="border-color:#c3ff3d44;background:#c3ff3d0a">
                         <div class="text-[10px] font-bold uppercase tracking-widest mb-1.5" style="color:#c3ff3d">Infectés spéciaux sans position fixe</div>
@@ -3124,6 +3203,22 @@
                 </button>`).join('');
         }
 
+        function renderMapQuickFilters() {
+            const box = document.getElementById('map-quick-filters');
+            if (!box) return;
+            const categoryButtons = Object.entries(MAP_CATS).map(([id, category]) =>
+                `<button type="button" data-map-quickcat="${id}" aria-label="${hx(category.label)}" title="${hx(category.label)}" aria-pressed="${!!mapFilters[id]}" class="shrink-0 rounded-full border px-3 py-2.5 text-[11px] font-bold ${mapFilters[id] ? 'border-tactical-accent bg-tactical-accent/10 text-tactical-accent' : 'border-tactical-border text-tactical-muted'}">${category.label}</button>`
+            ).join('');
+            const familyButtons = Object.entries(EVENT_FAMILIES).map(([id, family]) =>
+                `<button type="button" data-map-quick-family="${id}" aria-label="Événements : ${hx(family.label)}" title="Événements : ${hx(family.label)}" aria-pressed="${!!famFilters[id]}" class="shrink-0 rounded-full border px-3 py-2.5 text-[11px] font-bold ${famFilters[id] ? 'border-orange-400/70 bg-orange-400/10 text-orange-200' : 'border-tactical-border text-tactical-muted'}">${family.label}</button>`
+            ).join('');
+            box.innerHTML = `<button type="button" data-map-quick-all="show" class="shrink-0 rounded-full border border-tactical-border px-3 py-2.5 text-[11px] font-bold text-white">Tout afficher</button>
+                <button type="button" data-map-quick-all="hide" class="shrink-0 rounded-full border border-tactical-border px-3 py-2.5 text-[11px] font-bold text-tactical-muted">Tout masquer</button>
+                ${categoryButtons}<span class="mx-1 w-px shrink-0 bg-tactical-border"></span>${familyButtons}
+                <button type="button" data-map-quickpersonal="favorites" aria-pressed="${mapFavoritesOnly}" class="shrink-0 rounded-full border px-3 py-2.5 text-[11px] font-bold ${mapFavoritesOnly ? 'border-yellow-300/60 bg-yellow-300/10 text-yellow-200' : 'border-tactical-border text-tactical-muted'}">★ Favoris</button>
+                <button type="button" data-map-quickpersonal="unvisited" aria-pressed="${mapHideVisited}" class="shrink-0 rounded-full border px-3 py-2.5 text-[11px] font-bold ${mapHideVisited ? 'border-tactical-accent/60 bg-tactical-accent/10 text-tactical-accent' : 'border-tactical-border text-tactical-muted'}">Masquer fouillés</button>`;
+        }
+
         function renderMapResults() {
             const box = document.getElementById('map-results');
             if (!mapSearch) { box.classList.add('hidden'); return; }
@@ -3136,7 +3231,7 @@
                 </button>`).join('') : '<div class="px-3 py-2 text-xs text-tactical-muted">Aucun lieu trouvé</div>';
         }
 
-        function refreshMap() { renderMapModes(); renderMapLegend(); renderMapInfo(); drawMap(); }
+        function refreshMap() { renderMapModes(); renderMapQuickFilters(); renderMapLegend(); renderMapInfo(); drawMap(); }
 
         function setupMap() {
             if (mapBuilt) return;
@@ -3149,12 +3244,56 @@
                 refreshMap();
             });
             document.getElementById('map-legend').addEventListener('click', e => {
+                const bulk = e.target.closest('[data-map-filter-all]');
+                if (bulk) {
+                    const enabled = bulk.dataset.mapFilterAll === 'show';
+                    Object.keys(mapFilters).forEach(id => { mapFilters[id] = enabled; });
+                    saveMapFilterState();
+                    renderMapQuickFilters(); renderMapLegend(); renderMapResults(); drawMap();
+                    return;
+                }
+                const personal = e.target.closest('[data-map-personal]');
+                if (personal) {
+                    if (personal.dataset.mapPersonal === 'favorites') mapFavoritesOnly = !mapFavoritesOnly;
+                    if (personal.dataset.mapPersonal === 'unvisited') mapHideVisited = !mapHideVisited;
+                    renderMapQuickFilters(); renderMapLegend(); renderMapResults(); drawMap(); return;
+                }
                 const f = e.target.closest('[data-mapfam]');
-                if (f) { famFilters[f.dataset.mapfam] = !famFilters[f.dataset.mapfam]; renderMapLegend(); drawMap(); return; }
+                if (f) { famFilters[f.dataset.mapfam] = !famFilters[f.dataset.mapfam]; saveMapFilterState(); renderMapQuickFilters(); renderMapLegend(); renderMapResults(); drawMap(); return; }
                 const l = e.target.closest('label'); if (!l) return;
                 e.preventDefault();
                 const id = l.querySelector('input').dataset.mapcat;
-                mapFilters[id] = !mapFilters[id]; renderMapLegend(); drawMap();
+                mapFilters[id] = !mapFilters[id]; saveMapFilterState(); renderMapQuickFilters(); renderMapLegend(); renderMapResults(); drawMap();
+            });
+            document.getElementById('map-quick-filters').addEventListener('click', e => {
+                const bulk = e.target.closest('[data-map-quick-all]');
+                if (bulk) {
+                    const enabled = bulk.dataset.mapQuickAll === 'show';
+                    Object.keys(mapFilters).forEach(id => { mapFilters[id] = enabled; });
+                    saveMapFilterState(); renderMapQuickFilters(); renderMapLegend(); renderMapResults(); drawMap();
+                    return;
+                }
+                const category = e.target.closest('[data-map-quickcat]');
+                const family = e.target.closest('[data-map-quick-family]');
+                if (category) mapFilters[category.dataset.mapQuickcat] = !mapFilters[category.dataset.mapQuickcat];
+                if (family) famFilters[family.dataset.mapQuickFamily] = !famFilters[family.dataset.mapQuickFamily];
+                const personal = e.target.closest('[data-map-quickpersonal]');
+                if (personal && personal.dataset.mapQuickpersonal === 'favorites') mapFavoritesOnly = !mapFavoritesOnly;
+                if (personal && personal.dataset.mapQuickpersonal === 'unvisited') mapHideVisited = !mapHideVisited;
+                if (!category && !family && !personal) return;
+                if (category || family) saveMapFilterState();
+                renderMapQuickFilters(); renderMapLegend(); renderMapResults(); drawMap();
+            });
+            document.getElementById('map-info').addEventListener('click', e => {
+                const mark = e.target.closest('[data-map-mark]');
+                if (!mark) return;
+                const uid = mark.dataset.mapUid, key = mark.dataset.mapMark;
+                if (!uid || !['favorite', 'visited'].includes(key)) return;
+                const current = mapMetaFor(uid);
+                mapMeta[uid] = { favorite: !!current.favorite, visited: !!current.visited };
+                mapMeta[uid][key] = !mapMeta[uid][key];
+                mapMetaSave();
+                renderMapInfo(); renderMapQuickFilters(); renderMapLegend(); renderMapResults(); drawMap();
             });
             document.getElementById('map-search').addEventListener('input', e => { mapSearch = e.target.value.trim(); renderMapResults(); drawMap(); });
             document.getElementById('map-results').addEventListener('click', e => { const b = e.target.closest('[data-uid]'); if (b) { selectPoint(b.dataset.uid); } });
@@ -3617,7 +3756,7 @@
 
         // Catégorie de carte « Armes perso »
         MAP_CATS.perso = { label: 'Armes perso', color: '#e5c07b', desc: "Points d'apparition de tes armes et explosifs créés" };
-        mapFilters.perso = true;
+        if (typeof mapFilters.perso !== 'boolean') mapFilters.perso = true;
 
         crSyncCatalog();
 
@@ -4409,7 +4548,7 @@
             for (let i = MAP_POINTS.length - 1; i >= 0; i--) if (MAP_POINTS[i].custom && MAP_POINTS[i].kind === 'loc') MAP_POINTS.splice(i, 1);
             Object.keys(FI_LOC_TAGS).forEach(k => { if (k.startsWith('u-')) delete FI_LOC_TAGS[k]; });
             ulLocs.forEach(u => {
-                const loc = { uid: u.uid, name: crEsc(u.name), x: u.x, y: u.y, island: u.island || ulIslandOf(u.x, u.y), cat: UL_CATS.includes(u.cat) ? u.cat : 'poi', desc: ulDesc(u), custom: true, hidden: u.cat === 'cache' };
+                const loc = { uid: u.uid, name: crEsc(u.name), x: u.x, y: u.y, island: u.island || ulIslandOf(u.x, u.y), cat: UL_CATS.includes(u.cat) ? u.cat : 'poi', desc: ulDesc(u), custom: true, hidden: u.cat === 'cache', danger: Math.max(0, Math.min(3, +u.danger || 0)) };
                 MAP_DATA.locations.push(loc);
                 MAP_POINTS.push({ ...loc, kind: 'loc' });
                 const q = (+u.quality || 2) / 2, t = {};
@@ -4849,7 +4988,7 @@
         const LR_STUDS_PER_UNIT = 2580 / 170;  // ≈ 15,2 studs par unité de carte (1 case de grille ≈ 2580 studs, estimation)
         const LR_M_PER_STUD = 0.28;            // 1 stud ≈ 0,28 m (convention Roblox)
         const LR_MAX = 8;
-        let lrPts = [], lrSaved = [];
+        let lrPts = [], lrSaved = [], lrLootGoal = 'all', lrRiskPolicy = 'all';
         try { lrSaved = JSON.parse(localStorage.getItem(LR_KEY) || '[]'); if (!Array.isArray(lrSaved)) lrSaved = []; } catch (e) { lrSaved = []; }
         const lrSaveStore = () => { try { localStorage.setItem(LR_KEY, JSON.stringify(lrSaved)); } catch (e) {} };
         let lrLoc = uid => MAP_DATA.locations.find(l => l.uid === uid);
@@ -4859,7 +4998,15 @@
         function lrAddAt(x, y) {
             if (lrPts.length >= LR_MAX) return lrRenderSummaryMsg(`Maximum ${LR_MAX} points.`);
             let best = null, bd2 = 40 * 40;
-            MAP_DATA.locations.forEach(l => { if (l.hidden) return; const d = (l.x - x) ** 2 + (l.y - y) ** 2; if (d < bd2) { bd2 = d; best = l; } });
+            let excludedPvpNearby = false;
+            MAP_DATA.locations.forEach(l => {
+                if (l.hidden) return;
+                const d = (l.x - x) ** 2 + (l.y - y) ** 2;
+                if (d >= bd2) return;
+                if (lrRiskPolicy === 'avoid-pvp' && l.custom && l.danger === 3) { excludedPvpNearby = true; return; }
+                bd2 = d; best = l;
+            });
+            if (!best && excludedPvpNearby) return lrRenderSummaryMsg('Ce lieu personnalisé est marqué comme zone PvP chaude et est exclu par ton filtre.');
             const p = best ? { uid: best.uid, x: best.x, y: best.y } : { x: Math.round(x), y: Math.round(y) };
             const last = lrPts[lrPts.length - 1];
             if (last && last.x === p.x && last.y === p.y) return;
@@ -4896,8 +5043,16 @@
         const lrLvl = p => p >= .75 ? ['Élevée', 'text-tactical-accent'] : p >= .4 ? ['Moyenne', 'text-orange-400'] : ['Faible', 'text-tactical-red'];
         function lrRenderLoot() {
             const box = document.getElementById('lr-loot');
-            const sc = lrLootScores();
-            if (!sc.length) { box.innerHTML = '<div class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted mb-2">Loot probable</div><p class="text-[11px] text-tactical-muted">Place au moins un point sur un lieu connu de la carte pour voir les loots probables.</p>'; return; }
+            const goalOptions = [['all', 'Tout le butin'], ['weapons', 'Armes & munitions'], ['medical', 'Soins'], ['food', 'Nourriture & boissons'], ['accessories', 'Accessoires'], ['bags', 'Sacs à dos']];
+            const goalPicker = `<label class="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-tactical-muted"><span>Afficher</span><select id="lr-loot-goal" class="min-w-0 flex-1 rounded-lg border border-tactical-border bg-tactical-bg px-2 py-1.5 text-xs text-white">${goalOptions.map(([id, label]) => `<option value="${id}" ${lrLootGoal === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
+            const matchesGoal = item => lrLootGoal === 'all' ||
+                (lrLootGoal === 'weapons' && item.type === 'weapon') ||
+                (lrLootGoal === 'medical' && item.sub === 'Items de Soin') ||
+                (lrLootGoal === 'food' && item.group === 'nourriture' && item.sub !== 'Items de Soin') ||
+                (lrLootGoal === 'accessories' && item.group === 'accessoires') ||
+                (lrLootGoal === 'bags' && item.group === 'sacs');
+            const sc = lrLootScores().filter(x => matchesGoal(x.item));
+            if (!sc.length) { box.innerHTML = `${goalPicker}<div class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted mb-2">Loot probable</div><p class="text-[11px] text-tactical-muted">Ajoute un point sur un lieu connu ou choisis un autre objectif de loot.</p>`; return; }
             const by = (fn, n) => sc.filter(x => fn(x.item)).sort((a, b) => b.p - a.p || (TIER_ORDER[b.item.tier] || 0) - (TIER_ORDER[a.item.tier] || 0) || b.sum - a.sum).slice(0, n);
             const weapons = by(i => i.type === 'weapon', 40);
             const topW = weapons.slice().sort((a, b) => ((TIER_ORDER[b.item.tier] || 0) * .25 + b.p) - ((TIER_ORDER[a.item.tier] || 0) * .25 + a.p)).slice(0, 6);
@@ -4915,6 +5070,7 @@
             const row = (name, p, extra = '') => { const [l, c] = lrLvl(p); return `<div class="flex items-center justify-between gap-2 py-1 border-b border-tactical-border/40 last:border-0"><span class="text-xs text-white truncate">${name}${extra}</span><span class="text-[10px] font-mono font-bold shrink-0 ${c}">${l}</span></div>`; };
             const block = (title, html) => html ? `<div class="mt-3"><div class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted mb-1">${title}</div>${html}</div>` : '';
             box.innerHTML = `
+                ${goalPicker}
                 <div class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted mb-2">Loot probable sur ce trajet</div>
                 <div class="rounded-lg border border-tactical-accent/40 bg-tactical-accent/5 px-3 py-2 text-xs text-white">${high.length ? `<b class="text-tactical-accent">Probabilité élevée sur ce trajet :</b> ${high.join(', ')}.` : 'Pas de loot à forte probabilité : ajoute des lieux militaires ou des villes.'}</div>
                 ${block('Meilleures armes', topW.map(x => row(bdPlain(x.item.name), x.p, ` <span class="text-[9px] font-mono px-1 py-0.5 rounded border ${getTierBadgeClass(x.item.tier)}">${x.item.tier}</span>`)).join(''))}
@@ -4930,8 +5086,10 @@
             const legs = []; let tot = 0;
             for (let i = 1; i < lrPts.length; i++) { const a = lrPts[i - 1], b = lrPts[i]; const st = Math.hypot(b.x - a.x, b.y - a.y) * LR_STUDS_PER_UNIT; legs.push(st); tot += st; }
             const islands = [...new Set(lrPts.map(p => p.uid && lrLoc(p.uid) ? lrLoc(p.uid).island : null).filter(Boolean))];
+            const pvpStops = lrPts.map(p => p.uid && lrLoc(p.uid)).filter(l => l && l.custom && l.danger === 3);
             document.getElementById('lr-summary').innerHTML = `
                 ${lrNote ? `<div class="text-xs text-tactical-red mb-2">${lrNote}</div>` : ''}
+                <p class="mb-2 rounded-lg border border-tactical-border bg-tactical-bg px-2.5 py-2 text-[10px] text-tactical-muted">${pvpStops.length ? `Attention : ${pvpStops.length} lieu(x) personnalisé(s) du trajet sont marqué(s) comme zone PvP chaude. ` : ''}Le filtre s'applique aux nouveaux points ajoutés et ne connaît que tes annotations; les zones officielles n'ont pas de niveau de danger confirmé.</p>
                 <div class="grid grid-cols-3 gap-2 mb-3 text-center">
                     <div class="rounded-lg border border-tactical-border bg-tactical-bg px-2 py-2"><div class="text-[9px] uppercase tracking-widest text-tactical-muted">Distance</div><div class="font-mono font-extrabold text-white text-sm">${Math.round(tot).toLocaleString('fr-FR')}</div><div class="text-[10px] text-tactical-muted">studs</div></div>
                     <div class="rounded-lg border border-tactical-border bg-tactical-bg px-2 py-2"><div class="text-[9px] uppercase tracking-widest text-tactical-muted">Marche</div><div class="font-mono font-extrabold text-tactical-gold text-sm">${lrFmtTime(tot / walk)}</div></div>
@@ -4990,6 +5148,11 @@
                 toolCopy(url, inp);
             };
             document.getElementById('lr-copy').onclick = () => { const inp = document.getElementById('lr-share-url'); toolCopy(inp.value, inp); };
+            document.getElementById('lr-loot').addEventListener('change', e => {
+                if (e.target.id === 'lr-loot-goal') { lrLootGoal = e.target.value; lrRenderLoot(); }
+            });
+            const risk = document.getElementById('lr-risk-policy');
+            if (risk) risk.onchange = () => { lrRiskPolicy = risk.value; lrRender(); };
             sec.addEventListener('click', e => {
                 const rm = e.target.closest('[data-lr-rm]'); if (rm) { lrPts.splice(+rm.dataset.lrRm, 1); lrRender(); return; }
                 const ld = e.target.closest('[data-lr-load]'); if (ld) { const r = lrSaved[+ld.dataset.lrLoad]; if (r) { lrImport(r.pts); lrRender(); } return; }
@@ -5529,7 +5692,7 @@
         function vhInit() {
             if (typeof MAP_CATS === 'undefined' || MAP_CATS.vehicule) return;
             MAP_CATS.vehicule = { label: 'Véhicules & réparation', color: '#facc15', desc: 'Apparitions de véhicules, garages avec pièces et pompes à essence (wiki AR2)' };
-            mapFilters.vehicule = true;
+            if (typeof mapFilters.vehicule !== 'boolean') mapFilters.vehicule = true;
             VEH_SPOTS.forEach(s => {
                 const l = MAP_DATA.locations.find(q => q.uid === s.loc); if (!l) return;
                 const bits = [];
@@ -5797,6 +5960,14 @@
         ];
         KF_POINTS.push(...KF_EXTRA_POINTS);
         KF_EXTRA_POINTS.forEach(p => MAP_POINTS.push(p));
+        const KF_REPORTED_EVENTS = [
+            { uid: 'kf-event-bank-truck', name: 'Braquage de fourgon — centre de Kin', short: 'Fourgon', cat: 'aleatoire', kind: 'event', family: 'divers', typeLabel: 'Braquage de fourgon blindé', x: 427, y: 631, island: 'Kin Flats', world: 'kf', mode: 'normal', approx: true, status: 'reported-unverified', desc: "Un braquage de fourgon est rapporté au centre de Kin. Le guide communautaire décrit trois bandits infectés et leurs butins (valise, BAR et Mini-14). Ce repère indique le centre-ville, pas un point de spawn exact.", note: 'Signalement communautaire fourni; présence et position exacte à vérifier sur Kin Reimagined.' },
+            { uid: 'kf-event-fbi', name: 'Planque FBI — secteur urbain de Kin', short: 'FBI (secteur)', cat: 'aleatoire', kind: 'event', family: 'police', typeLabel: 'Planque du FBI', x: 449, y: 608, island: 'Kin Flats', world: 'kf', mode: 'normal', approx: true, status: 'reported-unverified', desc: "Des planques FBI sont signalées sur les avenues et vers les sorties nord et est de Kin. Les six coordonnées exactes ne sont pas disponibles ici; le repère résume le secteur urbain et ne représente pas un spawn précis.", note: 'Signalement communautaire; les points exacts et la présence sur Kin Reimagined ne sont pas confirmés.' },
+            { uid: 'kf-event-blockades', name: 'Barrages / convois — axes autour de Kin', short: 'Axes militaires', cat: 'aleatoire', kind: 'event', family: 'militaire', typeLabel: 'Barrage militaire', x: 385, y: 587, island: 'Kin Flats', world: 'kf', mode: 'normal', approx: true, status: 'reported-unverified', desc: "Des barrages et convois sont rapportés sur les axes nord, ouest et sud-ouest autour de Kin. La liste de secteurs n'indique pas de coordonnées fiables; ce repère signale les routes générales, pas un spawn exact.", note: 'Présence sur Kin Reimagined à vérifier; les points confirmés de la carte Beta/Halsey restent sur la carte Archipel.' },
+            { uid: 'kf-event-collision', name: 'Collision civile — accès est de Kin', short: 'Collision (est)', cat: 'aleatoire', kind: 'event', family: 'civil', typeLabel: 'Collision de trafic', x: 710, y: 475, island: 'Kin Flats', world: 'kf', mode: 'normal', approx: true, status: 'reported-unverified', desc: "Des collisions civiles sont rapportées sur les boulevards de Kin et près de l'accès est. Le repère indique une zone routière approximative; aucun emplacement exact n'est confirmé.", note: 'Signalement communautaire; présence sur Kin Reimagined à vérifier.' },
+            { uid: 'kf-event-prison-bus', name: 'Bus pénitentiaire — accès est de Kin', short: 'Bus pénitentiaire', cat: 'aleatoire', kind: 'event', family: 'police', typeLabel: 'Bus pénitentiaire', x: 732, y: 474, island: 'Kin Flats', world: 'kf', mode: 'normal', approx: true, status: 'reported-unverified', desc: "Un bus pénitentiaire est rapporté sur l'axe est de Kin. Ce repère représente la zone de route près de la prison, pas un spawn fixe.", note: 'Signalement communautaire; présence sur Kin Reimagined à vérifier.' }
+        ];
+        KF_REPORTED_EVENTS.forEach(p => MAP_POINTS.push(p));
         const OBSIDIAN_ROOM_DESC = "Lieu caché à Salem, sur Faris Island (case 3E dans la grille du wiki), et non près de Kin. La grille de cette carte est différente : ce repère dans Salem est approximatif. La boîte de nuit sur trois étages contient des caisses d'armes professionnelles, plusieurs accessoires et des infectés spéciaux; le Magenta Infected Technolord peut lâcher le Pink Laser, et l'Infected Hitman peut lâcher le M1911 F/A ou un Professional Suppressor.";
         MAP_DATA.locations.find(l => l.uid === 'l41').desc = OBSIDIAN_ROOM_DESC;
         MAP_POINTS.find(p => p.uid === 'l41').desc = OBSIDIAN_ROOM_DESC;
@@ -5897,7 +6068,7 @@
                 <p>2e carte d'AR2 : la carte « Reimagined » d'Apocalypse Rising 1, ajoutée le 17 sept. 2026 (jouable sur mobile). Région sans eau, plate avec des collines.</p>
                 <p>Loot exclusif limité : gilets cosmétiques AR, béret Trinity, tenues camo Trinity bleue et rouge. Grenades M67, Mk 2, RGD-5 et F1 aussi présentes.</p>
                 <p>Le bunker, les toits, l'armurerie et les spawns de keycard ajoutés ici sont des repères communautaires approximatifs; bâtiments, loot et apparitions restent à confirmer en jeu. La crypte de l'église n'est pas confirmée.</p>
-                <p>Les événements Rogue, FBI, barrages/convois, braquage de fourgon, collisions et bus pénitentiaire sont documentés sur Halsey/Beta, pas confirmés sur Kin Reimagined : consulte la carte Archipel. Le wiki place l'Obsidian Room à Salem (Faris, 3E) et Little Camp à Mackinaw (5F); leurs repères sont sur cette carte. Windy Peak Campground appartient à la carte AR1 Reborn, pas à AR2.</p>
+                <p>Les points FBI, braquage, barrages/convois, collisions et bus pénitentiaire de Kin sont des secteurs communautaires approximatifs à vérifier, pas des spawns garantis. Les infectés signalés près des bâtiments sont des groupes ordinaires, pas des infectés uniques à butin confirmé. Les crashes Rogue, les lieux saisonniers et les autres événements sans repères Kin confirmés restent sur la carte Archipel. L'Obsidian Room est à Salem (Faris, 3E) et Little Camp à Mackinaw (5F); Windy Peak Campground appartient à AR1 Reborn, pas à AR2.</p>
                 <p class="text-tactical-muted">Carte redessinée dans le style du site d'après la carte du jeu ; positions approximatives. Sources : <a class="underline" href="https://roblox-apocalypse-rising.fandom.com/wiki/Map_(Kin_Reimagined)" target="_blank" rel="noopener">plan Kin Reimagined</a>, <a class="underline" href="https://roblox-apocalypse-rising.fandom.com/wiki/Kin" target="_blank" rel="noopener">lieux et bunker de Kin</a>, <a class="underline" href="https://roblox-apocalypse-rising.fandom.com/wiki/Obsidian_Room" target="_blank" rel="noopener">Obsidian Room</a>, <a class="underline" href="https://devforum.roblox.com/t/apocalypse-rising-2-beta-release-changelog/3793954" target="_blank" rel="noopener">changelog officiel</a>.</p></div>`);
             if (mapWorld === 'kf') {
                 const box = lg.firstElementChild;
@@ -5912,7 +6083,11 @@
         const _rmi = renderMapInfo;
         renderMapInfo = function () {
             _rmi();
-            if (!mapSelected && mapWorld === 'kf') { const box = document.getElementById('map-info'); const ps = box.querySelectorAll('p'); if (ps[1]) ps[1].textContent = `Kin Flats : ${KF_POINTS.length} lieux et points d'intérêt, plus ${KF_BLD.length} bâtiments utiles. Clique sur un repère pour les détails.`; }
+            if (!mapSelected && mapWorld === 'kf') {
+                const box = document.getElementById('map-info'), ps = box.querySelectorAll('p');
+                const kfPlaces = MAP_POINTS.filter(p => p.world === 'kf' && p.kind !== 'bld' && p.kind !== 'event').length;
+                if (ps[1]) ps[1].textContent = `Kin Flats : ${kfPlaces} lieux et zones d'infectés, ${KF_REPORTED_EVENTS.length} secteurs d'événements rapportés et ${KF_BLD.length} bâtiments utiles. Clique sur un repère pour les détails.`;
+            }
         };
 
 
@@ -5939,6 +6114,17 @@
         KF_BLD.find(p => p.btype === 'church' && p.town === 'Kin').desc = "Église de Kin North (C4), avec loot civil. Un sous-sol ou une crypte est mentionné dans le guide fourni, mais son existence et son accès ne sont pas confirmés pour la carte Reimagined.";
         KF_BLD.find(p => p.btype === 'hospital' && p.town === 'Kin').desc = "Hôpital de Kin North (C4). Un spawn de Trinity Laboratory Access Keycard sur le comptoir à gauche de l'accueil est rapporté par la communauté; apparition non garantie.";
         KF_BLD.find(p => p.btype === 'shop' && p.town === 'Kin' && p.x > 400).desc = "Magasin de Kin North (C4). Une arrière-boutique d'armurerie est signalée dans le quartier commerçant central, mais le magasin exact et son butin restent à vérifier; voir le repère approximatif « Armurerie ».";
+        const kinHostilePoint = (uid, name, short, anchor, desc) => {
+            if (!anchor) throw new Error(`Point d'ancrage manquant pour ${uid}.`);
+            return { ...anchor, uid, name, short, cat: 'infecte', kind: 'loc', approx: true, status: 'reported-unverified', desc };
+        };
+        const KF_HOSTILE_POINTS = [
+            kinHostilePoint('kf-hostile-police', 'Infectés policiers — commissariat de Kin', 'Police infectée', KF_BLD.find(p => p.btype === 'police' && p.town === 'Kin'), "Des infectés policiers sont signalés autour du commissariat de Kin North. Ce point marque un groupe d'infectés ordinaires : aucun infecté unique ni butin spécial n'est confirmé."),
+            kinHostilePoint('kf-hostile-trinity', 'Infectés militaires / policiers — Trinity HQ', 'Infectés Trinity', KF_POINTS.find(p => p.uid === 'kf-trinity'), "Des infectés militaires et policiers sont signalés autour de Trinity HQ. Le marqueur indique une zone hostile, pas un spawn d'infecté unique ni un butin garanti."),
+            kinHostilePoint('kf-hostile-refugee', 'Infectés militaires — Refugee Camp', 'Infectés camp', KF_POINTS.find(p => p.uid === 'kf-refugee'), "Des infectés militaires sont rapportés autour du Refugee Camp. Aucun drop d'infecté unique n'est documenté pour ce point."),
+            kinHostilePoint('kf-hostile-outpost', 'Infectés militaires — Military Outpost', 'Infectés avant-poste', KF_POINTS.find(p => p.uid === 'kf-outpost'), "Des infectés militaires sont rapportés près de l'avant-poste. Position et présence à vérifier dans Kin Reimagined; aucun infecté unique n'est confirmé.")
+        ];
+        KF_HOSTILE_POINTS.forEach(p => MAP_POINTS.push(p));
         try {
             KF_BLD.forEach(p => { FI_LOC_TAGS[p.uid] = KF_BLD_TAGS[p.btype] || { civ: 1 }; });
             const KF_LOC_TAGS = { ville: { civ: 3, shop: 1, food: 1 }, militaire: { mil: 3, police: 1, civ: 1 }, poi: { civ: 2, garage: 1 } };
@@ -5950,9 +6136,11 @@
         // les icônes deviennent cliquables (même fiche que les autres lieux)
         renderKfOverlay = function (k) {
             const ms = Math.max(k, 0.28) * 1.05, out = [];
-            if (kfIconsOn) KF_ICONS.forEach(([t, x, y, town], i) => {
-                const d = KF_ICON_DEF[t], b = KF_BLD.find(q => q.uid === 'kfb-' + i), sel = b && mapSelected && mapSelected.uid === b.uid;
-                out.push(`<g class="kf-icon${b ? ' map-marker' : ''}"${b ? ` data-uid="${b.uid}"` : ''} transform="translate(${x},${y}) scale(${ms * .95})">${sel ? `<circle r="14" fill="none" stroke="#fff" stroke-width="2.2"/>` : ''}<rect x="-8" y="-8" width="16" height="16" rx="4.5" fill="${d[1]}" stroke="#0b0f14" stroke-width="1.5"/>${d[2]}<title>${b ? b.name : d[0]}</title></g>`);
+            if (kfIconsOn && mapFilters.poi) KF_ICONS.forEach(([t, x, y, town], i) => {
+                const d = KF_ICON_DEF[t], b = KF_BLD.find(q => q.uid === 'kfb-' + i), marks = b ? mapMetaFor(b.uid) : {};
+                if (b && ((mapFavoritesOnly && !marks.favorite) || (mapHideVisited && marks.visited))) return;
+                const sel = b && mapSelected && mapSelected.uid === b.uid;
+                out.push(`<g class="kf-icon${b ? ' map-marker' : ''}"${b ? ` data-uid="${b.uid}"` : ''} transform="translate(${x},${y}) scale(${ms * .95})">${sel ? `<circle r="14" fill="none" stroke="#fff" stroke-width="2.2"/>` : ''}<rect x="-8" y="-8" width="16" height="16" rx="4.5" fill="${d[1]}" stroke="#0b0f14" stroke-width="1.5"/>${d[2]}${marks.favorite ? '<text x="8" y="-7" text-anchor="middle" font-size="10" font-weight="900" fill="#facc15" stroke="#0b0f14" stroke-width="2" paint-order="stroke">★</text>' : ''}${marks.visited ? '<circle cx="-8" cy="-7" r="3.2" fill="#00ff88" stroke="#0b0f14" stroke-width="1.5"/>' : ''}<title>${b ? b.name : d[0]}${marks.favorite ? ' · Favori' : ''}${marks.visited ? ' · Déjà fouillé' : ''}</title></g>`);
             });
             if (k >= 0.55) MAP_POINTS.filter(p => p.world === 'kf' && p.cat !== 'ville' && pointVisible(p)).forEach(p => out.push(`<text x="${p.x}" y="${(p.y + 20 * ms).toFixed(1)}" text-anchor="middle" class="map-label kf-poi-label" fill="#d6dde6" style="font-size:${10.5 * ms}px">${p.short || p.name}</text>`));
             return `<g id="kf-layer">${out.join('')}</g>`;
@@ -7094,4 +7282,5 @@
     </script>
     <script src="site-status.js?v=20261128-4"></script>
     <script src="site-i18n.js?v=20261129-1"></script>
+    <script src="collection.js"></script>
     <script type="module">import "./project/skincreator-viewer.js?v=20261128-4";</script>

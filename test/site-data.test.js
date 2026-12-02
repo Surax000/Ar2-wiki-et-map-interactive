@@ -144,7 +144,37 @@ test('Kin map includes reported hidden locations and source-corrected landmarks'
     const routes = vm.runInNewContext(runsMatch[1]);
     assert.ok(routes.some(route => route.id === 'kf-run-west-food' && route.steps.join(',') === 'kf-kin,kf-pitts,kf-yale'));
     assert.ok(routes.some(route => route.id === 'kf-run-kin-hidden' && route.steps.includes('kf-kin-bunker')));
-    assert.match(html, /pas confirmés sur Kin Reimagined/);
+    assert.match(html, /à vérifier, pas des spawns garantis/);
+});
+
+test('tactical maps expose persistent category controls and clearly marked Kin reports', () => {
+    const html = read('index.html');
+    const reportedMatch = html.match(/const KF_REPORTED_EVENTS = (\[[\s\S]*?\]);/);
+    assert.ok(reportedMatch, 'Kin-reported event sectors must be defined');
+    const reportedEvents = vm.runInNewContext(reportedMatch[1]);
+    const reportedIds = new Set(reportedEvents.map(point => point.uid));
+
+    for (const id of ['kf-event-bank-truck', 'kf-event-fbi', 'kf-event-blockades', 'kf-event-collision', 'kf-event-prison-bus']) {
+        assert.ok(reportedIds.has(id), `missing reported Kin event: ${id}`);
+    }
+    for (const point of reportedEvents) {
+        assert.equal(point.world, 'kf');
+        assert.equal(point.kind, 'event');
+        assert.equal(point.cat, 'aleatoire');
+        assert.equal(point.approx, true);
+        assert.equal(point.status, 'reported-unverified');
+        assert.match(point.note, /à vérifier|pas confirmés/);
+    }
+    for (const id of ['kf-hostile-police', 'kf-hostile-trinity', 'kf-hostile-refugee', 'kf-hostile-outpost']) {
+        assert.ok(html.includes(`kinHostilePoint('${id}'`), `missing Kin hostile-area marker: ${id}`);
+    }
+
+    assert.match(html, /const MAP_FILTERS_KEY = 'ar2_map_filters_v1'/);
+    assert.match(html, /data-map-filter-all="show"/);
+    assert.match(html, /data-map-filter-all="hide"/);
+    assert.match(html, /Object\.entries\(MAP_CATS\)\.map/);
+    assert.match(html, /data-map-quick-family/);
+    assert.match(html, /mapFilters\.poi/);
 });
 
 test('embedded Windows index contains the same placed explosives', () => {
