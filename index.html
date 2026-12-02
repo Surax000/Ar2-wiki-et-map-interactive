@@ -176,6 +176,64 @@
             filter: drop-shadow(0 0 6px currentColor);
         }
         .stat-active{border-color:rgb(var(--t-gold)) !important;background:rgb(var(--t-gold) / .12) !important}
+        html { scroll-behavior: smooth; }
+        @keyframes siteViewEnter {
+            from { opacity: .55; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes siteModalBackdrop {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes siteModalPanel {
+            from { opacity: 0; transform: translateY(16px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes sitePopoverEnter {
+            from { opacity: 0; transform: translateY(-7px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes siteDetailsReveal {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #main-content.site-view-enter { animation: siteViewEnter 340ms cubic-bezier(.2, .75, .25, 1) both; }
+        #main-tabs button,
+        #category-buttons button,
+        #weapons-grid > .group { transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease; }
+        #main-tabs button:hover,
+        #category-buttons button:hover { transform: translateY(-2px); }
+        #weapons-grid > .group:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgb(0 0 0 / .24); }
+        button:not(:disabled) { -webkit-tap-highlight-color: transparent; }
+        button:not(:disabled):active { transform: scale(.96); }
+        #acc-modal:not(.hidden),
+        #weapon-guide-modal:not(.hidden),
+        #cos-modal:not(.hidden),
+        #ev-modal:not(.hidden),
+        #collection-modal:not(.hidden),
+        #qk-modal:not(.hidden),
+        #duel-modal:not(.hidden) { animation: siteModalBackdrop 220ms ease-out both; }
+        #acc-modal:not(.hidden) > .ev-modal-box,
+        #weapon-guide-modal:not(.hidden) > .weapon-guide-modal-box,
+        #cos-modal:not(.hidden) > .ev-modal-box,
+        #ev-modal:not(.hidden) > .ev-modal-box,
+        .ar2-modal:not(.hidden) > div,
+        #collection-modal:not(.hidden) > section { animation: siteModalPanel 260ms cubic-bezier(.2, .75, .25, 1) both; }
+        #theme-pop:not(.hidden),
+        #map-results:not(.hidden),
+        .duel-sug:not(.hidden) { animation: sitePopoverEnter 190ms ease-out both; }
+        details[open] > :not(summary) { animation: siteDetailsReveal 220ms ease-out both; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            html *,
+            html *::before,
+            html *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
         /* affiché seulement quand le site est ouvert dans l'appli AR2 Crosshair */
         html:not(.in-app) .in-app-only { display: none !important; }
         html.in-app .web-only { display: none !important; }
@@ -627,7 +685,7 @@
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-4">
                 <div>
                     <h2 class="text-2xl font-extrabold text-white tracking-tight">Build / Sac à dos</h2>
-                    <p class="text-xs text-tactical-muted mt-1 max-w-3xl">Choisis ton sac et tes armes, puis remplis les cases avec tes chargeurs, soins et nourriture. Glisse un objet pour le déplacer, clique dessus pour le pivoter ou le retirer. Le bouton « Partager mon Build » crée un lien à envoyer à tes potes sur Discord.</p>
+                    <p class="text-xs text-tactical-muted mt-1 max-w-3xl">Choisis ton sac et tes armes, puis remplis les cases avec tes chargeurs, soins et nourriture. Glisse un objet pour le déplacer, clique dessus pour le pivoter ou le retirer. Tu peux aussi masquer les noms pour mieux voir les images. Le bouton « Partager mon Build » crée un lien à envoyer à tes potes sur Discord.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" id="bd-share" class="xh-dl primary">Partager mon Build</button>
@@ -644,7 +702,19 @@
             <div class="grid grid-cols-1 xl:grid-cols-[320px_1fr_300px] gap-5">
                 <div class="bg-tactical-card border border-tactical-border rounded-2xl p-4 space-y-3 self-start">
                     <label class="cr-field"><span>Nom du build</span><input id="bd-name" maxlength="40" placeholder="ex : Run militaire Faris"></label>
-                    <label class="cr-field"><span>Sac à dos</span><select id="bd-bag"></select></label>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted">Sac équipé</span>
+                            <span id="bd-bag-total" class="text-[10px] font-mono text-tactical-muted"></span>
+                        </div>
+                        <button type="button" id="bd-bag-open" aria-haspopup="dialog" aria-controls="bd-bag-modal" aria-expanded="false" class="w-full rounded-xl border border-tactical-border bg-gradient-to-br from-tactical-bg to-tactical-card p-3 text-left transition hover:border-tactical-accent/70 focus:outline-none focus:ring-2 focus:ring-tactical-accent/60">
+                            <span class="flex items-center justify-between gap-3">
+                                <span id="bd-bag-selected" class="min-w-0 flex-1"></span>
+                                <span class="shrink-0 rounded-lg border border-tactical-accent/40 bg-tactical-accent/10 px-2.5 py-2 text-[10px] font-extrabold uppercase tracking-wide text-tactical-accent">Choisir</span>
+                            </span>
+                        </button>
+                        <p class="text-[10px] leading-relaxed text-tactical-muted">Parcours les sacs en images et compare leur capacité avant de ranger ton build.</p>
+                    </div>
                     <div class="grid grid-cols-2 gap-2">
                         <label class="cr-field"><span>Arme principale</span><select id="bd-primary"></select></label>
                         <label class="cr-field"><span>Arme secondaire</span><select id="bd-secondary"></select></label>
@@ -659,7 +729,13 @@
                 <div class="bg-tactical-card border border-tactical-border rounded-2xl p-4 min-w-0">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div id="bd-bag-title" class="text-sm font-extrabold text-white"></div>
-                        <div id="bd-sel-tools" class="flex gap-1.5"></div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-tactical-border bg-tactical-bg px-2.5 py-1.5 text-[10px] font-bold text-tactical-muted transition hover:border-tactical-accent hover:text-white">
+                                <input id="bd-show-names" type="checkbox" checked class="h-3.5 w-3.5 cursor-pointer" style="accent-color:rgb(var(--t-acc))">
+                                Afficher les noms
+                            </label>
+                            <div id="bd-sel-tools" class="flex gap-1.5"></div>
+                        </div>
                     </div>
                     <div class="overflow-x-auto"><div id="bd-grid" class="relative mx-auto select-none touch-none"></div></div>
                     <div id="bd-msg" class="text-xs h-4 mt-2"></div>
@@ -671,6 +747,41 @@
                         <div class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted mb-2">Mes builds enregistrés</div>
                         <div id="bd-saved" class="space-y-1.5"></div>
                     </div>
+                </div>
+            </div>
+            <div id="bd-bag-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-5" role="dialog" aria-modal="true" aria-labelledby="bd-bag-dialog-title" aria-describedby="bd-bag-dialog-description">
+                <div class="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-tactical-border bg-[#0b1118] shadow-2xl">
+                    <div class="flex items-start justify-between gap-4 border-b border-tactical-border px-4 py-4 sm:px-6">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-extrabold uppercase tracking-[.18em] text-tactical-accent">Arsenal de rangement</div>
+                            <h3 id="bd-bag-dialog-title" class="mt-1 text-xl font-extrabold text-white sm:text-2xl">Choisir un sac à dos</h3>
+                            <p id="bd-bag-dialog-description" class="mt-1 text-xs text-tactical-muted">Compare les images, la capacité, la grille, la rareté et les lieux de loot des sacs répertoriés.</p>
+                        </div>
+                        <button type="button" data-bd-bag-close aria-label="Fermer le catalogue des sacs" class="shrink-0 rounded-lg border border-tactical-border px-3 py-2 text-sm font-bold text-tactical-muted transition hover:border-tactical-accent hover:text-white">✕</button>
+                    </div>
+                    <div class="space-y-3 border-b border-tactical-border px-4 py-3 sm:px-6">
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_180px_180px]">
+                            <input id="bd-bag-search" type="search" aria-label="Rechercher un sac par nom, rareté ou lieu" placeholder="Rechercher un sac, une rareté, un lieu…" class="min-w-0 rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-tactical-muted focus:border-tactical-accent">
+                            <select id="bd-bag-capacity" aria-label="Filtrer les sacs par capacité" class="rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2.5 text-xs text-white outline-none focus:border-tactical-accent">
+                                <option value="all">Toutes les capacités</option>
+                                <option value="small">Petits sacs · 9–12 cases</option>
+                                <option value="medium">Sacs moyens · 15–16 cases</option>
+                                <option value="large">Grands sacs · 18–20 cases</option>
+                            </select>
+                            <select id="bd-bag-sort" aria-label="Trier les sacs" class="rounded-xl border border-tactical-border bg-tactical-bg px-3 py-2.5 text-xs text-white outline-none focus:border-tactical-accent">
+                                <option value="capacity-desc">Trier : capacité max</option>
+                                <option value="capacity-asc">Trier : capacité min</option>
+                                <option value="rarity-desc">Trier : rareté</option>
+                                <option value="name-asc">Trier : nom A–Z</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span id="bd-bag-results" class="font-bold text-white" aria-live="polite"></span>
+                            <span class="text-tactical-muted">Les armes équipées restent dans leurs emplacements dédiés.</span>
+                            <a class="font-semibold text-tactical-accent hover:underline" href="https://roblox-apocalypse-rising.fandom.com/wiki/Backpacks_(Apocalypse_Rising_2)" target="_blank" rel="noopener noreferrer">Source des dimensions ↗</a>
+                        </div>
+                    </div>
+                    <div id="bd-bag-grid" class="grid flex-1 auto-rows-max grid-cols-1 content-start gap-3 overflow-y-auto p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3"></div>
                 </div>
             </div>
         </section>
@@ -1018,7 +1129,7 @@
             <div class="flex items-center gap-4 w-full sm:w-auto">
                 <div class="text-xs uppercase font-bold tracking-wider text-tactical-accent flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-tactical-accent animate-ping"></span>
-                    <span>Comparateur (<span id="compare-count">0</span>/3)</span>
+                    <span>Comparateur (<span id="compare-count">0</span>/5)</span>
                 </div>
                 <!-- Selected Item Chips -->
                 <div class="flex items-center gap-2 overflow-x-auto" id="compare-chips">
@@ -1586,7 +1697,8 @@
         let currentCategory = 'Tous';
         let searchQuery = '';
         let sortBy = 'tier-desc';
-        let compareList = []; // Array of item IDs (max 3)
+        const COMPARE_LIMIT = 5;
+        let compareList = []; // Array of item IDs
         let modalView = 'table'; // 'table' | 'chart'
 
         // ============================================================
@@ -2158,8 +2270,8 @@
                     alert("Vous ne pouvez comparer que des objets du même type (armes avec armes, sacs avec sacs, etc.). Videz le comparateur pour changer de type.");
                     return;
                 }
-                if (compareList.length >= 3) {
-                    alert("Vous ne pouvez comparer que 3 objets au maximum simultanément.");
+                if (compareList.length >= COMPARE_LIMIT) {
+                    alert(`Vous ne pouvez comparer que ${COMPARE_LIMIT} objets au maximum simultanément.`);
                     return;
                 }
                 compareList.push(id);
@@ -2426,21 +2538,24 @@
         function renderModalContent() {
             const container = document.getElementById('modal-comparison-content');
             const itemsToCompare = compareList.map(id => ALL_ITEMS.find(w => w.id === id)).filter(Boolean);
-            const allWeapons = itemsToCompare.length && itemsToCompare.every(w => isWeapon(w));
-            if (!allWeapons && modalView !== 'table') modalView = 'table';
+            const allWeapons = itemsToCompare.length > 0 && itemsToCompare.every(isWeapon);
+            const allAttachments = itemsToCompare.length > 0 && itemsToCompare.every(item => item.type === 'attachment');
+            const hasRadar = allWeapons || allAttachments;
+            if ((!hasRadar && modalView === 'chart') || (!allWeapons && modalView === 'ttk')) modalView = 'table';
 
             document.getElementById('view-table-btn').className = cmpBtnClass(modalView === 'table');
             const chartBtn = document.getElementById('view-chart-btn');
             const ttkBtn = document.getElementById('view-ttk-btn');
             chartBtn.className = cmpBtnClass(modalView === 'chart');
             ttkBtn.className = cmpBtnClass(modalView === 'ttk');
-            chartBtn.style.display = allWeapons ? 'flex' : 'none';
+            chartBtn.style.display = hasRadar ? 'flex' : 'none';
             ttkBtn.style.display = allWeapons ? 'flex' : 'none';
             const diffWrap = document.getElementById('cmp-diff-wrap');
-            if (diffWrap) diffWrap.style.display = allWeapons && itemsToCompare.length > 1 ? 'flex' : 'none';
+            if (diffWrap) diffWrap.style.display = hasRadar && itemsToCompare.length > 1 ? 'flex' : 'none';
 
             const scroll = container.scrollTop;
             if (modalView === 'chart' && allWeapons) container.innerHTML = buildRadarSection(itemsToCompare);
+            else if (modalView === 'chart' && allAttachments) container.innerHTML = buildAttachmentRadarSection(itemsToCompare);
             else if (modalView === 'ttk' && allWeapons) container.innerHTML = buildTTKSection(itemsToCompare);
             else if (allWeapons) container.innerHTML = buildWeaponComparisonTable(itemsToCompare);
             else container.innerHTML = buildItemComparisonTable(itemsToCompare);
@@ -2710,7 +2825,13 @@
             { key: 'hipfire', label: 'Préc. hanche', suffix: '%' },
             { key: 'capacity', label: 'Chargeur', suffix: ' balles' }
         ];
-        const RADAR_COLORS = ['#00ff88', '#e5c07b', '#ff4757'];
+        const ATTACHMENT_RADAR_AXES = [
+            { key: 'aimSpeed', label: 'Vitesse de visée' },
+            { key: 'recoilCtrl', label: 'Contrôle recul' },
+            { key: 'hipfire', label: 'Précision hanche' },
+            { key: 'aimAcc', label: 'Précision visée' }
+        ];
+        const RADAR_COLORS = ['#00ff88', '#e5c07b', '#ff4757', '#38bdf8', '#c084fc'];
 
         function buildRadarSection(baseWeapons) {
             const weaponsToCompare = baseWeapons.map(effWeapon);
@@ -2742,12 +2863,31 @@
             `;
         }
 
-        function buildRadarSVG(weaponsToCompare) {
-            const N = RADAR_AXES.length;
+        function buildAttachmentRadarSection(attachments) {
+            const modifier = value => value > 0 ? `+${value}` : String(value);
+            return `
+                <div class="w-full bg-tactical-bg/60 border border-tactical-border rounded-2xl p-4">
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-tactical-muted mb-3">Accessoires comparés</div>
+                    <div class="flex flex-wrap gap-2">
+                        ${attachments.map((item, i) => `<div class="flex flex-wrap items-center gap-2 rounded-xl border bg-tactical-card px-3 py-2 text-xs" style="border-color:${RADAR_COLORS[i]}"><span class="h-2 w-5 rounded-full" style="background:${RADAR_COLORS[i]}"></span><b class="text-white">${item.name}</b><span class="text-tactical-muted">${item.slot}</span><span class="text-tactical-muted">Zoom : ${item.zoom || '—'}</span><span class="text-tactical-muted">${item.silent ? 'Silencieux' : 'Non silencieux'}</span></div>`).join('')}
+                    </div>
+                </div>
+                ${buildRadarSVG(attachments, ATTACHMENT_RADAR_AXES, {
+                    normalize: value => Math.max(0, Math.min(1, (value + 3) / 6)),
+                    format: modifier,
+                    ariaLabel: 'Graphique radar des modificateurs d’accessoires'
+                })}
+                ${cmpShowDiff && attachments.length > 1 ? `<div class="w-full overflow-x-auto"><table class="w-full text-xs font-mono"><thead><tr class="text-tactical-muted"><th class="text-left p-2">Stat</th>${attachments.map((item, i) => `<th class="text-right p-2" style="color:${RADAR_COLORS[i]}">${item.name}</th>`).join('')}</tr></thead><tbody>${ATTACHMENT_RADAR_AXES.map(axis => { const values = attachments.map(item => +item[axis.key] || 0); return `<tr class="border-t border-tactical-border/50"><td class="p-2 text-tactical-muted">${axis.label}</td>${attachments.map((item, i) => `<td class="p-2 text-right font-bold ${RANK_TXT[cmpRank(values[i], values)]}">${modifier(values[i])}${i ? cmpDelta(values[i], values[0]) : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>` : ''}
+                <p class="text-xs text-tactical-muted text-center max-w-2xl mx-auto">Chaque modificateur va de −3 à +3 : 0 est neutre, les valeurs positives améliorent la statistique. Le zoom et le silencieux sont indiqués séparément, car ils ne partagent pas cette échelle.</p>
+            `;
+        }
+
+        function buildRadarSVG(items, axes = RADAR_AXES, options = {}) {
+            const N = axes.length;
             const cx = 310, cy = 280, R = 175;
             const maxima = {};
             const RADAR_CAP = { rof: 1100, capacity: 100 };
-            RADAR_AXES.forEach(a => { maxima[a.key] = Math.max(...WEAPONS_DATA.map(w => Math.min(w[a.key], RADAR_CAP[a.key] || Infinity)), 1); });
+            if (!options.normalize) axes.forEach(axis => { maxima[axis.key] = Math.max(...WEAPONS_DATA.map(item => Math.min(item[axis.key], RADAR_CAP[axis.key] || Infinity)), 1); });
 
             const pointAt = (ang, r) => [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
             const axisAngle = i => -Math.PI / 2 + i * 2 * Math.PI / N;
@@ -2757,14 +2897,14 @@
             let rings = '';
             for (let ring = 1; ring <= 5; ring++) {
                 const r = R * ring / 5;
-                const pts = RADAR_AXES.map((_, i) => point(i, r).join(',')).join(' ');
+                const pts = axes.map((_, i) => point(i, r).join(',')).join(' ');
                 rings += `<polygon points="${pts}" fill="none" stroke="#4a5568" stroke-width="1"/>`;
             }
 
             // Rayons + étiquettes d'axes
             let spokes = '';
             let labels = '';
-            RADAR_AXES.forEach((axis, i) => {
+            axes.forEach((axis, i) => {
                 const [x, y] = point(i, R);
                 spokes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#4a5568" stroke-width="1"/>`;
                 const [lx, ly] = point(i, R + 42);
@@ -2775,13 +2915,14 @@
             // Polygones + valeurs par arme (avec léger décalage angulaire pour éviter les chevauchements)
             let polys = '';
             let values = '';
-            const nW = weaponsToCompare.length;
-            weaponsToCompare.forEach((w, wi) => {
+            const nW = items.length;
+            items.forEach((item, wi) => {
                 const color = RADAR_COLORS[wi];
                 const spread = (wi - (nW - 1) / 2) * 0.16; // décalage en radians
                 const pts = [];
-                RADAR_AXES.forEach((axis, i) => {
-                    const norm = Math.min(w[axis.key] / maxima[axis.key], 1);
+                axes.forEach((axis, i) => {
+                    const value = Number(item[axis.key]) || 0;
+                    const norm = options.normalize ? options.normalize(value, axis, item) : Math.min(value / maxima[axis.key], 1);
                     const r = norm * R;
                     const [x, y] = point(i, r);
                     pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
@@ -2789,13 +2930,14 @@
                     // Valeur affichée près du sommet, décalage angulaire renforcé près du centre
                     const spreadEff = spread * (1 + 2.6 * (R - r) / R);
                     const [vx, vy] = pointAt(axisAngle(i) + spreadEff, r + 26);
-                    values += `<text x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" text-anchor="middle" class="radar-value" fill="${color}">[${w[axis.key]}]</text>`;
+                    const display = options.format ? options.format(value, axis, item) : value;
+                    values += `<text x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" text-anchor="middle" class="radar-value" fill="${color}">[${display}]</text>`;
                 });
                 polys += `<polygon points="${pts.join(' ')}" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" class="radar-poly" style="color:${color};"/>`;
             });
 
             return `
-                <svg viewBox="0 0 620 560" class="w-full max-w-2xl" role="img" aria-label="Graphique radar des statistiques">
+                <svg viewBox="0 0 620 560" class="w-full max-w-2xl" role="img" aria-label="${options.ariaLabel || 'Graphique radar des statistiques'}">
                     <g>${rings}${spokes}${labels}${polys}${values}</g>
                 </svg>
             `;
@@ -3432,6 +3574,14 @@
             if (isFind && typeof fiRender === 'function') fiRender();
             if (isXh && typeof xhRender === 'function') xhRender();
             if (isLieux && typeof ulRender === 'function') ulRender();
+            animateSiteView();
+        }
+        function animateSiteView() {
+            const main = document.getElementById('main-content');
+            main.classList.remove('site-view-enter');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            void main.offsetWidth;
+            main.classList.add('site-view-enter');
         }
     </script>
     <script>
@@ -4745,8 +4895,9 @@
         ];
         const BD_KIND_COLOR = { w: '#ff4757', m: '#e5c07b', a: '#fbbf24', h: '#ff7eb3', f: '#fb923c', x: '#22d3ee', e: '#a78bfa' };
         const BD_TABS = [['w', 'Armes'], ['m', 'Chargeurs'], ['a', 'Munitions'], ['h', 'Soins'], ['f', 'Nourriture'], ['x', 'Accessoires']];
+        const BD_BAG_RARITY_COLOR = { 'Commun': '#94a3b8', 'Peu commun': '#4ade80', 'Rare': '#60a5fa', 'Très rare': '#c084fc' };
         let bd = { name: '', bag: 'rucksack', p: '', s: '', items: [] };
-        let bdSel = -1, bdTab = 'm', bdQ = '', bdSaved = [], bdDrag = null;
+        let bdSel = -1, bdTab = 'm', bdQ = '', bdSaved = [], bdDrag = null, bdShowItemNames = true;
         try { bdSaved = JSON.parse(localStorage.getItem(BD_KEY) || '[]'); if (!Array.isArray(bdSaved)) bdSaved = []; } catch (e) { bdSaved = []; }
         const bdSaveStore = () => { try { localStorage.setItem(BD_KEY, JSON.stringify(bdSaved)); } catch (e) {} };
         const bdWeapons = () => ALL_ITEMS.filter(i => i.type === 'weapon' || i.type === 'explosive');
@@ -4771,7 +4922,7 @@
             if (k === 'x') { const a = ATTACHMENTS_DATA.find(x => x.id === id); if (!a) return null; return { k, name: a.name, w: a.slot === 'Sous-canon' ? 1 : 2, h: 1, kg: .3, ref: a }; }
             return null;
         }
-        // « 2x6 » (wiki) -> [6, 2] : largeur = grande dimension
+        // Pour les objets rangés, la longueur est placée horizontalement par défaut.
         function bdParseSize(sz) { const m = /^(\d+)\s*x\s*(\d+)$/.exec(String(sz || '')); if (!m) return null; const a = +m[1], b = +m[2]; return [Math.max(a, b), Math.min(a, b)]; }
         function bdDims() { const b = BACKPACKS_DATA.find(x => x.id === bd.bag) || BACKPACKS_DATA[0]; return b.grid || bdParseSize(b.size) || [5, Math.max(1, Math.ceil((b.slots || 12) / 5))]; }
         function bdSize(it) { const d = bdDef(it.key); if (!d) return [1, 1]; return it.r ? [d.h, d.w] : [d.w, d.h]; }
@@ -4806,8 +4957,109 @@
         }
         function bdMsg(t, ok = true) { const m = document.getElementById('bd-msg'); if (m) { m.textContent = t; m.className = 'text-xs h-4 mt-2 ' + (ok ? 'text-tactical-accent' : 'text-tactical-red'); } }
 
+        function bdRenderBagPicker() {
+            const b = BACKPACKS_DATA.find(x => x.id === bd.bag) || BACKPACKS_DATA[0];
+            const color = BD_BAG_RARITY_COLOR[b.rarity] || '#e5c07b';
+            document.getElementById('bd-bag-selected').innerHTML = `
+                <span class="flex items-center gap-3">
+                    <span class="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-lg border border-tactical-border bg-black/20 p-1">${itemPic(b.id, 'max-h-full max-w-full object-contain', bdPlain(b.name))}</span>
+                    <span class="min-w-0">
+                        <span class="block truncate text-sm font-extrabold text-white">${crEsc(bdPlain(b.name))}</span>
+                        <span class="mt-1 flex flex-wrap items-center gap-1.5">
+                            <span class="rounded-md border px-1.5 py-0.5 text-[9px] font-bold uppercase" style="color:${color};border-color:${color}66;background:${color}14">${crEsc(b.rarity)}</span>
+                            <span class="text-[10px] font-mono text-tactical-muted">${b.slots} cases · ${crEsc(b.size)}</span>
+                        </span>
+                    </span>
+                </span>`;
+            document.getElementById('bd-bag-total').textContent = `${BACKPACKS_DATA.length} sacs`;
+        }
+
+        function bdSearchText(value) {
+            return bdPlain(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
+
+        function bdRenderBagCatalog() {
+            const query = bdSearchText(document.getElementById('bd-bag-search').value.trim());
+            const capacity = document.getElementById('bd-bag-capacity').value;
+            const sort = document.getElementById('bd-bag-sort').value;
+            const rarityOrder = { 'Très rare': 4, 'Rare': 3, 'Peu commun': 2, 'Commun': 1 };
+            const bags = BACKPACKS_DATA.filter(b => {
+                if (capacity === 'small' && b.slots > 12) return false;
+                if (capacity === 'medium' && (b.slots <= 12 || b.slots > 16)) return false;
+                if (capacity === 'large' && b.slots < 18) return false;
+                return !query || bdSearchText([b.name, b.rarity, b.size, b.loot, b.description].join(' ')).includes(query);
+            }).slice().sort((a, b) => {
+                if (sort === 'name-asc') return bdPlain(a.name).localeCompare(bdPlain(b.name), 'fr', { sensitivity: 'base' });
+                if (sort === 'rarity-desc') return (rarityOrder[b.rarity] || 0) - (rarityOrder[a.rarity] || 0) || b.slots - a.slots;
+                return (sort === 'capacity-asc' ? a.slots - b.slots : b.slots - a.slots) || bdPlain(a.name).localeCompare(bdPlain(b.name), 'fr', { sensitivity: 'base' });
+            });
+            document.getElementById('bd-bag-results').textContent = `${bags.length} / ${BACKPACKS_DATA.length} sacs`;
+            document.getElementById('bd-bag-grid').innerHTML = bags.length ? bags.map(b => {
+                const color = BD_BAG_RARITY_COLOR[b.rarity] || '#e5c07b';
+                const selected = b.id === bd.bag;
+                return `<article data-bd-bag-card="${crEsc(b.id)}" class="group flex flex-col overflow-hidden rounded-xl border ${selected ? 'border-tactical-accent/70 bg-tactical-accent/[.06]' : 'border-tactical-border bg-tactical-card'} transition duration-200 hover:-translate-y-0.5 hover:border-tactical-accent/60">
+                    <div class="relative flex h-28 items-center justify-center overflow-hidden border-b border-tactical-border bg-[radial-gradient(ellipse_at_50%_80%,rgba(0,255,136,.12),transparent_70%),linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,.2))] p-3">
+                        ${itemPic(b.id, 'max-h-full max-w-full object-contain drop-shadow-lg', bdPlain(b.name))}
+                        <span class="absolute left-2.5 top-2.5 rounded-md border px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide" style="color:${color};border-color:${color}66;background:${color}18">${crEsc(b.rarity)}</span>
+                        ${selected ? '<span class="absolute right-2.5 top-2.5 rounded-md border border-tactical-accent/60 bg-black/60 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-tactical-accent">Équipé</span>' : ''}
+                    </div>
+                    <div class="flex flex-1 flex-col p-3">
+                        <h4 class="min-h-10 text-sm font-extrabold leading-snug text-white">${crEsc(bdPlain(b.name))}</h4>
+                        <div class="mt-2 grid grid-cols-2 gap-2">
+                            <div class="rounded-lg border border-tactical-border/80 bg-tactical-bg/70 px-2 py-1.5">
+                                <span class="block text-[8px] font-bold uppercase tracking-wider text-tactical-muted">Capacité</span>
+                                <span class="font-mono text-xs font-extrabold text-tactical-accent">${b.slots} cases</span>
+                            </div>
+                            <div class="rounded-lg border border-tactical-border/80 bg-tactical-bg/70 px-2 py-1.5">
+                                <span class="block text-[8px] font-bold uppercase tracking-wider text-tactical-muted">Grille</span>
+                                <span class="font-mono text-xs font-extrabold text-white">${crEsc(b.size)}</span>
+                            </div>
+                        </div>
+                        <p class="mt-2 text-[10px] leading-relaxed text-gray-300"><span class="font-bold text-tactical-muted">Loot :</span> ${crEsc(bdPlain(b.loot || 'Lieu non confirmé'))}</p>
+                        <p class="mt-1 min-h-8 text-[10px] leading-relaxed text-tactical-muted">${crEsc(bdPlain(b.description || 'Aucune description disponible.'))}</p>
+                        <button type="button" data-bd-bag-select="${crEsc(b.id)}" aria-pressed="${selected}" class="mt-3 w-full rounded-lg border px-3 py-2 text-[10px] font-extrabold uppercase tracking-wide transition ${selected ? 'border-tactical-accent/60 bg-tactical-accent/10 text-tactical-accent hover:bg-tactical-accent/15' : 'border-tactical-border bg-tactical-bg text-white hover:border-tactical-accent hover:text-tactical-accent'}">
+                            ${selected ? 'Sac actuellement équipé' : 'Choisir ce sac'}
+                        </button>
+                    </div>
+                </article>`;
+            }).join('') : '<div class="col-span-full rounded-xl border border-dashed border-tactical-border p-8 text-center"><p class="text-sm font-bold text-white">Aucun sac trouvé</p><p class="mt-1 text-xs text-tactical-muted">Essaie un autre nom ou enlève le filtre de capacité.</p></div>';
+        }
+
+        function bdOpenBagPicker() {
+            const modal = document.getElementById('bd-bag-modal');
+            document.getElementById('bd-bag-search').value = '';
+            document.getElementById('bd-bag-capacity').value = 'all';
+            document.getElementById('bd-bag-sort').value = 'capacity-desc';
+            bdRenderBagCatalog();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('bd-bag-open').setAttribute('aria-expanded', 'true');
+            document.getElementById('bd-bag-search').focus();
+        }
+
+        function bdCloseBagPicker() {
+            const modal = document.getElementById('bd-bag-modal');
+            if (modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('bd-bag-open').setAttribute('aria-expanded', 'false');
+            document.getElementById('bd-bag-open').focus();
+        }
+
+        function bdChooseBag(id) {
+            const bag = BACKPACKS_DATA.find(b => b.id === id);
+            if (!bag) return;
+            if (bag.id !== bd.bag) {
+                bd.bag = bag.id;
+                const lost = bdRepack(true);
+                bdRender();
+                bdMsg(lost ? `${lost} objet(s) ne rentraient plus dans ${bdPlain(bag.name)} et ont été retirés.` : `${bdPlain(bag.name)} équipé · ${bag.slots} cases.`, !lost);
+            }
+            bdCloseBagPicker();
+        }
+
         function bdRenderSelects() {
-            document.getElementById('bd-bag').innerHTML = BACKPACKS_DATA.slice().sort((a, b) => a.slots - b.slots || bdPlain(a.name).localeCompare(bdPlain(b.name))).map(b => `<option value="${b.id}" ${b.id === bd.bag ? 'selected' : ''}>${bdPlain(b.name)} — ${b.slots} cases (${b.size})</option>`).join('');
+            bdRenderBagPicker();
             const opts = sel => `<option value="">— Aucune —</option>` + bdWeapons().filter(w => w.type === 'weapon').slice().sort((a, b) => bdPlain(a.name).localeCompare(bdPlain(b.name))).map(w => `<option value="${w.id}" ${w.id === sel ? 'selected' : ''}>${bdPlain(w.name)} (${bdPlain(w.caliber)})</option>`).join('');
             document.getElementById('bd-primary').innerHTML = opts(bd.p);
             document.getElementById('bd-secondary').innerHTML = opts(bd.s);
@@ -4853,7 +5105,7 @@
                 const label = d.k === 'a' ? d.short : d.name;
                 return `<div data-bd-item="${i}" title="${crEsc(d.name)}" class="absolute rounded-md cursor-grab flex flex-col justify-between p-1 overflow-hidden ${i === bdSel ? 'ring-2 ring-white z-10' : ''}" style="left:${it.x * BD_CELL}px;top:${it.y * BD_CELL}px;width:${w * BD_CELL - 2}px;height:${h * BD_CELL - 2}px;background:${c}26;border:1.5px solid ${c}">
                     ${itemImgInfo(it.key) ? `<span class="bd-pic">${itemPic(it.key)}</span>` : ''}
-                    <span class="relative text-[9px] leading-tight font-bold text-white break-words ${itemImgInfo(it.key) ? (w * h === 1 ? 'hidden' : 'bg-black/50 rounded px-0.5 self-start') : ''}" style="text-shadow:0 1px 2px #000,0 0 3px #000;${w === 1 && h >= 2 ? 'writing-mode:vertical-rl' : ''}">${crEsc(label)}</span>
+                    ${bdShowItemNames ? `<span class="relative text-[9px] leading-tight font-bold text-white break-words ${itemImgInfo(it.key) ? (w * h === 1 ? 'hidden' : 'bg-black/50 rounded px-0.5 self-start') : ''}" style="text-shadow:0 1px 2px #000,0 0 3px #000;${w === 1 && h >= 2 ? 'writing-mode:vertical-rl' : ''}">${crEsc(label)}</span>` : ''}
                     ${d.ammo ? `<span class="relative text-[9px] font-mono" style="color:${c};text-shadow:0 1px 2px #000">${d.ammo}</span>` : ''}
                 </div>`;
             }).join('');
@@ -4915,7 +5167,19 @@
 
         function bdSetup() {
             const sec = document.getElementById('build-section'); if (!sec) return;
-            document.getElementById('bd-bag').onchange = e => { bd.bag = e.target.value; const lost = bdRepack(true); bdRender(); if (lost) bdMsg(`${lost} objet(s) ne rentraient plus et ont été retirés.`, false); };
+            const bagModal = document.getElementById('bd-bag-modal');
+            if (bagModal.parentElement !== document.body) document.body.appendChild(bagModal);
+            document.getElementById('bd-show-names').onchange = e => { bdShowItemNames = e.target.checked; bdRenderGrid(); };
+            document.getElementById('bd-bag-open').onclick = bdOpenBagPicker;
+            bagModal.addEventListener('click', e => {
+                const choose = e.target.closest('[data-bd-bag-select]');
+                if (choose) { bdChooseBag(choose.dataset.bdBagSelect); return; }
+                if (e.target === bagModal || e.target.closest('[data-bd-bag-close]')) bdCloseBagPicker();
+            });
+            ['bd-bag-search', 'bd-bag-capacity', 'bd-bag-sort'].forEach(id => {
+                const control = document.getElementById(id);
+                control.addEventListener(id === 'bd-bag-search' ? 'input' : 'change', bdRenderBagCatalog);
+            });
             document.getElementById('bd-primary').onchange = e => { bd.p = e.target.value; bdRenderPalette(); bdRenderStats(); };
             document.getElementById('bd-secondary').onchange = e => { bd.s = e.target.value; bdRenderPalette(); bdRenderStats(); };
             document.getElementById('bd-name').oninput = e => { bd.name = e.target.value; };
@@ -4971,6 +5235,7 @@
             };
             grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
             document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !bagModal.classList.contains('hidden')) { e.preventDefault(); bdCloseBagPicker(); return; }
                 if (currentGroup !== 'build' || bdSel < 0 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
                 if (e.key === 'r' || e.key === 'R') { e.preventDefault(); bdRotate(); }
                 if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); bdDelete(); }

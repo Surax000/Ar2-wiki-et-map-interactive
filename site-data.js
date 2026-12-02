@@ -188,7 +188,7 @@ const ATTACHMENTS_DATA = [
 ];
 
 // ============================================================
-// DATA STORE - Sacs à Dos (capacité en cases d'inventaire)
+// DATA STORE - Sacs à Dos (grille largeur × hauteur, capacité en cases)
 // estimated: true = capacité non confirmée officiellement
 // ============================================================
 const B = (o) => ({ category: 'Sacs à Dos', type: 'backpack', iconType: 'backpack', estimated: false, ...o });
@@ -238,7 +238,11 @@ const BACKPACKS_DATA = [
     {"category": "Sacs à Dos", "type": "backpack", "iconType": "backpack", "estimated": false, "id": "white-duffel", "name": "White Military Duffel Bag", "grid": [6, 3], "size": "3x6", "slots": 18, "rarity": "Très rare", "loot": "Lâché par l'infecté Fanatic (grotte de Beaufort)", "description": "Sac de paquetage blanc. Grille 3x6 = 18 cases."},
     {"category": "Sacs à Dos", "type": "backpack", "iconType": "backpack", "estimated": false, "id": "heavy-survey", "name": "Heavy Survey Backpack", "grid": [5, 4], "size": "4x5", "slots": 20, "rarity": "Très rare", "loot": "Lâché par les infectés Hazmat", "description": "Sac lourd d'expédition. Grille 4x5 = 20 cases."},
     {"category": "Sacs à Dos", "type": "backpack", "iconType": "backpack", "estimated": false, "id": "kolobok", "name": "Heavy Soviet Kolobok Backpack", "grid": [5, 4], "size": "4x5", "slots": 20, "rarity": "Très rare", "loot": "Rarement dans les caisses soviétiques (zones soviétiques)", "description": "Sac soviétique lourd, 20 cases. Grille 4x5 = 20 cases."}
-];
+].map(bag => {
+    // Older entries stored the longest side first; the wiki lists width × height.
+    const dimensions = /^(\d+)\s*x\s*(\d+)$/i.exec(bag.size || '');
+    return dimensions ? { ...bag, grid: [+dimensions[1], +dimensions[2]] } : bag;
+});
 
 // ============================================================
 // DATA STORE - Nourriture & Survie (énergie / hydratation)

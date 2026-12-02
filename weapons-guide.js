@@ -90,7 +90,6 @@
 
     function card(item) {
         const info = grade(item);
-        const compared = typeof compareList !== 'undefined' && compareList.includes(item.id);
         return `<article class="bg-tactical-card border border-tactical-border rounded-2xl p-4 hover:border-tactical-accent/70 hover:shadow-lg hover:shadow-tactical-accent/5 transition-all">
             <button type="button" data-wg-open="${esc(item.id)}" aria-label="Voir la fiche de ${esc(item.name)}" class="group w-full text-left">
             ${weaponImage(item, '')}
@@ -108,7 +107,6 @@
             <span class="mt-3 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-tactical-accent">Ouvrir la fiche <span aria-hidden="true">→</span></span>
             </button>
             ${sourceBadges(item)}
-            <button type="button" data-wg-compare="${esc(item.id)}" class="mt-3 w-full rounded-xl border px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition ${compared ? 'border-tactical-accent bg-tactical-accent/10 text-tactical-accent' : 'border-tactical-border text-white hover:border-tactical-accent/60'}">${compared ? 'Retirer du comparateur' : 'Comparer cette arme'}</button>
         </article>`;
     }
 
@@ -261,13 +259,6 @@
                 }
             });
             root.addEventListener('click', event => {
-                const compare = event.target.closest('[data-wg-compare]');
-                if (compare) {
-                    if (typeof toggleCompare !== 'function') return;
-                    toggleCompare(compare.dataset.wgCompare);
-                    renderResults();
-                    return;
-                }
                 const target = event.target.closest('[data-wg-open],[data-wg-category],[data-wg-rarity]');
                 if (!target) return;
                 if (target.dataset.wgOpen) return open(target.dataset.wgOpen);

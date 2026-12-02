@@ -190,10 +190,16 @@
         controls.scrollTop = 0; content.scrollTop = 0;
         requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     }
+    function animateContent() {
+        content.classList.remove('settings-view-enter');
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        void content.offsetWidth;
+        content.classList.add('settings-view-enter');
+    }
     const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    nav.addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; st.cat = b.dataset.cat; const si = document.getElementById('set-search'); if (query) { query = ''; si.value = ''; } save(); render(); });
-    content.addEventListener('click', e => { const b = e.target.closest('.subtab'); if (!b) return; st.sub[st.cat] = b.dataset.sub; save(); render(); });
+    nav.addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; st.cat = b.dataset.cat; const si = document.getElementById('set-search'); if (query) { query = ''; si.value = ''; } save(); render(); animateContent(); });
+    content.addEventListener('click', e => { const b = e.target.closest('.subtab'); if (!b) return; st.sub[st.cat] = b.dataset.sub; save(); render(); animateContent(); });
     document.getElementById('set-search').addEventListener('input', e => { query = e.target.value.trim(); if (query.length < 2) query = ''; render(); });
     document.addEventListener('keydown', e => {
         if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.hk) return;
@@ -204,8 +210,8 @@
     const ckSum = document.querySelector('#ck-box summary');
     if (ckSum) new MutationObserver(() => { const t = content.querySelector('.subtab[data-sub="ck-box"]'); if (t) t.innerHTML = subLabel('ck-box'); }).observe(ckSum, { childList: true, characterData: true, subtree: true });
     // liens internes : ouvre une catégorie / un onglet (ex : data-goto="hk-box")
-    document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (!g || !blocks[g.dataset.goto]) return; const b = blocks[g.dataset.goto]; st.cat = b.cat.id; st.sub[b.cat.id] = g.dataset.goto; query = ''; document.getElementById('set-search').value = ''; save(); render(); });
-    window.AR2SettingsNav = { go: id => { const b = blocks[id]; if (!b) return; st.cat = b.cat.id; st.sub[b.cat.id] = id; render(); }, cats: CATS, favs: () => favs.slice(), toggleFav: k => { const i = favs.indexOf(k); if (i >= 0) favs.splice(i, 1); else if (fields[k]) favs.push(k); favSave(); favPaint(); render(); } };
+    document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (!g || !blocks[g.dataset.goto]) return; const b = blocks[g.dataset.goto]; st.cat = b.cat.id; st.sub[b.cat.id] = g.dataset.goto; query = ''; document.getElementById('set-search').value = ''; save(); render(); animateContent(); });
+    window.AR2SettingsNav = { go: id => { const b = blocks[id]; if (!b) return; st.cat = b.cat.id; st.sub[b.cat.id] = id; render(); animateContent(); }, cats: CATS, favs: () => favs.slice(), toggleFav: k => { const i = favs.indexOf(k); if (i >= 0) favs.splice(i, 1); else if (fields[k]) favs.push(k); favSave(); favPaint(); render(); } };
     const pvBox = document.querySelector('.preview');
     if (pvBox && window.ResizeObserver) { let t = 0; new ResizeObserver(() => { cancelAnimationFrame(t); t = requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); }).observe(pvBox); }
     render();

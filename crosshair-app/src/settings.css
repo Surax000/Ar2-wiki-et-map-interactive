@@ -277,3 +277,38 @@ textarea:focus { border-color: var(--c-acc,#00ff88); }
 .custom-part-grid input, .custom-part-grid select { width: 100%; min-width: 0; }
 .custom-part-grid input[type=color] { width: 100%; height: 30px; }
 .custom-empty { padding: 8px 0; }
+
+@keyframes settingsViewEnter {
+    from { opacity: .55; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes settingsDialogEnter {
+    from { opacity: 0; transform: translateY(16px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes settingsPopoverEnter {
+    from { opacity: 0; transform: translateY(-7px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes settingsBackdropFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.content.settings-view-enter { animation: settingsViewEnter 340ms cubic-bezier(.2, .75, .25, 1) both; }
+button:not(:disabled) { -webkit-tap-highlight-color: transparent; transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.05); }
+button:not(:disabled):active { transform: scale(.97); }
+.panel { transition: border-color 180ms ease, box-shadow 180ms ease; }
+.pitem { transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease; }
+.pitem:hover { transform: translateX(2px); }
+.hk-dialog[open] { animation: settingsDialogEnter 260ms cubic-bezier(.2, .75, .25, 1) both; }
+.hk-dialog::backdrop { animation: settingsBackdropFade 220ms ease-out both; }
+.rg-weapon-results:not(.hidden) { animation: settingsPopoverEnter 190ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
