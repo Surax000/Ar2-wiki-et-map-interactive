@@ -88,14 +88,26 @@ test('every backpack in the inventory catalog has a bundled image', () => {
     const imageMapMatch = html.match(/const ITEM_IMG = (\{.*?\});\s*const ITEM_IMG_BASE/s);
     assert.ok(imageMapMatch, 'item image map must be present');
     const imageMap = JSON.parse(imageMapMatch[1]);
+    const expectedCapacities = new Map([
+        [16, ['schoolbag']],
+        [24, ['drawstring', 'briefcase', 'knapsack', 'large-schoolbag']],
+        [32, ['college-pack', 'daypack']],
+        [40, ['commercial-parachute', 'rifle-bag', 'rucksack-civ', 'us-recon', 'vintage-us-army', 'vintage-soviet', 'utility-safety', 'garbage-bag', 'pirate-rucksack', 'tan-us-recon', 'soviet-assault']],
+        [48, ['guide-pack', 'guitar-case', 'hiking-pack', 'military-rucksack', 'military-parachute', 'weaved-basket', 'radio-pack', 'tan-us-rucksack', 'tan-mil-parachute']],
+        [56, ['duffel-bag', 'rucksack', 'heavy-us-recon', 'heavy-us-rucksack', 'duffel', 'us-seabag', 'canvas-duffel', 'hard-suitcase', 'soft-suitcase', 'golden-duffel', 'magenta-duffel', 'spec-ops', 'maroon-duffel', 'tan-us-duffel', 'tan-heavy-rucksack', 'white-duffel', 'heavy-survey', 'kolobok']]
+    ]);
+    const capacitiesById = new Map([...expectedCapacities].flatMap(([capacity, ids]) => ids.map(id => [id, capacity])));
+    assert.equal(capacitiesById.size, dataContext.datasets.BACKPACKS_DATA.length, 'every backpack should have an official capacity');
 
     for (const backpack of dataContext.datasets.BACKPACKS_DATA) {
         const image = imageMap[backpack.id];
         assert.ok(image, `missing image mapping for ${backpack.id}`);
         assert.ok(fs.existsSync(path.join(root, 'img', 'items', `${image[0]}.webp`)), `missing bundled image for ${backpack.id}`);
-        const dimensions = backpack.size.split('x').map(Number);
-        assert.deepEqual(Array.from(backpack.grid), dimensions, `grid dimensions should match the wiki for ${backpack.name}`);
-        assert.equal(backpack.slots, dimensions[0] * dimensions[1], `capacity should match the wiki for ${backpack.name}`);
+        const capacity = capacitiesById.get(backpack.id);
+        assert.equal(backpack.capacity, capacity, `capacity should match the wiki for ${backpack.name}`);
+        assert.deepEqual(Array.from(backpack.grid), [8, capacity / 8], `storage grid should fit the capacity for ${backpack.name}`);
+        assert.equal(backpack.slots, capacity, `storage cell count should match capacity for ${backpack.name}`);
+        assert.ok(backpack.description.includes(`Capacité ${capacity} cases · rangement 8x${capacity / 8}`), `description should distinguish storage from item size for ${backpack.name}`);
     }
 });
 
