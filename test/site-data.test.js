@@ -83,6 +83,29 @@ test('every weapon image mapping points to a bundled local asset', () => {
     }
 });
 
+test('keys guide lists every room key, special keycard, and utility key', () => {
+    const context = { window: {} };
+    vm.runInNewContext(read('keys-guide.js'), context);
+    const keys = context.window.AR2Keys.data;
+    const expectedIds = [
+        'nas-garage-keycard', 'nas-armory-keycard', 'ashland-hospital-keycard',
+        'bank-deposit-box-key', 'costume-trunk-key', 'arcade-basement-key',
+        'hustlers-car-trunk-key', 'magtac-key', 'soviet-cave-safe-key',
+        'jrotc-camp-basement-key', 'soviet-mansion-comms-key', 'huron-general-store-key',
+        'bountyfields-key', 'militia-commander-quarters-key', 'militia-commander-safe-key',
+        'trinity-laboratory-keycard', 'lockpick', 'handcuff-key'
+    ];
+
+    assert.equal(context.window.AR2Keys.count(), expectedIds.length);
+    assert.deepEqual(Array.from(keys, entry => entry.id), expectedIds);
+    for (const entry of keys) {
+        assert.ok(entry.room, `missing locked target for ${entry.id}`);
+        assert.ok(entry.spawn.length, `missing spawn information for ${entry.id}`);
+        assert.ok(entry.loot.length, `missing loot information for ${entry.id}`);
+        assert.ok(entry.sources.length, `missing source attribution for ${entry.id}`);
+    }
+});
+
 test('embedded Windows index contains the same placed explosives', () => {
     const index = JSON.parse(read('crosshair-app/src/ar2-index.json'));
     const embedded = index.items.filter(item => item.type === 'explosive');

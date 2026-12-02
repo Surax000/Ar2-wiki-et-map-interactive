@@ -11,6 +11,8 @@ Les images des événements aléatoires viennent du même wiki ; les sources son
 
 L'onglet « Guide des accessoires » réunit les 24 accessoires : effets, réticules, armes compatibles, rareté estimée et la carte des 120 spawns documentés par le wiki (photos dans [img/attachments/CREDITS.md](img/attachments/CREDITS.md)).
 
+L'onglet « Clefs » répertorie les clefs de salles verrouillées, keycards spéciales et outils utilitaires d'après les sources communautaires citées sur les fiches. Les localisations et contenus peuvent changer et ne sont pas des garanties de butin.
+
 L'onglet « Cosmétiques » liste les 481 cosmétiques documentés par le wiki (vêtements, chapeaux, masques, ceintures, tenues rares, cosmétiques d'événement et packs Robux) avec leurs lieux, les infectés qui les lâchent, leurs couleurs et une rareté estimée (images dans [img/cosmetics/CREDITS.md](img/cosmetics/CREDITS.md)). Les fiches sont aussi accessibles depuis Find Item, la recherche instantanée et un filtre dédié de la carte. Tu peux ajouter les cosmétiques à ta liste de loot, les marquer comme trouvés et les conserver dans ta sauvegarde. Les pourcentages sont des estimations : le jeu ne publie aucun taux officiel.
 
 ## Données et fonctionnement hors ligne

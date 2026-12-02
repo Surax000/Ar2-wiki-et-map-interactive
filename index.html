@@ -219,7 +219,10 @@
                     </button>
                     <div id="theme-pop" class="hidden absolute right-0 top-full mt-2 w-[290px] bg-tactical-card border border-tactical-border rounded-2xl shadow-2xl p-2 z-50"></div>
                 </div>
-                <button id="site-language-toggle" type="button" data-i18n-skip="true" aria-label="Change website language" title="Changer la langue du site" class="flex items-center gap-2 whitespace-nowrap px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-tactical-muted border border-tactical-border rounded-xl hover:text-tactical-accent hover:border-tactical-accent/60 transition-all"><span aria-hidden="true">🌐</span><span id="site-language-label">🇫🇷 FR</span></button>
+                <div class="flex flex-col items-center gap-1">
+                    <span data-i18n-skip="true" class="pointer-events-none whitespace-nowrap text-center text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-tactical-muted opacity-70">SITE PRINCIPALEMENT RÉDIGÉ PAR L’IA</span>
+                    <button id="site-language-toggle" type="button" data-i18n-skip="true" aria-label="Change website language" title="Changer la langue du site" class="flex items-center gap-2 whitespace-nowrap px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-tactical-muted border border-tactical-border rounded-xl hover:text-tactical-accent hover:border-tactical-accent/60 transition-all"><span aria-hidden="true">🌐</span><span id="site-language-label">🇫🇷 FR</span></button>
+                </div>
                 <!-- Objectifs (liste à cocher) -->
                 <button id="ck-btn" title="Ma liste d'objectifs" class="relative flex items-center gap-2 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-tactical-muted border border-tactical-border rounded-xl hover:text-tactical-accent hover:border-tactical-accent/60 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 11l3 3 8-8M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>
@@ -936,37 +939,11 @@
 
         <!-- ===== CLÉS ===== -->
         <section id="cles-section" class="hidden pb-10">
-            <div class="mb-5">
-                <h2 class="text-2xl font-extrabold text-white tracking-tight">Clés &amp; accès verrouillés</h2>
-                <p class="text-xs text-tactical-muted mt-1 max-w-3xl">Section de référence consacrée au système de clés d'Apocalypse Rising 2. Elle distingue les informations générales confirmées des données qui restent à documenter.</p>
+            <div class="mb-4">
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">Clefs &amp; keycards d’Apocalypse Rising 2</h2>
+                <p class="text-xs text-tactical-muted mt-1 max-w-3xl">Clefs des salles verrouillées, keycards spéciales et objets utilitaires, avec leurs accès, lieux d’apparition et butins rapportés.</p>
             </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <article class="bg-tactical-card border border-tactical-border rounded-2xl p-5">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div class="w-10 h-10 rounded-xl bg-tactical-gold/10 border border-tactical-gold/30 flex items-center justify-center text-tactical-gold">⌑</div>
-                        <div><h3 class="font-extrabold text-white">À quoi servent les clés ?</h3><p class="text-[10px] font-mono uppercase tracking-widest text-tactical-muted">Fonctionnement général</p></div>
-                    </div>
-                    <p class="text-sm text-gray-300 leading-relaxed">Les clés et cartes d'accès sont des objets spéciaux associés à certains contenants ou espaces verrouillés. Une clé correspond à un accès précis ; toutes les clés ne fonctionnent donc pas de la même manière.</p>
-                    <p class="text-xs text-tactical-muted mt-3">Le jeu peut afficher le nom de la clé nécessaire lorsqu'un contenant verrouillé est inspecté.</p>
-                </article>
-                <article class="bg-tactical-card border border-tactical-border rounded-2xl p-5">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div class="w-10 h-10 rounded-xl bg-tactical-accent/10 border border-tactical-accent/30 flex items-center justify-center text-tactical-accent">✓</div>
-                        <div><h3 class="font-extrabold text-white">Fiabilité des données</h3><p class="text-[10px] font-mono uppercase tracking-widest text-tactical-muted">État de la documentation</p></div>
-                    </div>
-                    <p class="text-sm text-gray-300 leading-relaxed">Les informations doivent être vérifiées dans les sources du jeu avant d'être ajoutées au catalogue. Les noms, conditions d'utilisation et autres détails non confirmés ne sont pas inventés.</p>
-                    <p class="text-xs text-tactical-muted mt-3">Les emplacements détaillés et les associations avec les salles verrouillées ne sont pas affichés dans cette version.</p>
-                </article>
-                <article class="lg:col-span-2 bg-tactical-bg border border-tactical-border rounded-2xl p-5">
-                    <h3 class="font-extrabold text-white mb-2">Fiches individuelles</h3>
-                    <p class="text-sm text-tactical-muted leading-relaxed">Cette première version met en place la catégorie et son affichage. Les fiches nominatives seront ajoutées uniquement lorsque leurs informations pourront être documentées sans fournir de détails facilitant l'accès à des caches d'armes.</p>
-                    <div class="flex flex-wrap gap-2 mt-4">
-                        <span class="text-[10px] font-mono px-2.5 py-1 rounded-lg border border-tactical-border text-tactical-muted">Nom : à vérifier</span>
-                        <span class="text-[10px] font-mono px-2.5 py-1 rounded-lg border border-tactical-border text-tactical-muted">Type : clé / carte</span>
-                        <span class="text-[10px] font-mono px-2.5 py-1 rounded-lg border border-tactical-border text-tactical-muted">Données : en attente de validation</span>
-                    </div>
-                </article>
-            </div>
+            <div id="keys-guide-root"></div>
         </section>
 
         <!-- ===== VÉHICULES ===== -->
@@ -1285,6 +1262,7 @@
 
     <!-- JavaScript Data and Application Logic -->
     <script src="site-data.js?v=20261121d"></script>
+    <script src="keys-guide.js"></script>
     <script>
         // ============================================================
         const ALL_ITEMS = [].concat(WEAPONS_DATA, EXPLOSIVES_DATA, HEAL_ITEMS_DATA, ATTACHMENTS_DATA, BACKPACKS_DATA, FOOD_DATA);
@@ -1419,7 +1397,7 @@
             { id: 'weaponguide', label: 'Guide des armes',         icon: 'gun',   color: '#00ff88', subs: [] },
             { id: 'cosmetiques', label: 'Cosmétiques',  icon: 'shirt', color: '#e879f9', subs: [] },
             { id: 'skincreator', label: 'Skin Creator', icon: 'shirt', color: '#c084fc', subs: [] },
-            { id: 'cles',        label: 'Clés',        icon: 'key', color: '#e5c07b', subs: [] },
+            { id: 'cles',        label: 'Clefs',       icon: 'key', color: '#e5c07b', subs: [] },
             { id: 'vehicules',   label: 'Véhicules',   icon: 'car', color: '#60a5fa', subs: [] },
             { id: 'sacs',        label: 'Sacs à Dos (Backpacks)', icon: 'box',  color: '#fbbf24',
               subs: ['Petits sacs (9-12 cases)', 'Sacs moyens (15-16 cases)', 'Grands sacs (18-20 cases)'] },
@@ -1882,7 +1860,7 @@
         function renderMainTabs() {
             document.getElementById('main-tabs').innerHTML = GROUPS.map(g => {
                 const active = g.id === currentGroup;
-                const count = g.id === 'vehicules' ? VEHICLES_DATA.length : g.id === 'skincreator' ? 0 : g.id === 'cosmetiques' ? (window.AR2Cos ? AR2Cos.count() : 0) : g.id === 'accguide' ? (window.AR2Acc ? AR2Acc.count() : 0) : g.id === 'weaponguide' ? (window.AR2WeaponsGuide ? AR2WeaponsGuide.count() : WEAPONS_DATA.length) : g.id === 'evenements' ? (window.AR2Events ? AR2Events.count() : 0) : g.id === 'balistique' ? (typeof balWeapons === 'function' ? balWeapons().length : 0) : g.id === 'boss' ? (typeof BOSS_DATA !== 'undefined' ? BOSS_DATA.length : 0) : g.id === 'survie' ? 8 : g.id === 'defi' ? (typeof DF_RULES !== 'undefined' ? DF_RULES.length : 0) : g.id === 'build' ? BACKPACKS_DATA.length : g.id === 'lootrun' ? (typeof LOOT_ROUTES !== 'undefined' ? LOOT_ROUTES.length : 0) : g.id === 'carte' ? (typeof MAP_COUNT !== 'undefined' ? MAP_COUNT : 0) + MAP_DATA.locations.filter(l => l.custom).length : g.id === 'lieux' ? MAP_DATA.locations.filter(l => l.custom).length : g.id === 'createur' ? ALL_ITEMS.filter(i => i.custom).length : g.id === 'finditem' ? ALL_ITEMS.length : g.id === 'crosshair' ? (window.AR2Crosshair ? Object.keys(window.AR2Crosshair.STYLES).length : 11) : ALL_ITEMS.filter(i => i.group === g.id).length;
+                const count = g.id === 'vehicules' ? VEHICLES_DATA.length : g.id === 'skincreator' ? 0 : g.id === 'cles' ? (window.AR2Keys ? AR2Keys.count() : 0) : g.id === 'cosmetiques' ? (window.AR2Cos ? AR2Cos.count() : 0) : g.id === 'accguide' ? (window.AR2Acc ? AR2Acc.count() : 0) : g.id === 'weaponguide' ? (window.AR2WeaponsGuide ? AR2WeaponsGuide.count() : WEAPONS_DATA.length) : g.id === 'evenements' ? (window.AR2Events ? AR2Events.count() : 0) : g.id === 'balistique' ? (typeof balWeapons === 'function' ? balWeapons().length : 0) : g.id === 'boss' ? (typeof BOSS_DATA !== 'undefined' ? BOSS_DATA.length : 0) : g.id === 'survie' ? 8 : g.id === 'defi' ? (typeof DF_RULES !== 'undefined' ? DF_RULES.length : 0) : g.id === 'build' ? BACKPACKS_DATA.length : g.id === 'lootrun' ? (typeof LOOT_ROUTES !== 'undefined' ? LOOT_ROUTES.length : 0) : g.id === 'carte' ? (typeof MAP_COUNT !== 'undefined' ? MAP_COUNT : 0) + MAP_DATA.locations.filter(l => l.custom).length : g.id === 'lieux' ? MAP_DATA.locations.filter(l => l.custom).length : g.id === 'createur' ? ALL_ITEMS.filter(i => i.custom).length : g.id === 'finditem' ? ALL_ITEMS.length : g.id === 'crosshair' ? (window.AR2Crosshair ? Object.keys(window.AR2Crosshair.STYLES).length : 11) : ALL_ITEMS.filter(i => i.group === g.id).length;
                 return `
                     <button type="button" data-group="${g.id}" aria-pressed="${active}" class="flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all ${
                         active ? 'bg-tactical-accent text-tactical-bg border-tactical-accent shadow-lg shadow-tactical-accent/10'
@@ -3261,6 +3239,7 @@
             document.getElementById('survie-section').classList.toggle('hidden', !isSv);
             document.getElementById('defi-section').classList.toggle('hidden', !isDf);
             document.getElementById('cles-section').classList.toggle('hidden', !isKeys);
+            if (isKeys && window.AR2Keys) AR2Keys.render();
             document.getElementById('vehicules-section').classList.toggle('hidden', !isVehicles);
             if (isVehicles) {
                 const catalogueHeader = document.querySelector('.catalog-only.flex.justify-between');
