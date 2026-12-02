@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v32-keys-wiki-images';
+const CACHE_NAME = 'ar2-wiki-v33-kin-map-locations';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
