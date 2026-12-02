@@ -103,7 +103,12 @@ test('keys guide lists every room key, special keycard, and utility key', () => 
         assert.ok(entry.spawn.length, `missing spawn information for ${entry.id}`);
         assert.ok(entry.loot.length, `missing loot information for ${entry.id}`);
         assert.ok(entry.sources.length, `missing source attribution for ${entry.id}`);
+        if (entry.image) {
+            assert.match(entry.image.url, /^https:\/\/static\.wikia\.nocookie\.net\//);
+            assert.match(entry.image.source, /^https:\/\/roblox-apocalypse-rising\.fandom\.com\/wiki\/File:/);
+        }
     }
+    assert.ok(keys.some(entry => entry.image), 'expected wiki key images');
 });
 
 test('embedded Windows index contains the same placed explosives', () => {

@@ -18,14 +18,27 @@
         wiki: {
             label: 'Wiki communautaire — objets utilitaires',
             url: 'https://apocalypserising2wiki.wiki/en/guides/apocalypse-rising-2-where-to-spawn/'
+        },
+        ar2wiki: {
+            label: 'Wiki AR2 — fiche des clefs',
+            url: 'https://roblox-apocalypse-rising.fandom.com/wiki/Key'
         }
     };
+
+    function wikiImage(filename, shard, revision, scaled) {
+        const base = `https://static.wikia.nocookie.net/roblox-apocalypse-rising/images/${shard}/${filename}/revision/latest`;
+        return {
+            url: `${base}${scaled === false ? '' : '/scale-to-width-down/256'}?cb=${revision}`,
+            source: `https://roblox-apocalypse-rising.fandom.com/wiki/File:${filename}`
+        };
+    }
 
     const KEYS = [
         {
             id: 'nas-garage-keycard',
             name: 'Military Airfield Garage Keycard',
             aliases: ['NAS Garage Keycard'],
+            image: wikiImage('NAS_Garage_Keycard.webp', '6/65', '20261106060022'),
             group: 'keycard',
             room: 'Petit garage du Naval Air Station (NAS).',
             spawn: ['Spawn fixe à Beaufort, près de University.', 'Drop d’infectés à Fairview et Salem.'],
@@ -36,6 +49,7 @@
             id: 'nas-armory-keycard',
             name: 'Military Airfield Armory Keycard',
             aliases: ['NAS Keycard'],
+            image: wikiImage('NAS_Armory_Keycard.webp', '3/39', '20261117231157'),
             group: 'keycard',
             room: 'Armurerie Special Forces du Naval Air Station (NAS).',
             spawn: ['Spawn fixe à University et Magnolia Pier.', 'Drop d’infectés à Ashland.'],
@@ -46,6 +60,7 @@
             id: 'ashland-hospital-keycard',
             name: 'Ashland Hospital Keycard',
             aliases: ['Doctor’s Keycard'],
+            image: wikiImage('Hospital_Keycard.webp', 'a/a9', '20261117021621'),
             group: 'keycard',
             room: 'Réserve médicale de l’hôpital d’Ashland.',
             spawn: ['Drop d’infectés uniquement : Beaufort et environs d’Ashland.'],
@@ -66,6 +81,7 @@
             id: 'costume-trunk-key',
             name: 'Costume Trunk Key',
             aliases: [],
+            image: wikiImage('Costume_Trunk_Key.webp', '5/5d', '20261111051339'),
             group: 'room',
             room: 'Malle de l’entrepôt de cinéma (Film Warehouse) à Fairview.',
             spawn: ['Drop d’infectés à Beaufort et Magnolia.', 'Conteneurs à Huron.'],
@@ -76,6 +92,7 @@
             id: 'arcade-basement-key',
             name: 'Arcade Basement Room Key',
             aliases: ['Fairview Arcade Key'],
+            image: wikiImage('Arcade_Key.webp', 'f/fc', '20261106221433', false),
             group: 'room',
             room: 'Sous-sol de l’arcade de Fairview.',
             spawn: ['Drop d’infectés près du Regional Airport.', 'Conteneurs à la Radio Station, près du Lighthouse et au Junkyard.'],
@@ -86,6 +103,7 @@
             id: 'hustlers-car-trunk-key',
             name: 'Hustler’s Car Trunk Key',
             aliases: ['Hustler’s Trunk Key'],
+            image: wikiImage('Hustler_Trunk_Key.webp', 'e/e0', '20261112215032'),
             group: 'room',
             room: 'Coffre d’une voiture au commissariat d’Ashland (Ashland Police Department).',
             spawn: ['Spawn fixe à Fairview.'],
@@ -96,6 +114,7 @@
             id: 'magtac-key',
             name: 'MagTac Key',
             aliases: ['MagTac Private Office Key'],
+            image: wikiImage('MagTac_Key.webp', 'b/b8', '20261117230957'),
             group: 'room',
             room: 'Bureau privé MagTac à Magnolia.',
             spawn: ['Événements aléatoires : Beaufort, Junkyard, Ashland, près d’Eden, Huron et près de Magnolia.'],
@@ -106,6 +125,7 @@
             id: 'soviet-cave-safe-key',
             name: 'Soviet Cave Safe Key',
             aliases: [],
+            image: wikiImage('Cave_Key.webp', 'c/c1', '20261115192742'),
             group: 'room',
             room: 'Coffre-fort de la grotte soviétique près de l’Observatory.',
             spawn: ['Spawns fixes rapportés : Water Treatment Plant (2), Radio Station, près du Destroyer Shipwreck, Lighthouse, Casino et Mansion.', 'Événements aléatoires rapportés : Ranger Station, Water Treatment Plant, Swamp et Mansion.'],
@@ -117,6 +137,7 @@
             id: 'jrotc-camp-basement-key',
             name: 'JROTC Camp Basement Key',
             aliases: [],
+            image: wikiImage('JROTC_Basement_Key.webp', '8/8c', '20261106221556'),
             group: 'room',
             room: 'Sous-sol du camp JROTC.',
             spawn: ['Deux spawns au Naval Air Station et un près de la Geothermal Power Plant.'],
@@ -127,6 +148,7 @@
             id: 'soviet-mansion-comms-key',
             name: 'Soviet Mansion Comms Room Key',
             aliases: ['Mansion Door Key'],
+            image: wikiImage('Mansion_Key.webp', '4/41', '20261114154722'),
             group: 'room',
             room: 'Salle de communication du Mansion.',
             spawn: ['Spawns fixes rapportés : près de l’Observatory, Water Treatment Plant (2), Halsey Island, Lighthouse, près du Casino et Coastal Bunkers.', 'Événements aléatoires rapportés : près de l’Observatory, Water Treatment Plant, Magnolia, Swamp et Mansion.'],
@@ -148,6 +170,7 @@
             id: 'bountyfields-key',
             name: 'Bountyfields Key',
             aliases: [],
+            image: wikiImage('Bountyfields_Key.webp', 'f/fa', '20261114154644'),
             group: 'room',
             room: 'Bunker de Bountyfields, près d’Eden.',
             spawn: ['Spawns fixes rapportés à Fairview et Junkyard.', 'Drop d’infectés près du Naval Air Station.'],
@@ -158,6 +181,7 @@
             id: 'militia-commander-quarters-key',
             name: 'Militia Commander Quarters Key',
             aliases: [],
+            image: wikiImage('Militia_Commander_Quarters_Key.webp', '5/58', '20261004011350'),
             group: 'room',
             room: 'Quartier du commandant dans les Coastal Bunkers.',
             spawn: ['Spawns fixes rapportés près de l’Observatory, à l’Observatory, près de Fairview et près du Destroyer Shipwreck.', 'Événements aléatoires rapportés : Ranger Station, Halsey Island, Fairview et Lighthouse.'],
@@ -169,6 +193,7 @@
             id: 'militia-commander-safe-key',
             name: 'Militia Commander Safe Key',
             aliases: [],
+            image: wikiImage('Militia_Safe_Key.webp', 'f/fe', '20261010180201'),
             group: 'room',
             room: 'Coffre-fort du commandant dans les Coastal Bunkers.',
             spawn: ['Spawns fixes rapportés à l’Observatory (2) et près du Water Treatment Plant.', 'Événements aléatoires rapportés : Ranger Station, Halsey Island, Water Treatment Plant, Lighthouse et Magnolia.'],
@@ -180,6 +205,7 @@
             id: 'trinity-laboratory-keycard',
             name: 'Trinity Laboratory Access Keycard',
             aliases: ['Trinity Lab Keycard'],
+            image: wikiImage('Trinity_Keycard.png', '3/30', '20260918181841'),
             group: 'special',
             room: 'Trinity Laboratory au Trinity HQ, derrière la grande porte double endommagée; la carte est consommée à l’usage.',
             spawn: ['Kin Central Tower, 2e étage, sur un bureau.', 'Kin Bunker, première salle à droite, entre les caisses.', 'Hôpital de Kin, comptoir à gauche de l’accueil.', 'Sommet de l’Old Fort, dans la partie effondrée.', 'Military Outpost : tours de garde et derniers étages des deux bâtiments verts à deux étages.', 'Trinity HQ : comptoir du bâtiment arrière gauche.'],
@@ -240,7 +266,12 @@
     function keyCard(entry) {
         return `<article class="rounded-2xl border border-tactical-border bg-tactical-card p-4">
             <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="min-w-0"><h3 class="font-extrabold text-white">${esc(entry.name)}</h3>${entry.aliases.length ? `<p class="mt-1 text-[11px] text-tactical-muted">Aussi appelée : ${esc(entry.aliases.join(', '))}</p>` : ''}</div>
+                <div class="flex min-w-0 items-start gap-3">
+                    ${entry.image
+                        ? `<a href="${esc(entry.image.source)}" target="_blank" rel="noopener noreferrer" title="Voir le visuel sur le wiki" class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-tactical-border bg-black/20"><img src="${esc(entry.image.url)}" alt="Visuel wiki : ${esc(entry.name)}" loading="lazy" decoding="async" class="h-full w-full object-contain p-1"></a>`
+                        : '<div role="img" aria-label="Aucun visuel publié sur le wiki pour cette clef" class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-dashed border-tactical-border bg-black/10 p-2 text-center text-[9px] font-semibold text-tactical-muted">Visuel absent du wiki</div>'}
+                    <div class="min-w-0"><h3 class="font-extrabold text-white">${esc(entry.name)}</h3>${entry.aliases.length ? `<p class="mt-1 text-[11px] text-tactical-muted">Aussi appelée : ${esc(entry.aliases.join(', '))}</p>` : ''}</div>
+                </div>
                 <span class="rounded-md border border-tactical-gold/40 bg-tactical-gold/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-tactical-gold">${GROUP_LABELS[entry.group]}</span>
             </div>
             <div class="mt-4 grid gap-3 md:grid-cols-2">
@@ -313,7 +344,7 @@
             }).join('')}</div>
             <div id="keys-results" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
             <div class="mt-6 border-t border-tactical-border pt-3 text-[10px] leading-relaxed text-tactical-muted">
-                Sources communautaires fournies : ${sourceLinks({ sources: ['techwiser', 'video', 'trinity', 'wiki'] })}.
+                Sources communautaires fournies : ${sourceLinks({ sources: ['ar2wiki', 'techwiser', 'video', 'trinity', 'wiki'] })}.
             </div>`;
         renderResults(root);
     }
