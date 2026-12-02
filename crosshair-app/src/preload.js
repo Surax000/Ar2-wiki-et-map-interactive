@@ -53,6 +53,7 @@ contextBridge.exposeInMainWorld('xh', {
     onCompass: (cb) => ipcRenderer.on('hud-compass', (e, d) => cb(d)),
     // v1.7 : carte tactique, assistant de configuration
     onTmap: (cb) => ipcRenderer.on('hud-tmap', (e, d) => cb(d)),
+    mapLocations: (query, world) => ipcRenderer.invoke('hud-map-locations', query, world),
     onHotkeyFired: (cb) => ipcRenderer.on('hk-fired', (e, acc) => cb(acc)),
     onOpenOnboarding: (cb) => ipcRenderer.on('open-onboarding', () => cb())
 });

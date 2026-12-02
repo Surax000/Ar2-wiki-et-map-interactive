@@ -1,5 +1,11 @@
 # Notes de version
 
+## v1.9.8
+- La carte tactique affiche les points disponibles (infectés spéciaux, événements aléatoires, lieux saisonniers, etc.) et permet de les filtrer sur Halsey et Kin.
+- Ajout de filtres persistants par catégorie et famille d'événements, avec commandes Tout afficher / Tout masquer dans les réglages.
+- Les icônes de bâtiments utiles de Kin suivent maintenant le filtre des points d'intérêt.
+- Recherche de lieux par carte avec favoris et suivi des lieux fouillés, conservés dans les réglages et reflétés sur la carte.
+
 ## v1.9.7
 - Correction de l’étiquette de version dans les réglages : elle n’affiche plus une ancienne version codée en dur pendant le chargement.
 - La version affichée est alimentée par la version réelle du programme ; le mode aperçu utilise la version de cette release.

@@ -249,15 +249,31 @@
             <div id="sound-status" class="small muted" role="status" aria-live="polite">Désactivé.</div>
         </details>
         <details open id="tm2-box"><summary>Carte tactique (overlay)</summary>
-            <p class="muted small"><span class="kbd" id="tmap-key">Ctrl+Alt+M</span> affiche ta carte (archipel ou Kin Flats) par-dessus le jeu, en transparence : bâtiments utiles (cliniques, police, pompiers, garages), lieux cachés du wiki, tes lieux perso et ton Loot Run en cours. Appui court : la carte reste affichée, rappuie pour la masquer. Touche maintenue : elle disparaît dès que tu relâches. <span class="kbd" id="tmap-wkey">Ctrl+Alt+Maj+M</span> change de carte.</p>
+            <p class="muted small"><span class="kbd" id="tmap-key">Ctrl+Alt+M</span> affiche l'archipel ou Kin Flats par-dessus le jeu. Coche les catégories et familles ci-dessous pour choisir les points visibles (infectés spéciaux, événements, lieux cachés, véhicules, etc.). Appui court : la carte reste affichée, rappuie pour la masquer. Touche maintenue : elle disparaît dès que tu relâches. <span class="kbd" id="tmap-wkey">Ctrl+Alt+Maj+M</span> change de carte.</p>
             <div id="tmap-info" class="hudinfo"></div>
             <div class="row gap wrap mt-s"><button id="tmap-test" class="btn sm primary">Voir la carte 5 secondes</button></div>
             <div class="field"><label>Carte affichée</label><select id="tmap-world" class="w100"><option value="auto">Automatique (celle du Loot Run, sinon la dernière vue)</option><option value="halsey">Toujours l'archipel (Halsey)</option><option value="kf">Toujours Kin Flats</option></select></div>
-            <div class="field"><label class="tog"><input type="checkbox" id="tmap-bld"> Bâtiments utiles (cliniques, police, pompiers, supérettes, garages)</label></div>
+            <div class="field">
+                <label>Catégories de points</label>
+                <div id="tmap-categories" class="row gap wrap"></div>
+                <div class="row gap wrap mt-s"><button type="button" id="tmap-all" class="btn sm">Tout afficher</button><button type="button" id="tmap-none" class="btn sm">Tout masquer</button></div>
+            </div>
+            <div class="field"><label>Familles d'événements</label><div id="tmap-families" class="row gap wrap"></div></div>
+            <div class="field">
+                <label>Mes repères</label>
+                <div class="row gap wrap">
+                    <label class="tog"><input type="checkbox" id="tmap-favorites-only"> Afficher uniquement mes favoris</label>
+                    <label class="tog"><input type="checkbox" id="tmap-hide-visited"> Masquer les lieux déjà fouillés</label>
+                </div>
+                <label for="tmap-search">Rechercher un lieu à marquer</label>
+                <input type="search" id="tmap-search" class="w100" placeholder="Nom d'un lieu, infecté ou événement…">
+                <div id="tmap-location-results" class="mt-s" style="max-height:240px;overflow:auto"></div>
+                <p class="muted small">Les favoris et lieux fouillés sont enregistrés dans l'application.</p>
+            </div>
+            <div class="field"><label class="tog"><input type="checkbox" id="tmap-bld"> Bâtiments utiles de Kin (icônes)</label></div>
             <div class="field"><label class="tog"><input type="checkbox" id="tmap-hidden"> Lieux cachés du wiki (pas sur la carte du jeu)</label></div>
             <div class="field"><label class="tog"><input type="checkbox" id="tmap-custom"> Mes lieux perso (onglet « Ajouter un lieu » du wiki)</label></div>
             <div class="field"><label class="tog"><input type="checkbox" id="tmap-route"> Mon Loot Run / la destination de la boussole</label></div>
-            <div class="field"><label class="tog"><input type="checkbox" id="tmap-events"> Événements aléatoires (crashs d'hélico, convois…)</label></div>
             <div class="field"><label class="tog"><input type="checkbox" id="tmap-labels"> Noms des lieux</label></div>
             <div class="field"><label>Taille <b id="tmap-size-v"></b></label><input type="range" id="tmap-size" min="0.35" max="0.95" step="0.05"></div>
             <div class="field"><label>Opacité <b id="tmap-op-v"></b></label><input type="range" id="tmap-op" min="0.3" max="1" step="0.05"></div>
@@ -316,6 +332,7 @@
 <script src="crosshair-core.js"></script>
 <script src="autocolor.js"></script>
 <script src="weapons.js"></script>
+<script src="tmap-filters.js"></script>
 <script src="settings.js"></script>
 <script src="settings-nav.js"></script>
 <script src="onboarding.js"></script>
