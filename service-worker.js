@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar2-wiki-v30-weapon-guide-i18n';
+const CACHE_NAME = 'ar2-wiki-v31-keys-guide-ai-credit';
 const CACHE_PREFIX = 'ar2-wiki-';
 const MAX_CACHED_REQUESTS = 300;
 const PRECACHE_URLS = [
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
     './pwa-icon.svg',
     './data-version.json',
     './site-data.js',
+    './keys-guide.js',
     './site-status.js',
     './site-i18n.js',
     './project/skincreator-viewer.js',
